@@ -9,6 +9,11 @@ import type { AnselmoUIMessage } from '@/app/api/chat/route'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
+const EXAMPLE_PROMPTS = [
+  'Tengo 63 años, soy mujer y tengo 27 años de aportes, ¿me puedo jubilar?',
+  'Tengo 66 años, soy hombre y tengo 10 años de aportes, ¿puedo pedir la PUAM?',
+]
+
 const GREETING =
   'Hola, soy Dr Anselmo. Te doy una orientación inicial sobre jubilación en Argentina (no es asesoramiento legal ni reemplaza a ANSES; confirmá siempre en anses.gob.ar). Nunca te voy a pedir tu Clave de la Seguridad Social, tu CUIL completo ni fotos de tu DNI. Contame tu edad, sexo registrado y cuántos años de aportes tenés.'
 
@@ -68,6 +73,22 @@ export function ChatWindow({
 
       <div role="log" aria-live="polite" className="flex flex-1 flex-col gap-2 overflow-y-auto px-4 py-4">
         <Bubble isOwn={false}>{GREETING}</Bubble>
+        {messages.length === 0 ? (
+          <div className="mt-1 flex flex-col gap-1.5" aria-label="Ejemplos rápidos">
+            <p className="text-xs font-medium text-muted-foreground">Probá con un ejemplo:</p>
+            {EXAMPLE_PROMPTS.map(sample => (
+              <button
+                key={sample}
+                type="button"
+                disabled={isBusy}
+                onClick={() => sendMessage({ text: sample })}
+                className="rounded-2xl border border-border bg-card px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              >
+                {sample}
+              </button>
+            ))}
+          </div>
+        ) : null}
         {messages.map(message => (
           <MessageRow key={message.id} message={message} simulated={simulated} />
         ))}
@@ -80,6 +101,11 @@ export function ChatWindow({
           {simulated ? (
             <span className="rounded-full bg-secondary px-2.5 py-1">
               Datos de ejemplo — modo demo (sin modelo conectado)
+            </span>
+          ) : null}
+          {missingModel ? (
+            <span className="rounded-full bg-secondary px-2.5 py-1">
+              Falta NEBIUS_MODEL_ID — respondiendo en modo demo
             </span>
           ) : null}
         </div>
