@@ -13,6 +13,7 @@ except ImportError:
     pass
 
 from agent import ensure_event_loop, is_placeholder_seed
+from disclaimer import AGENTVERSE_PROFILE_DISCLAIMER
 from llm_client import resolve_llm_config
 
 
@@ -75,6 +76,9 @@ def main() -> None:
     print("1. Run `python3 agent.py` (AGENT_MAILBOX=true) and connect Mailbox in Agentverse Inspector.")
     print("2. Test https://asi1.ai/ai/<handle> with the example prompt from README.")
     print("3. Paste profile URL into https://app.merryshipmas.com/ms/build and copy MS_* keys to .env.")
+    print("")
+    print("=== Agentverse Profile Disclaimer (copiar al README del perfil) ===")
+    print(AGENTVERSE_PROFILE_DISCLAIMER.strip())
 
 
 if __name__ == "__main__":

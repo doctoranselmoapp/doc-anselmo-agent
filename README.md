@@ -6,6 +6,15 @@ Especialista **Fetch.ai / ASI:One** (Merry Shipmas) que simula si podés jubilar
 
 **Simulado / datos de ejemplo, verificar en ANSES.** Las reglas del régimen general, la PUAM, las moratorias y los montos de diciembre de 2026 ya están contrastados con fuentes oficiales (ver [Fuentes y base de conocimiento](#fuentes-y-base-de-conocimiento)), pero falta revisión humana y quedan puntos a confirmar, así que la etiqueta sigue.
 
+## Aviso importante, privacidad y derivación
+
+> **Dr Anselmo te da una orientación inicial sobre jubilación en Argentina. No es asesoramiento legal ni reemplaza a ANSES ni a un abogado previsional. Los requisitos y montos pueden cambiar: confirmalos siempre en [anses.gob.ar](https://www.anses.gob.ar/jubilaciones-y-pensiones/como-iniciar-mi-jubilacion).**
+
+- **Datos de ejemplo:** Mientras queden reglas o montos sin confirmación final, cada respuesta lleva la etiqueta visible **«datos de ejemplo»**.
+- **Privacidad:** Dr Anselmo nunca pide Clave de la Seguridad Social, CUIL completo ni fotos de DNI. Solo edad, sexo registrado, años de aportes aproximados y situación general.
+- **Casos complejos:** Para regímenes especiales (docentes, tareas insalubres), retiro por invalidez, pensiones o juicios previsionales, consultá en **ANSES (línea gratuita 130)** o con un **abogado previsional**.
+- Textos completos para agente, landing y perfil de Agentverse en [`docs/disclaimer.md`](docs/disclaimer.md).
+
 ## Supuestos
 
 - Régimen único simulado: **general** (`data/sample_anses_rules.json`, versionado).

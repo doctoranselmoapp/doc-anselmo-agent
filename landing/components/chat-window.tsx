@@ -7,7 +7,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
-const GREETING = 'Hola, soy Anselmo. Contame tu edad y cuántos años de aportes tenés.'
+const GREETING =
+  'Hola, soy Dr Anselmo. Te doy una orientación inicial sobre jubilación en Argentina (no es asesoramiento legal ni reemplaza a ANSES; confirmá siempre en anses.gob.ar). Nunca te voy a pedir tu Clave de la Seguridad Social, tu CUIL completo ni fotos de tu DNI. Contame tu edad, sexo registrado y cuántos años de aportes tenés.'
 
 type ChatWindowProps = {
   /** session_id de pago verificado, o null cuando los pagos están desactivados. */
@@ -70,7 +71,9 @@ export function ChatWindow({ sessionId, trialAccess = false, simulated = false }
         <div className="flex flex-wrap justify-center gap-2 border-t border-border bg-card/60 px-4 py-2 text-xs text-muted-foreground">
           {trialAccess ? <span className="rounded-full bg-secondary px-2.5 py-1">Acceso de prueba gratis</span> : null}
           {simulated ? (
-            <span className="rounded-full bg-secondary px-2.5 py-1">Modo demo: respuestas simuladas (sin modelo conectado)</span>
+            <span className="rounded-full bg-secondary px-2.5 py-1">
+              Datos de ejemplo — modo demo (sin modelo conectado)
+            </span>
           ) : null}
         </div>
       ) : null}

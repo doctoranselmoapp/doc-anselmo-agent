@@ -12,57 +12,70 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from disclaimer import COMPLEX_CASE_REFERRAL, PRIVACY_NOTICE, SAMPLE_DATA_BADGE, SHORT_DISCLAIMER
 from jubilacion_specialist import evaluate_case, parse_user_fields, parse_user_text
 
 DEFAULT_PORT = 8765
 
-HTML = """<!DOCTYPE html>
+HTML = f"""<!DOCTYPE html>
 <html lang="es-AR">
 <head>
   <meta charset="utf-8" />
-  <title>Jubilate Ya — Simulación ANSES</title>
+  <title>Dr Anselmo — Simulación ANSES</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
-    h1 { font-size: 1.4rem; }
-    label { display: block; margin-top: 0.75rem; font-weight: 600; }
-    input, select, textarea { width: 100%; padding: 0.5rem; margin-top: 0.25rem; box-sizing: border-box; }
-    button { margin-top: 1rem; padding: 0.6rem 1.2rem; font-size: 1rem; cursor: pointer; }
-    #out { margin-top: 1.5rem; padding: 1rem; background: #f4f4f5; border-radius: 8px; white-space: pre-wrap; }
-    .warn { color: #92400e; font-size: 0.9rem; }
+    body {{ font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }}
+    h1 {{ font-size: 1.5rem; margin-bottom: 0.25rem; }}
+    label {{ display: block; margin-top: 0.75rem; font-weight: 600; }}
+    input, select, textarea {{ width: 100%; padding: 0.5rem; margin-top: 0.25rem; box-sizing: border-box; }}
+    button {{ margin-top: 1rem; padding: 0.6rem 1.2rem; font-size: 1rem; cursor: pointer; }}
+    #out {{ margin-top: 1.5rem; padding: 1rem; background: #f4f4f5; border-radius: 8px; white-space: pre-wrap; }}
+    .notice {{ background: #fef3c7; color: #78350f; padding: 0.85rem 1rem; border-radius: 8px; font-size: 0.92rem; margin: 1rem 0; }}
+    .privacy {{ background: #eff6ff; color: #1e3a8a; padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.9rem; margin: 0.75rem 0; }}
+    .badge {{ display: inline-block; background: #fde68a; color: #78350f; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.8rem; }}
+    footer {{ margin-top: 2rem; font-size: 0.85rem; color: #4b5563; }}
   </style>
 </head>
 <body>
-  <h1>Jubilate Ya</h1>
-  <p class="warn">Simulado / datos de ejemplo, verificar en ANSES. No es asesoramiento legal.</p>
+  <h1>Dr Anselmo</h1>
+  <span class="badge">{SAMPLE_DATA_BADGE}</span>
+  <div class="notice">
+    <strong>Aviso importante:</strong> {SHORT_DISCLAIMER}
+  </div>
+  <div class="privacy">
+    {PRIVACY_NOTICE}
+  </div>
   <form id="f">
     <label>Edad (años)</label>
     <input name="age" type="number" value="63" min="18" max="110" />
-    <label>Género (regla edad: mujer 60 / hombre 65 en esta muestra)</label>
+    <label>Sexo registrado (regla edad: mujer 60 / hombre 65)</label>
     <select name="gender">
       <option value="mujer" selected>Mujer</option>
       <option value="hombre">Hombre</option>
     </select>
-    <label>Años de aportes</label>
+    <label>Años de aportes aproximados</label>
     <input name="contributions" type="number" step="0.5" value="27" min="0" max="60" />
     <label>O escribí en español (voseo)</label>
     <textarea name="prompt" rows="3">Tengo 63 años, soy mujer y tengo 27 años de aportes, ¿me puedo jubilar?</textarea>
     <button type="submit">Simular</button>
   </form>
   <div id="out">Hacé clic en Simular para ver el resultado.</div>
+  <footer>
+    <p>{COMPLEX_CASE_REFERRAL}</p>
+  </footer>
   <script>
-    document.getElementById('f').addEventListener('submit', async (e) => {
+    document.getElementById('f').addEventListener('submit', async (e) => {{
       e.preventDefault();
       const fd = new FormData(e.target);
-      const body = {
+      const body = {{
         age: fd.get('age'),
         gender: fd.get('gender'),
         contributions: fd.get('contributions'),
         prompt: fd.get('prompt')
-      };
-      const r = await fetch('/api/evaluate', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      }};
+      const r = await fetch('/api/evaluate', {{ method: 'POST', headers: {{'Content-Type':'application/json'}}, body: JSON.stringify(body) }});
       const j = await r.json();
       document.getElementById('out').textContent = j.text || JSON.stringify(j, null, 2);
-    });
+    }});
   </script>
 </body>
 </html>
