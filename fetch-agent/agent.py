@@ -25,8 +25,17 @@ try:
 except ImportError:
     pass
 
+from disclaimer import (
+    COMPLEX_CASE_REFERRAL,
+    PRIVACY_NOTICE,
+    SENSITIVE_INPUT_WARNING,
+    SHORT_DISCLAIMER,
+    contains_sensitive_data,
+    needs_complex_referral,
+    redact_sensitive_data,
+)
 from fetch_users_ping import track_shipmas_user
-from jubilacion_specialist import evaluate_sync
+from skill_router import route_and_respond_sync
 
 logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(name)s: %(message)s")
 LOGGER = logging.getLogger("shipmas.jubilate_ya")
@@ -151,8 +160,7 @@ async def run_specialist_task(
     *,
     history: list[dict[str, str]] | None = None,
 ) -> dict:
-    del history
-    return await asyncio.to_thread(evaluate_sync, user_text)
+    return await asyncio.to_thread(route_and_respond_sync, user_text, history=history)
 
 
 async def handle_user_query(
@@ -173,13 +181,31 @@ async def handle_user_query(
     deadline = _float_env("AGENT_SLA_SECONDS", 15.0) if sla_seconds is None else sla_seconds
     started = time.perf_counter()
 
+    is_first_turn = len(_get_history(sender)) == 0
+    has_sensitive = contains_sensitive_data(clean_text)
+    is_complex = needs_complex_referral(clean_text)
+
+    def _enrich_summary(base_summary: str) -> str:
+        sections: list[str] = []
+        if is_first_turn:
+            sections.append(f"> {SHORT_DISCLAIMER}\n> {PRIVACY_NOTICE}")
+        if has_sensitive:
+            sections.append(f"**Aviso de privacidad:** {SENSITIVE_INPUT_WARNING}")
+        sections.append(base_summary.strip())
+        if is_complex and "130" not in base_summary:
+            sections.append(f"**Derivación recomendada:** {COMPLEX_CASE_REFERRAL}")
+        return "\n\n".join(part for part in sections if part)
+
     try:
         if worker is not None:
             result = await asyncio.wait_for(worker(clean_text), timeout=deadline)
         else:
-            result = await asyncio.wait_for(run_specialist_task(clean_text), timeout=deadline)
-        reply_summary = str(result.get("text", "")).strip()
-        _append_history(sender, clean_text, reply_summary)
+            result = await asyncio.wait_for(
+                run_specialist_task(clean_text, history=_get_history(sender)),
+                timeout=deadline,
+            )
+        reply_summary = _enrich_summary(str(result.get("text", "")))
+        _append_history(sender, redact_sensitive_data(clean_text), reply_summary)
         if result.get("structured", {}).get("error"):
             status = "invalid_input"
         elif result.get("eligible"):
@@ -188,37 +214,41 @@ async def handle_user_query(
             status = "completed_with_alternate"
         else:
             status = "fallback_no_service"
+        actions = result.get("actions") or [
+            "Contame si ya cobrás otra prestación o si aportás por monotributo.",
+            "Pedime alternativas (PUAM, moratoria) si no alcanzás los 30 años de aportes.",
+            "Para regímenes especiales, invalidez o juicios, consultá en ANSES (130) o con un abogado previsional.",
+        ]
         return format_structured_reply(
             title="Jubilate Ya — Especialista ANSES (simulación)",
             summary=reply_summary,
-            actions=[
-                "Contame si ya cobrás otra prestación o si aportás por monotributo.",
-                "Pedime alternativas (PUAM, moratoria) si no alcanzás los 30 años de aportes.",
-            ],
+            actions=actions,
             model=str(result.get("model", "jubilacion-specialist/sample-anses-rules")),
             latency_ms=int(result.get("latency_ms", 0)),
             status=status,
-        )
+        ))
     except asyncio.TimeoutError:
         elapsed_ms = int((time.perf_counter() - started) * 1000)
         LOGGER.warning("SLA timeout after %d ms", elapsed_ms)
-        return format_structured_reply(
+        return with_disclaimer(format_structured_reply(
             title="Respuesta rápida (límite de tiempo)",
-            summary="La simulación tardó demasiado; probá de nuevo con edad, género y años de aportes.",
+            summary=_enrich_summary(
+                "La simulación tardó demasiado; probá de nuevo con edad, género y años de aportes."
+            ),
             actions=["Ejemplo: Tengo 63 años, soy mujer y tengo 27 años de aportes, ¿me puedo jubilar?"],
             latency_ms=elapsed_ms,
             status="fallback_timeout",
-        )
+        ))
     except Exception as exc:
         elapsed_ms = int((time.perf_counter() - started) * 1000)
         LOGGER.error("Specialist failed: %s: %s", type(exc).__name__, exc)
-        return format_structured_reply(
+        return with_disclaimer(format_structured_reply(
             title="Error temporal",
-            summary=f"No pude completar la consulta ({type(exc).__name__}).",
+            summary=_enrich_summary(f"No pude completar la consulta ({type(exc).__name__})."),
             actions=["Reintentá con los tres datos: edad, mujer/hombre, años de aportes."],
             latency_ms=elapsed_ms,
             status="fallback_error",
-        )
+        ))
 
 
 def create_uagent():

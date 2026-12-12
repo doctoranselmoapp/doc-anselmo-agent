@@ -161,13 +161,15 @@ def evaluate_case(case: UserCase, rules: dict[str, Any] | None = None) -> dict[s
     min_contrib = float(regime["minimum_contribution_years"])
 
     missing_age = max(0.0, min_age - case.age_years)
-    missing_contrib = max(0.0, min_contrib - case.contribution_years)
+    compensation = _age_excess_compensation(case.age_years, min_age, regime)
+    missing_contrib = max(0.0, min_contrib - case.contribution_years - compensation)
     eligible = missing_age == 0 and missing_contrib == 0
 
     gap = EligibilityGap(missing_age_years=missing_age, missing_contribution_years=missing_contrib)
     alternates = _pick_alternates(case, gap, data, eligible)
 
     text = _format_reply(case, min_age, min_contrib, eligible, gap, regime, alternates, data)
+    text = _append_compensation_and_pending(text, compensation, case, min_contrib, gap, data)
     latency_ms = max(1, int((time.perf_counter() - started) * 1000))
 
     return {
@@ -183,9 +185,66 @@ def evaluate_case(case: UserCase, rules: dict[str, Any] | None = None) -> dict[s
             "minimum_age": min_age,
             "minimum_contribution_years": min_contrib,
             "gaps": asdict(gap),
+            "age_excess_compensation_years": compensation,
             "alternates": alternates,
+            "not_offered": data.get("not_offered") or [],
+            "unverified_rules": unverified_rules(data),
+            "sources": [s["url"] for s in data.get("sources") or [] if s.get("url")],
         },
     }
+
+
+def _age_excess_compensation(age_years: int, min_age: int, regime: dict[str, Any]) -> float:
+    """Ley 24.241 art. 19: 2 años de edad excedente compensan 1 año de servicios faltante.
+
+    Solo sirve para completar los años de servicios, nunca para la edad. Con edad en años
+    enteros la granularidad es aproximada (ANSES calcula con fechas exactas): queda «a confirmar».
+    """
+    rule = regime.get("age_excess_compensation")
+    if not rule:
+        return 0.0
+    ratio = float(rule.get("age_years_per_contribution_year") or 0)
+    excess = age_years - min_age
+    if ratio <= 0 or excess <= 0:
+        return 0.0
+    return excess / ratio
+
+
+def unverified_rules(rules: dict[str, Any]) -> list[str]:
+    """Ids de reglas que quedaron «a confirmar» en la planilla de verificación del JSON."""
+    return [r["id"] for r in rules.get("verificacion") or [] if r.get("estado") != "verificado"]
+
+
+def _append_compensation_and_pending(
+    text: str,
+    compensation: float,
+    case: UserCase,
+    min_contrib: float,
+    gap: EligibilityGap,
+    rules: dict[str, Any],
+) -> str:
+    extra: list[str] = []
+    if compensation > 0 and case.contribution_years < min_contrib:
+        used = min(compensation, min_contrib - case.contribution_years)
+        extra.append(
+            f"_Compensación por edad (Ley 24.241 art. 19):_ por cada 2 años de edad por encima "
+            f"de la mínima se compensa 1 año de aportes. En tu caso suma ~{used:g} año(s). "
+            "ANSES lo calcula con tu fecha exacta de nacimiento (a confirmar)."
+        )
+    not_offered = rules.get("not_offered") or []
+    if any(n.get("id") == "moratoria_27705" for n in not_offered) and gap.missing_contribution_years > 0:
+        extra.append(
+            "_Ojo:_ la moratoria de la Ley 27.705 cerró el 23/03/2025 (Res. ANSES 76/2023). "
+            "La que ANSES informa como vigente es la de la Ley 24.476."
+        )
+    if "regimenes_especiales" in unverified_rules(rules):
+        extra.append(
+            "_Solo calculamos el régimen general._ Docentes, construcción, trabajo rural y otros "
+            "regímenes especiales tienen otras edades y años (a confirmar en ANSES)."
+        )
+    if not extra:
+        return text
+    return text + "\n\n" + "\n".join(extra)
 
 
 def _pick_alternates(
@@ -200,25 +259,22 @@ def _pick_alternates(
     catalog = rules.get("alternates_when_not_eligible") or []
     chosen: list[dict[str, Any]] = []
 
-    if gap.missing_contribution_years > 0:
-        seguir = next((a for a in catalog if a["id"] == "seguir_aportando"), None)
-        if seguir:
-            extra = seguir.copy()
+    if gap.missing_contribution_years <= 0:
+        return chosen
+    has_age = gap.missing_age_years == 0
+
+    for alt in catalog:
+        if alt.get("only_gender") and alt["only_gender"] != case.gender:
+            continue
+        if alt.get("minimum_age") and case.age_years < int(alt["minimum_age"]):
+            continue
+        if alt.get("requires_retirement_age") and not has_age:
+            continue
+        item = alt.copy()
+        if alt["id"] == "seguir_aportando":
             years = gap.missing_contribution_years
-            extra["detail"] = (
-                f"Te faltarían unos {years:g} año(s) de aportes para llegar a 30 en este modelo."
-            )
-            chosen.append(extra)
-
-    if case.age_years >= 65 and gap.missing_contribution_years > 0:
-        puam = next((a for a in catalog if a["id"] == "puam"), None)
-        if puam:
-            chosen.append(puam)
-
-    if gap.missing_contribution_years > 0:
-        mor = next((a for a in catalog if a["id"] == "moratoria"), None)
-        if mor:
-            chosen.append(mor)
+            item["detail"] = f"Te faltarían unos {years:g} año(s) de aportes."
+        chosen.append(item)
 
     return chosen
 
@@ -279,7 +335,13 @@ def _format_reply(
                 lines.append(f"  {alt['detail']}")
 
     lines.append("")
-    lines.append("_Montos, moratorias y PUAM cambian en el tiempo; no incluimos montos de haber mínimo._")
+    amounts = rules.get("amounts") or {}
+    if amounts.get("vigencia"):
+        lines.append(
+            f"_Montos de {amounts['vigencia']} (Res. ANSES 327/2026); cambian todos los meses._"
+        )
+    else:
+        lines.append("_Montos, moratorias y PUAM cambian en el tiempo; no incluimos montos de haber mínimo._")
     return "\n".join(lines)
 
 

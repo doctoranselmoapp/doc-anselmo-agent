@@ -4,7 +4,33 @@
 
 Especialista **Fetch.ai / ASI:One** (Merry Shipmas) que simula si podés jubilarte en Argentina bajo reglas de **ejemplo** del régimen general (Ley 24.241): edad mínima (mujer 60 / hombre 65 en esta muestra) y **30 años de aportes**. Si no calificás, sugiere alternativas de muestra (seguir aportando, PUAM, moratoria).
 
-**Simulado / datos de ejemplo, verificar en ANSES.** No incluye montos de haber mínimo ni garantiza vigencia de moratorias.
+**Simulado / datos de ejemplo, verificar en ANSES.** Las reglas del régimen general, la PUAM, las moratorias y los montos de diciembre de 2026 ya están contrastados con fuentes oficiales (ver [Fuentes y base de conocimiento](#fuentes-y-base-de-conocimiento)), pero falta revisión humana y quedan puntos a confirmar, así que la etiqueta sigue.
+
+## Aviso legal y privacidad
+
+Los textos de este aviso viven en un solo lugar, `fetch-agent/disclaimer.py`. El agente los agrega al final de cada respuesta, y la demo del navegador los muestra arriba y al pie.
+
+**Aviso importante**
+
+Dr Anselmo te da una orientación inicial sobre jubilación en Argentina. No es asesoramiento legal ni previsional, y no reemplaza a ANSES ni a un abogado previsional. Los requisitos y montos pueden cambiar: confirmalos siempre en https://www.anses.gob.ar.
+
+- **Datos de ejemplo (simulados, sin verificar contra ANSES):** mientras las reglas no estén verificadas contra ANSES, cada respuesta lleva la etiqueta «Datos de ejemplo (simulados, sin verificar contra ANSES)». Tomalas como una simulación, no como un cálculo oficial.
+- Privacidad: Dr Anselmo nunca te va a pedir la clave de la Seguridad Social, tu CUIL completo ni fotos del DNI. Solo necesita tu edad, tu sexo registrado, tus años de aportes aproximados y tu situación.
+- **Qué guardamos:** el agente mantiene en memoria, solo mientras corre, los últimos mensajes de cada conversación (hasta 4 idas y vueltas, durante 30 minutos como máximo) para seguir el hilo. No los escribe en disco.
+- **Qué compartimos:** si la telemetría de Merry Shipmas está configurada, se envía un identificador anónimo de quien escribe (un hash de la dirección del agente que pregunta). No se envía el texto de la conversación.
+- Si tu caso es complejo (régimen especial, invalidez o un juicio), consultá a ANSES llamando al 130 o a un abogado previsional.
+
+### Texto para el perfil de Agentverse
+
+> Datos de ejemplo (simulados, sin verificar contra ANSES). Dr Anselmo te da una orientación inicial sobre jubilación en Argentina. No es asesoramiento legal ni previsional, y no reemplaza a ANSES ni a un abogado previsional. Los requisitos y montos pueden cambiar: confirmalos siempre en https://www.anses.gob.ar. Privacidad: Dr Anselmo nunca te va a pedir la clave de la Seguridad Social, tu CUIL completo ni fotos del DNI. Solo necesita tu edad, tu sexo registrado, tus años de aportes aproximados y tu situación.
+
+### Texto para la landing
+
+Usá el «Aviso importante» de arriba, tal cual, en el pie de la landing (#27).
+
+### Cómo trabajar en este repo
+
+Leé [AGENTS.md](AGENTS.md) y [docs/pstack.md](docs/pstack.md).
 
 ## Supuestos
 
@@ -103,3 +129,12 @@ Cubren: elegible, entrada distinta, input inválido, alternativa si no elegible,
 ## Licencia
 
 Proyecto de hackathon / demo educativa.
+
+## Fuentes y base de conocimiento
+
+- [`knowledge/fuentes.md`](knowledge/fuentes.md): inventario de fuentes oficiales (ANSES, argentina.gob.ar, InfoLEG, Boletín Oficial) con URL, fecha de consulta y qué dato sale de cada una.
+- [`knowledge/`](knowledge/): una página corta por tema, con frontmatter (`fuente_url`, `articulos`, `verificado_el`, `vigente`) y `[[wikilinks]]`. Es lo que consulta el agente. No hay fine-tuning.
+- `python3 scripts/build_index.py`: arma `knowledge/index.json` y falla si falta una fuente o hay un wikilink roto (también corre dentro de `fetch-agent/test_smoke.py`).
+- `python3 scripts/check_sources.py`: vuelve a chequear que las URLs carguen (necesita red).
+- GBrain: `gbrain import knowledge --no-embed`.
+- `fetch-agent/data/sample_anses_rules.json` trae una planilla `verificacion` regla por regla (valor anterior, valor oficial, fuente, artículo, fecha, estado). El nombre no cambia a `anses_rules.json` hasta que todo esté verificado.
