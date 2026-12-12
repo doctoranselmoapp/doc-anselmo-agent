@@ -101,7 +101,8 @@ class DisclaimerAndPrivacyTests(unittest.TestCase):
         # el agente nunca conserva el CUIL crudo ni en la respuesta ni en memoria
         self.assertNotIn(raw_cuil, reply)
         self.assertNotIn(raw_cuil, repr(agent._get_history(sender)))
-        self.assertNotIn(raw_cuil, repr(agent._CONVERSATION_HISTORY))
+        if hasattr(agent, "_CONVERSATION_HISTORY"):
+            self.assertNotIn(raw_cuil, repr(getattr(agent, "_CONVERSATION_HISTORY")))
         if hasattr(agent, "_SESSIONS"):
             self.assertNotIn(raw_cuil, repr(getattr(agent, "_SESSIONS")))
 

@@ -32,6 +32,179 @@ PROFILE_FIELDS = CORE_FIELDS + ("hijos", "provincia", "sigue_trabajando")
 
 _ESTADO_ICON = {"cumple": "✅", "falta_edad": "⏳", "faltan_aportes": "⏳", "faltan_edad_y_aportes": "⏳"}
 
+_DETAIL_RE = re.compile(
+    r"\b(detalle|detalles|detallad[oa]|paso a paso|documentos?|papeles|formularios?|qu[eé]\s+llevar|"
+    r"requisitos?\s+completos?|informe\s+completo|desglose|todo\s+completo)\b",
+    re.IGNORECASE,
+)
+_COMPLEX_TOPIC_RE = re.compile(
+    r"\b(docente|docentes|insalubre|insalubres|diferencial|diferenciales|r[eé]gimen\s+especial|"
+    r"reg[ií]menes\s+especiales|invalidez|discapacidad|juicio|reajuste|amparo|fallecimiento|viudez|"
+    r"servicio\s+dom[eé]stico|casas\s+particulares|fuerzas\s+armadas|polic[ií]a|magistrado)\b",
+    re.IGNORECASE,
+)
+_MORATORIA_TOPIC_RE = re.compile(
+    r"\b(moratoria|27\.?705|24\.?476|comprar\s+a[nñ]os|plan\s+de\s+pagos?)\b",
+    re.IGNORECASE,
+)
+_PUAM_TOPIC_RE = re.compile(
+    r"\b(puam|pensi[oó]n\s+universal|sin\s+aportes|no\s+tuvo\s+aportes|nunca\s+tuvo\s+aportes|casi\s+no\s+tengo\s+aportes)\b",
+    re.IGNORECASE,
+)
+_HISTORIA_TOPIC_RE = re.compile(
+    r"\b(historia\s+laboral|mi\s+anses|cu[aá]ntos\s+(?:a[nñ]os\s+de\s+)?aportes|no\s+me\s+aparecen|"
+    r"d[oó]nde\s+(?:veo|consulto|me\s+fijo)|c[oó]mo\s+(?:veo|consulto|me\s+fijo))\b",
+    re.IGNORECASE,
+)
+_GREETING_RE = re.compile(
+    r"^(?:hola|buen\s+d[ií]a|buenas(?:\s+tardes|\s+noches)?|che|qu[eé]\s+tal|c[oó]mo\s+est[aá]s)\b",
+    re.IGNORECASE,
+)
+
+
+def wants_detail(user_text: str) -> bool:
+    """Detecta si la persona pidió el desglose completo, paso a paso o documentos."""
+    return bool(_DETAIL_RE.search(user_text or ""))
+
+
+def _topic_reply_without_full_profile(
+    user_text: str,
+    profile: dict[str, Any],
+    ev: dict[str, Any],
+    sources: list[dict[str, str]],
+) -> str | None:
+    """Responde directo en voseo (<= 70 palabras) a dudas puntuales sin pedir un cuestionario antes."""
+    text = (user_text or "").strip()
+    montos = ev["montos"]
+    norma = montos["norma"]
+
+    if _COMPLEX_TOPIC_RE.search(text):
+        if re.search(r"\bdocentes?\b", text, re.IGNORECASE):
+            return (
+                "Los docentes tienen regímenes especiales (Ley 24.016: 57 años mujeres y 60 varones, "
+                "con 25 años de servicios, al menos 10 frente a alumnos) y cada provincia puede tener su propia caja. "
+                "Confirmá tu caso en ANSES (130) o con un abogado previsional. "
+                "Fuente: https://servicios.infoleg.gob.ar/infoleginternet/anexos/0-4999/415/norma.htm"
+            )
+        return (
+            "Ese caso entra en regímenes especiales, invalidez o reclamos que requieren revisar tu historia laboral en detalle. "
+            "Consultalo directo en ANSES llamando al 130 o con un abogado previsional. "
+            "Fuente: https://www.anses.gob.ar"
+        )
+
+    if _MORATORIA_TOPIC_RE.search(text):
+        return (
+            "La moratoria de la Ley 27.705 cerró el 23/03/2025 y ya no se puede usar. "
+            "Hoy sigue vigente la Moratoria de la Ley 24.476 para regularizar períodos hasta 09/1993, "
+            "sujeta a evaluación socioeconómica de ANSES. "
+            "Si me pasás tu edad, sexo y aportes estimo tu caso. Fuente: https://www.anses.gob.ar"
+        )
+
+    if _PUAM_TOPIC_RE.search(text):
+        return (
+            f"La PUAM es para personas de 65 años o más sin aportes suficientes: equivale al 80% de la mínima "
+            f"({pesos(montos['puam'])}, {norma}). Requiere evaluación socioeconómica, no deja pensión y es "
+            f"incompatible con trabajar (salvo monotributo social). "
+            f"Fuente: https://www.argentina.gob.ar/servicio/tramitar-la-pension-universal-para-el-adulto-mayor"
+        )
+
+    if _HISTORIA_TOPIC_RE.search(text):
+        return (
+            "Podés ver tus aportes gratis en Mi ANSES (https://www.anses.gob.ar/mi-anses): entrás con tu CUIL "
+            "y tu propia Clave de la Seguridad Social y vas a Trabajo > Consultar Historia Laboral. "
+            "Si faltan años, juntá recibos o certificaciones y sacá turno en ANSES."
+        )
+
+    if _GREETING_RE.search(text) and not profile:
+        return (
+            "¡Hola! Soy Dr Anselmo y te ayudo a ver si ya te podés jubilar en Argentina. "
+            "Contame tu edad, tu sexo registrado y tus años aproximados de aportes. "
+            f"Como referencia, el haber mínimo vigente es {pesos(montos['haberMinimo'])} ({norma}, https://www.anses.gob.ar)."
+        )
+
+    return None
+
+
+def _short_missing_label(profile: dict[str, Any]) -> str:
+    missing: list[str] = []
+    if profile.get("sexo") not in ("mujer", "varon"):
+        missing.append("tu sexo registrado (60 mujeres / 65 varones)" if profile.get("sexo") != "x" else "confirmar la edad mínima para DNI X en ANSES")
+    if profile.get("edad") is None:
+        missing.append("tu edad")
+    if profile.get("anios_aportes") is None:
+        missing.append("tus años aproximados de aportes")
+    return ", ".join(missing)
+
+
+def _concise_evaluation_text(
+    p: dict[str, Any],
+    ev: dict[str, Any],
+    estrategias: list[dict[str, str]],
+    sources: list[dict[str, str]],
+    veredicto: str,
+) -> str:
+    """Respuesta humana y directa en voseo rioplatense (cuerpo <= 85 palabras para total <= 180)."""
+    montos = ev["montos"]
+    norma = montos["norma"]
+    comp = ev["compensacion_anios"] or 0
+    norma_urls = [f["url"] for f in ev["fuentes"]]
+    primary_url = (
+        next((u for u in norma_urls if "argentina.gob.ar" in u), None)
+        or (norma_urls[0] if norma_urls else None)
+        or (sources[0]["url"] if sources else "https://www.anses.gob.ar")
+    )
+    caso = describe_profile(p)
+
+    if ev["estado"] == "cumple":
+        comp_txt = f" (con +{num(comp)} año(s) de compensación 2x1 por exceso de edad)" if comp else ""
+        return (
+            f"**{veredicto}** Con tu perfil ({caso}){comp_txt}, ya podés iniciar el trámite de jubilación ordinaria (Ley 24.241). "
+            f"Bajá tu historia laboral en Mi ANSES y sacá turno gratis en ANSES; si querés el paso a paso y los papeles, pedime «detalle». "
+            f"Mínimo vigente: {pesos(montos['haberMinimo'])} ({norma}). Fuente: {primary_url} · {CONTINUE_URL}"
+        )
+
+    if ev["estado"] == "falta_edad":
+        especial = ""
+        if ev["regimenes_especiales"]:
+            r = ev["regimenes_especiales"][0]
+            especial = f" Revisá también {r['nombre']} ({r['requisitos']})."
+        return (
+            f"**{veredicto}** Para tu caso ({caso}), ya tenés los aportes pero te falta {num(ev['faltan_anios_edad'])} año(s) de edad "
+            f"(mínima {ev['edad_minima']}, Ley 24.241).{especial} Conviene revisar tu historia laboral en Mi ANSES 1 o 2 años antes. "
+            f"Pedime «paso a paso» para ver los papeles. Mínimo ({norma}): {pesos(montos['haberMinimo'])}. Fuente: {primary_url} · {CONTINUE_URL}"
+        )
+
+    faltas: list[str] = []
+    if ev["faltan_anios_edad"]:
+        faltas.append(f"{num(ev['faltan_anios_edad'])} año(s) de edad")
+    if ev["faltan_anios_aportes"]:
+        faltas.append(f"unos {num(ev['faltan_anios_aportes'])} año(s) de aportes")
+    falta_txt = " y ".join(faltas)
+
+    alt_bits: list[str] = []
+    alt_ids = {s["id"] for s in estrategias}
+    if "tareas_de_cuidado" in alt_ids or "tareas_de_cuidado_consulta" in alt_ids:
+        alt_bits.append("Tareas de cuidado (1 año por hijo)")
+    if "moratoria_24476" in alt_ids:
+        alt_bits.append("Moratoria de la Ley 24.476")
+    if "puam" in alt_ids:
+        puam_extra = ", incompatible con seguir trabajando" if p.get("sigue_trabajando") == "si" else ""
+        alt_bits.append(f"PUAM (80% de la mínima, {pesos(montos['puam'])}{puam_extra})")
+    for r in ev["regimenes_especiales"][:1]:
+        alt_bits.append(f"{r['nombre']} ({r['requisitos']})")
+    if any("caja provincial" in w.lower() for w in ev["advertencias"]):
+        alt_bits.append("verificá tu caja provincial")
+    if not alt_bits:
+        alt_bits.append("seguir aportando y revisar tu historia laboral en Mi ANSES")
+
+    falta_verb = "te faltan" if (ev["faltan_anios_aportes"] or (ev["faltan_anios_edad"] or 0) > 1) else "te falta"
+    alts_line = "Alternativas: " + "; ".join(alt_bits[:4]) + "."
+    return (
+        f"**{veredicto}** Para tu caso ({caso}), {falta_verb} {falta_txt} (Ley 24.241). "
+        f"{alts_line} Pedime «paso a paso» si querés el listado de papeles. "
+        f"Referencia ({norma}): mínimo {pesos(montos['haberMinimo'])}. Fuente: {primary_url} · {CONTINUE_URL}"
+    )
+
 
 def merge_profile(prior: dict[str, Any] | None, new: dict[str, Any]) -> dict[str, Any]:
     """Un mensaje con los 3 datos base es un caso nuevo; si no, completa/cambia el perfil anterior."""
@@ -154,7 +327,7 @@ def analyze_text(user_text: str, prior_profile: dict[str, Any] | None = None) ->
     }
     if error:
         return {**base, "ok": False, "status": "invalid_input", "error": error, "evaluation": None, "sources": [], "kb_hits": [],
-                "text": f"### Dr Anselmo: revisemos los datos\n\n{error}\n\nEjemplo: _{EXAMPLE_PROMPT}_"}
+                "text": f"{error}\nEjemplo: _{EXAMPLE_PROMPT}_"}
 
     ev = evaluate(profile)
     base["evaluation"] = ev
@@ -172,8 +345,23 @@ def analyze_text(user_text: str, prior_profile: dict[str, Any] | None = None) ->
         if not any(x["url"] == s["url"] for x in sources):
             sources.append(s)
     sources = sources[:7]
+    detailed = wants_detail(user_text)
 
     if ev["estado"] == "datos_insuficientes":
+        if not detailed:
+            topic_text = _topic_reply_without_full_profile(user_text, profile, ev, sources)
+            if topic_text:
+                return {**base, "ok": True, "status": "needs_info", "sources": sources, "documents": [], "strategies": [], "text": topic_text}
+            known = describe_profile(profile)
+            prefix = f"Hasta ahora tengo: {known}. " if known else ""
+            short_missing = _short_missing_label(profile)
+            concise_ask = (
+                f"{prefix}Para decirte si te podés jubilar me falta: {short_missing}. "
+                f"Ejemplo: _{EXAMPLE_PROMPT}_. "
+                f"Referencia ({montos['norma']}): mínimo {pesos(montos['haberMinimo'])} (https://www.anses.gob.ar)."
+            )
+            return {**base, "ok": True, "status": "needs_info", "sources": sources, "documents": [], "strategies": [], "text": concise_ask}
+
         lines = ["### Dr Anselmo: necesito unos datos", "", _ask_for_data_text(profile, ev)]
         if kb_hits:
             first = re.sub(r"\s+", " ", kb_hits[0]["texto"].replace("**", "").replace("- ", "")).strip()[:320].rsplit(" ", 1)[0]
@@ -193,6 +381,12 @@ def analyze_text(user_text: str, prior_profile: dict[str, Any] | None = None) ->
     nxt = _next_step(ev)
     icon = _ESTADO_ICON.get(ev["estado"], "ℹ️")
     veredicto = "Sí." if ev["estado"] == "cumple" else "Todavía no."
+    status = "completed" if (ev["estado"] == "cumple" or not estrategias) else "completed_with_alternate"
+
+    if not detailed:
+        concise_text = _concise_evaluation_text(p, ev, estrategias, sources, veredicto)
+        return {**base, "ok": True, "status": status, "veredicto": veredicto, "strategies": estrategias, "documents": docs,
+                "next_step": nxt, "sources": sources, "text": concise_text}
 
     lines = [
         "### Dr Anselmo: tu evaluación previsional (régimen general, Ley 24.241)",
@@ -224,7 +418,6 @@ def analyze_text(user_text: str, prior_profile: dict[str, Any] | None = None) ->
     lines += ["", montos_line]
     lines += ["", "**Fuentes (base de conocimiento de Anselmo y normas):**", *[f"- {s['titulo']}: {s['url']}" for s in sources[:6]]]
     lines += ["", f"👉 Seguí tu caso con Anselmo (chat con especialista): {CONTINUE_URL}"]
-    status = "completed" if (ev["estado"] == "cumple" or not estrategias) else "completed_with_alternate"
     return {**base, "ok": True, "status": status, "veredicto": veredicto, "strategies": estrategias, "documents": docs,
             "next_step": nxt, "sources": sources, "text": "\n".join(lines)}
 
@@ -234,17 +427,17 @@ def analyze_text(user_text: str, prior_profile: dict[str, Any] | None = None) ->
 # --------------------------------------------------------------------------
 
 LLM_SYSTEM_PROMPT = (
-    "Sos Dr Anselmo, especialista en jubilaciones de Argentina. Escribí en español rioplatense (voseo), cálido y claro. "
-    "Te paso el resultado de un motor de reglas determinístico. Redactá 2 o 3 oraciones, sin títulos ni listas, que expliquen "
-    "ese resultado en palabras simples y digan cuál es el mejor camino. Usá SOLO los datos que te paso: no inventes números, "
-    "montos, normas ni plazos."
+    "Sos Dr Anselmo, especialista en jubilaciones de Argentina. Hablá en español rioplatense (voseo), cálido y directo. "
+    "Empezá por la respuesta concreta, usá frases cortas (una idea por oración), sin títulos ni listas, y nunca uses «usted» ni «puedes». "
+    "Te paso el resultado acotado de un motor de reglas determinístico: resumilo en 2 oraciones claras y decí cuál es el mejor camino. "
+    "Usá SOLO los datos que te paso: no inventes números, montos, normas ni plazos."
 )
 
 
 def llm_context(result: dict[str, Any]) -> str:
     ev = result["evaluation"]
     parts = [f"Persona: {describe_profile(result['profile'])}", f"Veredicto: {result.get('veredicto', '')} {ev['resumen']}"]
-    parts += [f"Opción: {s['titulo']}: {s['detalle']}" for s in result.get("strategies", [])[:4]]
+    parts += [f"Opción: {s['titulo']}: {s['detalle']}" for s in result.get("strategies", [])[:2]]
     parts.append(f"Próximo paso: {result.get('next_step', '')}")
     return "\n".join(parts)
 
@@ -260,5 +453,9 @@ def attach_summary(result: dict[str, Any], llm_text: str) -> dict[str, Any]:
     marker = "**1. ¿Te podés jubilar?**"
     block = f"> **En palabras simples:** {clean}\n"
     text = result["text"]
-    result = dict(result, text=text.replace(marker, block + "\n" + marker, 1), llm_summary=clean)
+    if marker in text:
+        updated = text.replace(marker, block + "\n" + marker, 1)
+    else:
+        updated = f"{block}\n{text}"
+    result = dict(result, text=updated, llm_summary=clean)
     return result

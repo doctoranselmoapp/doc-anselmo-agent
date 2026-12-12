@@ -31,6 +31,7 @@ except ImportError:
     pass
 
 from anselmo_data import load_json
+from anselmo_engine import describe_profile
 from anselmo_specialist import CONTINUE_URL, EXAMPLE_PROMPT, LLM_SYSTEM_PROMPT, TOOL_NAME, analyze_text, attach_summary, llm_context, numbers_are_grounded
 from disclaimer import DISCLAIMER_SHORT, PRIVACY_NOTE, REFERRAL_NOTE, SENSITIVE_INPUT_WARNING, contains_sensitive_data, needs_complex_referral, redact_sensitive_data
 from fetch_users_ping import track_shipmas_user
@@ -125,8 +126,11 @@ def reset_history() -> None:
 
 
 def _get_history(sender: str) -> list[dict[str, str]]:
-    """Compatibilidad con evals/run_evals.py: el agente no guarda el texto crudo, solo el perfil extraído."""
-    return []
+    """Resumen acotado de la sesión (sin guardar texto crudo ni datos sensibles)."""
+    profile, turns = _get_session(sender)
+    if not profile:
+        return []
+    return [{"role": "system", "content": f"Perfil acumulado ({turns} turno(s)): {describe_profile(profile)}."}]
 
 
 def extract_user_text(content_items: Sequence[object]) -> str:
@@ -183,7 +187,7 @@ def _build_reply(result: dict[str, Any], *, sender: str, clean_text: str, first_
     extras: list[str] = []
     if contains_sensitive_data(clean_text):
         extras += ["", f"**Aviso de privacidad:** {SENSITIVE_INPUT_WARNING}"]
-    if needs_complex_referral(clean_text):
+    if needs_complex_referral(clean_text) and "130" not in result["text"]:
         extras += ["", f"_{REFERRAL_NOTE}_"]
     extras += ["", f"_{DISCLAIMER_SHORT}_"]
     if first_turn:
