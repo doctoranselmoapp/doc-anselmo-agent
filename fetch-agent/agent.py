@@ -256,9 +256,9 @@ async def process_chat_message(ctx: Any, sender: str, msg: Any) -> None:
     await ctx.send(sender, ChatAcknowledgement(timestamp=datetime.now(timezone.utc), acknowledged_msg_id=msg.msg_id))
     for item in msg.content:
         if isinstance(item, StartSessionContent):
-            ctx.logger.info("Chat session started (msg_id=%s)", msg.msg_id)
+            ctx.logger.info(f"Chat session started (msg_id={msg.msg_id})")
         elif isinstance(item, EndSessionContent):
-            ctx.logger.info("Chat session ended (msg_id=%s)", msg.msg_id)
+            ctx.logger.info(f"Chat session ended (msg_id={msg.msg_id})")
     user_text = extract_user_text(msg.content)
     if not user_text:
         return
@@ -266,8 +266,8 @@ async def process_chat_message(ctx: Any, sender: str, msg: Any) -> None:
     try:
         track_shipmas_user(sender)
     except Exception as exc:
-        ctx.logger.warning("telemetry skipped: %s", type(exc).__name__)
-    ctx.logger.info("Handling inbound text (%d chars)", len(user_text))
+        ctx.logger.warning(f"telemetry skipped: {type(exc).__name__}")
+    ctx.logger.info(f"Handling inbound text ({len(user_text)} chars)")
     # 3. Especialista bajo la guarda de SLA (perfil persistido en ctx.storage para Hosted)
     _restore_session(ctx, sender)
     reply_text = await handle_user_query(user_text, sender=sender, track_usage=False)
@@ -324,7 +324,7 @@ def create_uagent(*, hosted: bool = False):
 
     @chat_proto.on_message(ChatAcknowledgement)
     async def on_ack(ctx: Context, sender: str, msg: ChatAcknowledgement):
-        ctx.logger.debug("Ack for %s from %s", msg.acknowledged_msg_id, sender)
+        ctx.logger.debug(f"Ack for {msg.acknowledged_msg_id} from {sender}")
 
     agent.include(chat_proto, publish_manifest=True)
     return agent
