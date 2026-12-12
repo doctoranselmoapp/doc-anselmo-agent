@@ -1,48 +1,38 @@
-import type { UIMessage } from 'ai'
+// Respuesta del modo demo (sin clave de IA): se arma con el motor de reglas y la
+// base de conocimiento, sin llamar a ningún modelo, y queda rotulada como simulada.
+import type { ContextoConsulta } from '@/lib/consulta'
+import { formatPesos } from '@/lib/rules/engine'
 
-export const SIMULATED_LABEL = '[Respuesta simulada: modo demo sin NEBIUS_API_KEY]'
+export const SIMULATED_LABEL = '[Respuesta simulada: modo demo, sin llamada a un modelo de IA]'
 
-function lastUserText(messages: UIMessage[]): string {
-  for (let i = messages.length - 1; i >= 0; i--) {
-    const message = messages[i]
-    if (message.role !== 'user') continue
-    return message.parts.map(part => (part.type === 'text' ? part.text : '')).join(' ')
-  }
-  return ''
-}
-
-/**
- * Respuesta de demostración, fija y sin modelo, para poder probar el chat
- * cuando no hay NEBIUS_API_KEY. Siempre va rotulada como simulada.
- */
-export function buildSimulatedReply(messages: UIMessage[]): string {
-  const text = lastUserText(messages)
-  const numbers = (text.match(/\d{1,2}/g) ?? []).map(Number)
-  const isWoman = /mujer|femenin/i.test(text)
-  const isMan = /var[oó]n|hombre|masculin/i.test(text)
-
-  const lines = [SIMULATED_LABEL, '']
-
-  if (numbers.length >= 2 && (isWoman || isMan)) {
-    const [age, contributions] = numbers
-    const requiredAge = isWoman ? 60 : 65
-    const missingAge = Math.max(0, requiredAge - age)
-    const missingContributions = Math.max(0, 30 - contributions)
-    lines.push(
-      missingAge === 0 && missingContributions === 0
-        ? 'Con esos datos (simulados), cumplirías la edad y los 30 años de aportes.'
-        : `Con esos datos (simulados), todavía te faltaría${missingAge ? ` ${missingAge} año(s) de edad` : ''}${
-            missingAge && missingContributions ? ' y' : ''
-          }${missingContributions ? ` ${missingContributions} año(s) de aportes` : ''}.`,
-    )
+export function buildSimulatedReply(ctx: ContextoConsulta): string {
+  const r = ctx.reglas
+  const lines: string[] = [SIMULATED_LABEL, '']
+  if (r.estado === 'datos_insuficientes') {
+    lines.push('Para orientarte bien necesito un par de datos más:')
+    r.datosFaltantes.slice(0, 2).forEach((d, i) => lines.push(i + 1 + '. ¿Me decís tu ' + d + '?'))
+    lines.push('', 'Con eso te armo el plan de acción.')
   } else {
-    lines.push('Para orientarte necesito saber si sos mujer o varón, tu edad y cuántos años de aportes tenés.')
+    lines.push('**Tu situación**', r.resumen, '')
+    const opciones = [
+      ...r.regimenesEspeciales.map(e => '- **' + e.nombre + '**: ' + e.requisitos + ' ' + e.nota),
+      ...r.alternativas.map(a => '- **' + a.titulo + '**: ' + a.detalle),
+    ]
+    if (opciones.length) lines.push('**Tus opciones**', ...opciones, '')
+    lines.push(
+      '**Plan de acción**',
+      '1. Entrá a Mi ANSES con tu clave de la Seguridad Social y revisá tu Historia Laboral.',
+      '2. Si faltan años, juntá certificados de servicios y recibos de sueldo de esos períodos.',
+      '3. Sacá turno en ANSES para iniciar el trámite (es gratis).',
+      '',
+      '**Papeles para juntar**: DNI, Historia Laboral de Mi ANSES, certificaciones de servicios y, si aplica, partidas de nacimiento de tus hijos.',
+    )
+    if (r.advertencias.length) lines.push('', '**Para tener en cuenta**', ...r.advertencias.map(w => '- ' + w))
   }
-
-  lines.push(
-    '',
-    'Esta respuesta es de prueba y no usa ningún modelo. Cuando se cargue NEBIUS_API_KEY, Anselmo responde con el modelo de Nebius.',
-    'No es asesoramiento legal ni previsional. Verificá siempre con ANSES.',
-  )
+  if (ctx.hits.length) {
+    lines.push('', '**De la base de conocimiento**', ...ctx.hits.slice(0, 2).map(h => '- ' + h.titulo + ' › ' + h.seccion))
+  }
+  lines.push('', 'Haber mínimo vigente (' + r.montos.norma + '): ' + formatPesos(r.montos.haberMinimo) + '.')
+  lines.push('', '_Orientación general hecha por IA. No reemplaza a ANSES, a tu caja ni a un abogado previsionalista._')
   return lines.join('\n')
 }

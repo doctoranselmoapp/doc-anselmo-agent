@@ -107,6 +107,9 @@ export function ScrollStory() {
           style={{ opacity: listenOpacity, y: reduceMotion ? 0 : chatY }}
           className="pointer-events-none absolute inset-x-6 top-[40%] z-20 flex flex-col gap-3 md:top-auto md:right-auto md:bottom-16 md:left-[60%] md:w-[min(28vw,320px)]"
         >
+          <span className="self-start rounded-full bg-background/80 px-2.5 py-1 text-xs font-medium text-foreground">
+            Ejemplo simulado
+          </span>
           <RevealOnScroll progress={progress} from={0.36} to={0.4}>
             <UserMessage>¿Ya me puedo jubilar?</UserMessage>
           </RevealOnScroll>
@@ -123,7 +126,7 @@ export function ScrollStory() {
           <p className="mt-5 text-xl text-pretty text-muted-foreground md:text-2xl">
             ¿Ya te podés jubilar? Te lo digo en 30 segundos.
           </p>
-          <Button size="lg" className="mt-8 h-12 px-6 text-base" nativeButton={false} render={<a href="#chat" />}>
+          <Button size="lg" className="mt-8 h-12 px-6 text-base" nativeButton={false} render={<a href="/contratar" />}>
             Probar con mi caso
           </Button>
         </StoryChapter>
@@ -134,12 +137,13 @@ export function ScrollStory() {
 
         <StoryChapter progress={progress} from={HANDLE_START} to={1} tone="text-background">
           <h2 className="text-5xl font-semibold tracking-tight text-balance md:text-6xl">
-            Después me ocupo del trámite.
+            Después armamos tu plan.
           </h2>
           <p className="mt-6 text-xl text-pretty text-background/80 md:text-2xl">
-            Reviso Mi ANSES, armo la documentación y te aviso cada paso.
+            Te explico tus opciones, te armo un plan de acción y te digo qué hacer, qué papeles juntar y dónde
+            hacer el trámite.
           </p>
-          <Button size="lg" className="mt-8 h-12 px-6 text-base" nativeButton={false} render={<a href="#chat" />}>
+          <Button size="lg" className="mt-8 h-12 px-6 text-base" nativeButton={false} render={<a href="/contratar" />}>
             Hablemos
           </Button>
         </StoryChapter>

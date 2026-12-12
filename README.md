@@ -72,7 +72,7 @@ python3 test_smoke.py
 python3 agent.py   # AGENT_MAILBOX=true, publish_manifest=True
 ```
 
-### Registro Agentverse (completá vos)
+### Registro Agentverse (registrado)
 
 | Campo | Valor |
 |--------|--------|
@@ -81,7 +81,7 @@ python3 agent.py   # AGENT_MAILBOX=true, publish_manifest=True
 | **ASI:One directo** | `https://asi1.ai/ai/_TU_HANDLE_` |
 | **Handle** | `@_TU_HANDLE_` |
 
-Conectá **Mailbox** en el Agent Inspector con Chat Protocol habilitado. Esperá **ChatAcknowledgement** inmediato y respuesta estructurada en **< 20 s** (guard interno **15 s**).
+El agente está registrado en Agentverse con Chat Protocol. Conectá **Mailbox** en el Agent Inspector y verificá **ChatAcknowledgement** inmediato y respuesta estructurada en **< 20 s** (guard interno **15 s**). La regresión reproducible de 10 prompts está en [`docs/agentverse-eval.md`](docs/agentverse-eval.md).
 
 ### Telemetría Merry Shipmas (`fetch_users_ping.py`)
 
@@ -115,7 +115,7 @@ Cubren: elegible, entrada distinta, input inválido, alternativa si no elegible,
 
 - Requisitos reales y actualizados en ANSES (edad, aportes, moratorias, PUAM, compatibilidad de prestaciones).
 - Montos de haber mínimo y simulador oficial.
-- Registro en Agentverse, mailbox en producción y telemetría con claves reales.
+- Mailbox en producción, una prueba Agentverse de 10 prompts con ambos portátiles apagados y telemetría con claves reales.
 - Integración **Merry Shipmas MCP** (`ms_next_step`) — pendiente de conexión del usuario.
 
 ## Qué tenés que hacer vos

@@ -1,14 +1,15 @@
-export const ACCESS_PRICE = {
-  name: 'Acceso a Anselmo: gestión de jubilación',
-  amountCents: 1900,
-  currency: 'usd',
-} as const
+// Precio del acceso pago. No hay precio por defecto: solo se muestra y se cobra
+// si se configuran ACCESS_PRICE_CENTS y ACCESS_PRICE_CURRENCY (con PAYMENTS_PROVIDER=stripe).
 
-const priceFormatter = new Intl.NumberFormat('es-AR', {
-  style: 'currency',
-  currency: ACCESS_PRICE.currency.toUpperCase(),
-})
+export type AccessPrice = { name: string; amountCents: number; currency: string }
 
-export function formatAccessPrice(): string {
-  return priceFormatter.format(ACCESS_PRICE.amountCents / 100)
+export function getAccessPrice(env: Record<string, string | undefined> = process.env): AccessPrice | null {
+  const cents = Number(env.ACCESS_PRICE_CENTS)
+  const currency = (env.ACCESS_PRICE_CURRENCY ?? '').trim().toLowerCase()
+  if (!Number.isInteger(cents) || cents <= 0 || !/^[a-z]{3}$/.test(currency)) return null
+  return { name: 'Acceso a Anselmo: orientación previsional', amountCents: cents, currency }
+}
+
+export function formatAccessPrice(price: AccessPrice): string {
+  return new Intl.NumberFormat('es-AR', { style: 'currency', currency: price.currency.toUpperCase() }).format(price.amountCents / 100)
 }

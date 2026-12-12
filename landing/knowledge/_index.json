@@ -1,0 +1,481 @@
+{
+  "version": 1,
+  "verificado": "2026-12-12",
+  "formato": "markdown con frontmatter YAML; chunking por encabezados H2",
+  "archivos": [
+    {
+      "archivo": "autonomos-y-monotributistas.md",
+      "id": "autonomos-y-monotributistas",
+      "titulo": "Jubilación de autónomos y monotributistas (incluye monotributo social)",
+      "ambito": "nacional",
+      "aplica_a": [
+        "autonomos",
+        "monotributistas",
+        "monotributo-social",
+        "profesionales-independientes"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "cajas-profesionales.md",
+      "id": "cajas-profesionales",
+      "titulo": "Cajas de profesionales (abogados, escribanos, médicos, ingenieros, contadores, odontólogos, farmacéuticos, psicólogos, bioquímicos, etc.) y su relación con ANSES",
+      "ambito": "caja-profesional",
+      "aplica_a": [
+        "abogados",
+        "escribanos",
+        "medicos",
+        "ingenieros",
+        "arquitectos",
+        "agrimensores",
+        "tecnicos",
+        "contadores",
+        "odontologos",
+        "farmaceuticos",
+        "psicologos",
+        "bioquimicos",
+        "kinesiologos",
+        "veterinarios",
+        "profesionales-independientes"
+      ],
+      "provincias": [
+        "buenos-aires",
+        "caba",
+        "cordoba",
+        "santa-fe"
+      ]
+    },
+    {
+      "archivo": "cajas-provinciales.md",
+      "id": "cajas-provinciales",
+      "titulo": "Cajas provinciales de empleados públicos: qué provincias tienen caja propia y requisitos de cada una",
+      "ambito": "provincial",
+      "aplica_a": [
+        "empleados-publicos-provinciales",
+        "empleados-municipales",
+        "docentes-provinciales",
+        "policias-provinciales"
+      ],
+      "provincias": [
+        "buenos-aires",
+        "cordoba",
+        "santa-fe",
+        "entre-rios",
+        "la-pampa",
+        "chubut",
+        "neuquen",
+        "tierra-del-fuego",
+        "santa-cruz",
+        "chaco",
+        "formosa",
+        "corrientes",
+        "misiones",
+        "caba"
+      ]
+    },
+    {
+      "archivo": "cambios-normativos-2024-2026.md",
+      "id": "cambios-normativos-2024-2026",
+      "titulo": "Cambios previsionales 2024 a 2026 y estado de los regímenes especiales",
+      "ambito": "general",
+      "aplica_a": [
+        "todos"
+      ],
+      "provincias": [
+        "todas",
+        "entre-rios"
+      ]
+    },
+    {
+      "archivo": "casas-particulares.md",
+      "id": "casas-particulares",
+      "titulo": "Trabajadoras y trabajadores de casas particulares",
+      "ambito": "nacional",
+      "aplica_a": [
+        "casas-particulares",
+        "servicio-domestico"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "construccion.md",
+      "id": "construccion",
+      "titulo": "Trabajadores de la construcción: régimen diferencial (Ley 26.494)",
+      "ambito": "regimen-especial",
+      "aplica_a": [
+        "construccion",
+        "uocra"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "convenios-internacionales.md",
+      "id": "convenios-internacionales",
+      "titulo": "Trabajé en otro país: convenios internacionales de seguridad social (España, Italia, MERCOSUR, Iberoamericano, etc.)",
+      "ambito": "nacional",
+      "aplica_a": [
+        "migrantes",
+        "trabajadores-en-el-exterior",
+        "residentes-en-el-exterior"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "docentes.md",
+      "id": "docentes",
+      "titulo": "Docentes: régimen especial de la Ley 24.016 (82% móvil), docentes de frontera y docentes universitarios (Ley 26.508)",
+      "ambito": "regimen-especial",
+      "aplica_a": [
+        "docentes",
+        "docentes-universitarios",
+        "docentes-de-frontera",
+        "docentes-privados"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "estrategias-y-casos.md",
+      "id": "estrategias-y-casos",
+      "titulo": "Estrategias y casos típicos: qué hacer según tu situación (árboles de decisión)",
+      "ambito": "estrategia",
+      "aplica_a": [
+        "todos"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "fuentes.md",
+      "id": "fuentes",
+      "titulo": "Fuentes usadas en la base de conocimiento",
+      "ambito": "general",
+      "aplica_a": [
+        "todos"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "fuerzas-armadas-y-seguridad.md",
+      "id": "fuerzas-armadas-y-seguridad",
+      "titulo": "Fuerzas Armadas, fuerzas de seguridad y policías: retiros y pensiones",
+      "ambito": "regimen-especial",
+      "aplica_a": [
+        "militares",
+        "gendarmeria",
+        "prefectura",
+        "policia-federal",
+        "servicio-penitenciario",
+        "policias-provinciales"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "glosario.md",
+      "id": "glosario",
+      "titulo": "Glosario previsional en lenguaje simple",
+      "ambito": "general",
+      "aplica_a": [
+        "todos"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "historia-afjp-y-reestatizacion.md",
+      "id": "historia-afjp-y-reestatizacion",
+      "titulo": "Las AFJP y la vuelta al sistema estatal (Ley 26.425): qué pasó con los aportes",
+      "ambito": "nacional",
+      "aplica_a": [
+        "ex-afiliados-afjp",
+        "todos"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "invalidez-y-discapacidad.md",
+      "id": "invalidez-y-discapacidad",
+      "titulo": "Retiro por invalidez y jubilaciones por discapacidad o ceguera",
+      "ambito": "nacional",
+      "aplica_a": [
+        "personas-con-discapacidad",
+        "invalidez",
+        "ceguera"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "investigadores-cientificos.md",
+      "id": "investigadores-cientificos",
+      "titulo": "Investigadores científicos y tecnológicos (Ley 22.929): 85% del cargo",
+      "ambito": "regimen-especial",
+      "aplica_a": [
+        "investigadores",
+        "conicet",
+        "inta",
+        "inti",
+        "cnea",
+        "docentes-investigadores"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "jubilacion-y-trabajo.md",
+      "id": "jubilacion-y-trabajo",
+      "titulo": "Jubilación y trabajo: compatibilidad, intimación a los 70, jubilación anticipada, edad avanzada y retiros voluntarios",
+      "ambito": "nacional",
+      "aplica_a": [
+        "jubilados",
+        "relacion-de-dependencia",
+        "autonomos",
+        "desocupados"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "montos-vigentes.md",
+      "id": "montos-vigentes",
+      "titulo": "Montos vigentes: haber mínimo, máximo, PBU, PUAM y bono (diciembre de 2026)",
+      "ambito": "nacional",
+      "aplica_a": [
+        "todos",
+        "jubilados",
+        "pensionados",
+        "puam"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "moratoria-ley-24476.md",
+      "id": "moratoria-ley-24476",
+      "titulo": "Moratoria Ley 24.476: la única vigente para comprar años de aportes",
+      "ambito": "nacional",
+      "aplica_a": [
+        "mujeres",
+        "varones",
+        "autonomos",
+        "personas-sin-aportes-suficientes"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "obras-sociales-pami-sindicatos.md",
+      "id": "obras-sociales-pami-sindicatos",
+      "titulo": "Obra social al jubilarse (PAMI u otra), sindicatos y cajas complementarias",
+      "ambito": "nacional",
+      "aplica_a": [
+        "jubilados",
+        "futuros-jubilados",
+        "afiliados-sindicales",
+        "bancarios"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "otras-actividades-periodistas-artistas.md",
+      "id": "otras-actividades-periodistas-artistas",
+      "titulo": "Periodistas, músicos y artistas: qué régimen les toca",
+      "ambito": "regimen-especial",
+      "aplica_a": [
+        "periodistas",
+        "musicos",
+        "artistas",
+        "actores",
+        "bailarines"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "pension-por-fallecimiento.md",
+      "id": "pension-por-fallecimiento",
+      "titulo": "Pensión por fallecimiento: quién la cobra, requisitos y porcentajes",
+      "ambito": "nacional",
+      "aplica_a": [
+        "viudas",
+        "viudos",
+        "convivientes",
+        "hijos",
+        "pensionados"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "pensiones-no-contributivas.md",
+      "id": "pensiones-no-contributivas",
+      "titulo": "Pensiones no contributivas: vejez (70+), discapacidad y madre de 7 o más hijos",
+      "ambito": "nacional",
+      "aplica_a": [
+        "mayores-de-70",
+        "personas-con-discapacidad",
+        "madres-de-7-hijos",
+        "personas-sin-aportes"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "poder-judicial-y-servicio-exterior.md",
+      "id": "poder-judicial-y-servicio-exterior",
+      "titulo": "Magistrados y funcionarios judiciales (Ley 24.018) y Servicio Exterior (Ley 22.731) tras la Ley 27.546",
+      "ambito": "regimen-especial",
+      "aplica_a": [
+        "magistrados",
+        "funcionarios-judiciales",
+        "empleados-judiciales",
+        "diplomaticos"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "puam.md",
+      "id": "puam",
+      "titulo": "PUAM: Pensión Universal para el Adulto Mayor",
+      "ambito": "nacional",
+      "aplica_a": [
+        "mayores-de-65",
+        "personas-sin-aportes"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "reciprocidad-y-computo-de-servicios.md",
+      "id": "reciprocidad-y-computo-de-servicios",
+      "titulo": "Reciprocidad jubilatoria: cómo sumar años en ANSES, cajas provinciales y cajas profesionales",
+      "ambito": "general",
+      "aplica_a": [
+        "todos",
+        "empleados-publicos-provinciales",
+        "profesionales-independientes",
+        "docentes"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "sipa-requisitos-y-calculo.md",
+      "id": "sipa-requisitos-y-calculo",
+      "titulo": "Jubilación ordinaria del SIPA (ANSES): requisitos y cómo se calcula el haber",
+      "ambito": "nacional",
+      "aplica_a": [
+        "relacion-de-dependencia",
+        "autonomos",
+        "monotributistas",
+        "todos"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "tareas-de-cuidado.md",
+      "id": "tareas-de-cuidado",
+      "titulo": "Reconocimiento de aportes por tareas de cuidado (Decreto 475/2021)",
+      "ambito": "nacional",
+      "aplica_a": [
+        "mujeres",
+        "madres"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "tareas-penosas-e-insalubres.md",
+      "id": "tareas-penosas-e-insalubres",
+      "titulo": "Regímenes diferenciales por tareas penosas, riesgosas o insalubres (Decreto 4257/68 y otros): mineros, aeronavegantes, marítimos, ferroviarios, choferes, petroleros, gráficos, Luz y Fuerza, etc.",
+      "ambito": "regimen-especial",
+      "aplica_a": [
+        "mineros",
+        "aeronavegantes",
+        "maritimos",
+        "personal-embarcado",
+        "estibadores",
+        "ferroviarios",
+        "choferes",
+        "camioneros",
+        "petroleros",
+        "graficos",
+        "luz-y-fuerza",
+        "electricos",
+        "metalurgicos",
+        "salud",
+        "frigorificos",
+        "recolectores",
+        "telefonicos",
+        "vidrieros",
+        "antartida"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "trabajadores-rurales.md",
+      "id": "trabajadores-rurales",
+      "titulo": "Trabajadores agrarios (rurales) y de viñas: jubilación a los 57 años",
+      "ambito": "regimen-especial",
+      "aplica_a": [
+        "trabajadores-rurales",
+        "agrarios",
+        "vinas"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "tramite-jubilacion-anses.md",
+      "id": "tramite-jubilacion-anses",
+      "titulo": "Cómo iniciar la jubilación en ANSES: Mi ANSES, historia laboral, turnos, apoderados y reconocimiento de servicios",
+      "ambito": "nacional",
+      "aplica_a": [
+        "todos",
+        "relacion-de-dependencia",
+        "autonomos",
+        "monotributistas"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    }
+  ]
+}

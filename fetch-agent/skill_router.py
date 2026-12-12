@@ -129,12 +129,20 @@ _DERIVE_PATTERNS = (
     r"\bexterior\b",
     r"\bcaja provincial\b",
     r"\br[eé]gimen(?:es)? especial(?:es)?\b",
+    r"\binsalubres?\b",
 )
 
 _PUAM_PATTERNS = (
     r"\bpuam\b",
     r"\bpensi[oó]n universal\b",
     r"\bpension universal\b",
+)
+
+_NO_CONTRIB_PUAM_PATTERNS = (
+    r"\bnunca (?:tuvo|tuve|aport[oó]|aport[eé])(?:\s+aportes)?\b",
+    r"\bno (?:tiene|tengo) aportes\b",
+    r"\bsin aportes\b",
+    r"\bning[uú]n aporte\b",
 )
 
 _MORATORIA_PATTERNS = (
@@ -152,7 +160,10 @@ _HISTORIA_PATTERNS = (
     r"\bconsultar (?:mis )?aportes\b",
     r"\bcu[aá]ntos aportes tengo\b",
     r"\bno s[eé] cu[aá]ntos aportes\b",
+    r"\bno (?:me )?aparecen (?:esos |los |mis )?aportes\b",
+    r"\bd[oó]nde (?:los |mis aportes )?consulto\b",
     r"\breconocimiento de servicios\b",
+    r"\bsicam\b",
     r"\bmi anses\b",
 )
 
@@ -201,6 +212,8 @@ def route_intent(user_text: str) -> str:
         return "puam"
     if _matches_any(text, _MORATORIA_PATTERNS):
         return "moratoria-y-plan-de-pagos"
+    if _matches_any(text, _NO_CONTRIB_PUAM_PATTERNS):
+        return "puam"
     if _matches_any(text, _HISTORIA_PATTERNS):
         return "historia-laboral"
     if _matches_any(text, _CASE_FIELD_PATTERNS):
