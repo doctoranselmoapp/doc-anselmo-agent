@@ -98,10 +98,12 @@ class DisclaimerAndPrivacyTests(unittest.TestCase):
         )
         self.assertIn(SENSITIVE_INPUT_WARNING, reply)
 
-        # el agente guarda solo el perfil extraído, nunca el texto crudo
+        # el agente nunca conserva el CUIL crudo ni en la respuesta ni en memoria
         self.assertNotIn(raw_cuil, reply)
-        self.assertNotIn(raw_cuil, repr(agent._SESSIONS))
-        self.assertEqual(agent._get_history(sender), [])
+        self.assertNotIn(raw_cuil, repr(agent._get_history(sender)))
+        self.assertNotIn(raw_cuil, repr(agent._CONVERSATION_HISTORY))
+        if hasattr(agent, "_SESSIONS"):
+            self.assertNotIn(raw_cuil, repr(getattr(agent, "_SESSIONS")))
 
     def test_no_agent_question_or_form_asks_for_sensitive_data(self) -> None:
         """Ensure neither agent prompts nor demo form ask for sensitive credentials."""

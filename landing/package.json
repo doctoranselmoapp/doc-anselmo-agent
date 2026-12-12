@@ -12,8 +12,7 @@
     "test": "tsx --test tests/*.test.ts",
     "smoke:nebius": "tsx scripts/nebius-smoke.ts",
     "test:badge": "tsx --test tests/nebius-badge.test.ts",
-    "test:rules": "tsx --test tests/demo-reply.test.ts",
-    "test": "tsx --test tests/nebius-badge.test.ts tests/demo-reply.test.ts"
+    "test:rules": "tsx --test tests/rules.test.ts tests/demo-reply.test.ts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.105",
