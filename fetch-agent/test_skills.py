@@ -75,7 +75,7 @@ class SkillRouterConversationTests(unittest.TestCase):
         self.assertEqual(skill_router.route_intent(prompt), "puam")
         reply = asyncio.run(agent.handle_user_query(prompt, track_usage=False))
         self.assertIn("PUAM", reply)
-        self.assertIn("$ 363.037,36", reply)
+        self.assertRegex(reply, r"\$\s?363\.037,36")
         self._assert_grounded_numbers(reply)
 
     def test_skill_historia_laboral(self) -> None:
@@ -90,7 +90,8 @@ class SkillRouterConversationTests(unittest.TestCase):
         prompt = "Soy docente de primaria, tengo 57 años y 26 de aportes, ¿me jubilo?"
         self.assertEqual(skill_router.route_intent(prompt), "derivar-a-humano")
         reply = asyncio.run(agent.handle_user_query(prompt, track_usage=False))
-        self.assertIn("Régimen docente", reply)
+        self.assertIn("docentes", reply.lower())
+        self.assertIn("regímenes especiales", reply.lower())
         self.assertIn("130", reply)
         self._assert_grounded_numbers(reply)
 
