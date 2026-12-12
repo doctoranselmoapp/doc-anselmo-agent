@@ -1,0 +1,15 @@
+app = "dr-anselmo-agent"
+primary_region = "gru"
+
+[build]
+  dockerfile = "fetch-agent/Dockerfile"
+
+[env]
+  AGENT_NAME = "dr-anselmo"
+  AGENT_MAILBOX = "true"
+  AGENT_PORT = "8001"
+  AGENT_SLA_SECONDS = "15"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
