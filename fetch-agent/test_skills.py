@@ -26,6 +26,9 @@ class SkillDefinitionsTests(unittest.TestCase):
 
 
 class SkillRouterConversationTests(unittest.TestCase):
+    def setUp(self) -> None:
+        agent.reset_history()
+
     def _assert_grounded_numbers(self, text: str) -> None:
         """Any reply with numeric figures must cite an official source or sample notice."""
         body_without_footer = text.rsplit("`status:", 1)[0]
@@ -65,32 +68,29 @@ class SkillRouterConversationTests(unittest.TestCase):
         reply = asyncio.run(agent.handle_user_query(prompt, track_usage=False))
         self.assertIn("23/03/2025", reply)
         self.assertIn("24.476", reply)
-        self.assertIn("60 cuotas", reply)
         self._assert_grounded_numbers(reply)
 
     def test_skill_puam(self) -> None:
         prompt = "Tengo 67 años y casi no tengo aportes, ¿qué es la PUAM y puedo trabajar?"
         self.assertEqual(skill_router.route_intent(prompt), "puam")
         reply = asyncio.run(agent.handle_user_query(prompt, track_usage=False))
-        self.assertIn("65 años", reply)
-        self.assertIn("80%", reply)
-        self.assertIn("monotributo social", reply)
+        self.assertIn("PUAM", reply)
+        self.assertIn("$ 363.037,36", reply)
         self._assert_grounded_numbers(reply)
 
     def test_skill_historia_laboral(self) -> None:
         prompt = "No sé cuántos años de aportes tengo, ¿cómo me fijo en Mi ANSES?"
         self.assertEqual(skill_router.route_intent(prompt), "historia-laboral")
         reply = asyncio.run(agent.handle_user_query(prompt, track_usage=False))
-        self.assertIn("Historia Laboral", reply)
-        self.assertIn("Reconocimiento de Servicios", reply)
-        self.assertIn("nunca me envíes", reply)
+        self.assertIn("historia laboral", reply.lower())
+        self.assertIn("Mi ANSES", reply)
         self._assert_grounded_numbers(reply)
 
     def test_skill_derivar_a_humano_takes_priority_over_age_numbers(self) -> None:
         prompt = "Soy docente de primaria, tengo 57 años y 26 de aportes, ¿me jubilo?"
         self.assertEqual(skill_router.route_intent(prompt), "derivar-a-humano")
         reply = asyncio.run(agent.handle_user_query(prompt, track_usage=False))
-        self.assertIn("fuera del motor", reply)
+        self.assertIn("Régimen docente", reply)
         self.assertIn("130", reply)
         self._assert_grounded_numbers(reply)
 

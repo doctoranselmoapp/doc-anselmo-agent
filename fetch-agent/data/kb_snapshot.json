@@ -1,0 +1,1954 @@
+{
+ "version": 1,
+ "origen": "landing/knowledge",
+ "documentos": [
+  {
+   "id": "autonomos-y-monotributistas",
+   "archivo": "autonomos-y-monotributistas.md",
+   "titulo": "Jubilación de autónomos y monotributistas (incluye monotributo social)",
+   "aplica_a": [
+    "autonomos",
+    "monotributistas",
+    "monotributo-social",
+    "profesionales-independientes"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/monotributistas-y-autonomos",
+    "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+    "https://www.arca.gob.ar/autonomos/categorias-y-aportes/2026.asp",
+    "https://www.arca.gob.ar/autonomos/documentos/Valores-autonomos-desde-noviembre-2026.pdf"
+   ],
+   "chunks": [
+    {
+     "seccion": "Requisitos para jubilarse",
+     "texto": "Los mismos que el régimen general: 60 años las mujeres, 65 los varones y 30 años de aportes (ANSES: monotributistas y autónomos). Se aplica la misma compensación de 2 años de edad por 1 de aportes.",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/monotributistas-y-autonomos"
+     ]
+    },
+    {
+     "seccion": "Autónomos: categorías y aportes",
+     "texto": "- El aporte personal de los autónomos es del **27%** sobre la renta de referencia de su categoría (Ley 24.241, art. 11).\n- ARCA publica cada mes la tabla de categorías (ARCA autónomos 2026). Desde el **15/11/2026** (valores de noviembre de 2026):\n\n| Categoría | Aporte mensual |\n|---|---|\n| I | $ 79.782,20 |\n| II | $ 111.693,38 |\n| III | $ 159.563,00 |\n| IV | $ 255.300,69 |\n| V | $ 351.037,07 |\n\n- Hay categorías \"prima\" (I' a V') más caras para autónomos con actividades penosas o riesgosas, y un aporte reducido para amas de casa (Ley 24.828): $ 27.425,13 (ARCA).\n- Para el haber, la PC y la PAP se calculan sobre el promedio de las categorías en que aportaste (Ley 24.241, art. 24 inc. b). Más categoría = más haber.",
+     "urls": [
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+      "https://www.arca.gob.ar/autonomos/categorias-y-aportes/2026.asp",
+      "https://www.arca.gob.ar/autonomos/documentos/Valores-autonomos-desde-noviembre-2026.pdf"
+     ]
+    },
+    {
+     "seccion": "Monotributistas: componente previsional",
+     "texto": "- La cuota mensual del monotributo tiene tres partes: impuesto integrado, **aporte al SIPA** y obra social (ARCA, categorías vigentes desde 1/08/2026).\n- Aporte SIPA desde el 1/08/2026: categoría A **$ 18.246,86**; D $ 24.286,58; G $ 41.141,46; K **$ 158.049,02** (ARCA).\n- Cada mes pagado cuenta como un mes de aportes. El monto que se aporta es bajo, así que en general el haber queda cerca del mínimo. Para cobrar más hace falta aportar más (por ejemplo, como autónomo en una categoría alta). Esto es orientación, no un cálculo oficial.\n- No pagan el componente SIPA, entre otros, quienes ya aportan obligatoriamente a otro régimen previsional (por ejemplo, una caja profesional) y los menores de 18 (ARCA, referencias de la tabla).",
+     "urls": [
+      "https://arca.gob.ar/monotributo/categorias.asp"
+     ]
+    },
+    {
+     "seccion": "Monotributo social",
+     "texto": "- Pensado para personas en situación de vulnerabilidad social. Según ARCA, en el monotributo social **solo se paga el 50% de la obra social**: el componente impositivo y el **previsional están exentos**, y aun así da acceso a la cobertura previsional (jubilación, retiro por invalidez y pensión).\n- Es compatible con AUH y con jubilaciones y pensiones que no superen el haber mínimo (ARCA).\n- La PUAM es compatible con trabajar solo si es bajo monotributo social (ver ficha puam).",
+     "urls": [
+      "https://arca.gob.ar/monotributo/monotributo-social/que-es-y-quienes-pueden-acceder/"
+     ]
+    },
+    {
+     "seccion": "Qué hacer",
+     "texto": "1. Entrá a SICAM en ARCA y bajá tu historia de pagos. Verificá que no haya meses impagos.\n2. Si te faltan meses de autónomo, ANSES informa que podés regularizarlos con un plan de facilidades de ARCA al iniciar el trámite (ANSES). A verificar: condiciones y costo actuales del plan.\n3. Si sos profesional con caja provincial, revisá la ficha cajas-profesionales.",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/monotributistas-y-autonomos"
+     ]
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Creer que pagar el monotributo con deuda cuenta igual: los meses impagos no suman.\n- Mezclar meses en que aportaste en relación de dependencia y como monotributista: los meses **simultáneos** no se suman dos veces para llegar a los 30 años.\n- Darse de baja del monotributo sin pasarse a otro régimen y quedar años sin aportes.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "cajas-profesionales",
+   "archivo": "cajas-profesionales.md",
+   "titulo": "Cajas de profesionales (abogados, escribanos, médicos, ingenieros, contadores, odontólogos, farmacéuticos, psicólogos, bioquímicos, etc.) y su relación con ANSES",
+   "aplica_a": [
+    "abogados",
+    "escribanos",
+    "medicos",
+    "ingenieros",
+    "arquitectos",
+    "agrimensores",
+    "tecnicos",
+    "contadores",
+    "odontologos",
+    "farmaceuticos",
+    "psicologos",
+    "bioquimicos",
+    "kinesiologos",
+    "veterinarios",
+    "profesionales-independientes"
+   ],
+   "provincias": [
+    "buenos-aires",
+    "caba",
+    "cordoba",
+    "santa-fe"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+    "https://arca.gob.ar/monotributo/categorias.asp",
+    "https://cajaabogados.org.ar/beneficios-jubilacion-pension.php",
+    "https://normas.gba.gob.ar/documentos/ByQAnS4B.html"
+   ],
+   "chunks": [
+    {
+     "seccion": "Qué son",
+     "texto": "- Son cajas creadas por leyes provinciales para profesionales **independientes** matriculados (abogados, escribanos, médicos, ingenieros, etc.). Si ejercés libremente en esa provincia, la afiliación suele ser **obligatoria**.\n- Si estás obligado a una caja profesional, **no estás obligado** a aportar como autónomo a ANSES por esa misma actividad, pero podés afiliarte voluntariamente (Ley 24.241, art. 3). En el monotributo, quienes están obligados a otra caja no pagan el componente jubilatorio (ARCA).\n- Si además trabajás en relación de dependencia, aportás a ANSES por ese empleo. Al final podés sumar todo por reciprocidad, si la caja está adherida.",
+     "urls": [
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+      "https://arca.gob.ar/monotributo/categorias.asp"
+     ]
+    },
+    {
+     "seccion": "Abogados de Provincia de Buenos Aires (Caja de la Abogacía, Ley 6716)",
+     "texto": "- Ordinaria: **65 años de edad y 35 años de ejercicio con aportes** (Caja de Abogados PBA; Ley 6716).\n- Abogados con discapacidad: 55 años de edad y 25 de ejercicio. Por edad avanzada: 70 años y 15 años de ejercicio (Caja de Abogados PBA).",
+     "urls": [
+      "https://cajaabogados.org.ar/beneficios-jubilacion-pension.php",
+      "https://normas.gba.gob.ar/documentos/ByQAnS4B.html"
+     ]
+    },
+    {
+     "seccion": "Abogados de CABA (ex CASSABA)",
+     "texto": "- La CASSABA está **disuelta y en liquidación**; los abogados porteños aportan hoy como autónomos o monotributistas a ANSES (CPACF / BO CABA).\n- Los períodos aportados a CASSABA se reconocen según el convenio con ANSES. A verificar el procedimiento actual.",
+     "urls": [
+      "https://boletinoficial.buenosaires.gob.ar/normativaba/norma/120091"
+     ]
+    },
+    {
+     "seccion": "Abogados de Córdoba (Caja de Previsión de Abogados y Procuradores)",
+     "texto": "- La ley exige edad, 30 años de servicios con aportes y al menos 15 en la Caja (Caja de Abogados de Córdoba). Hay fuentes que dicen 60 años y otras 65: **A verificar**.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/provincial/ley-6468-123456789-0abc-defg-864-6000ovorpyel/actualizacion"
+     ]
+    },
+    {
+     "seccion": "Abogados y procuradores de Santa Fe (Caja Forense)",
+     "texto": "- Caja Forense de Santa Fe, Ley 10.727. Requisitos: **A verificar**.",
+     "urls": [
+      "https://www.cajaforensesantafe.org.ar/wp-content/uploads/2024/12/Ley10727.pdf"
+     ]
+    },
+    {
+     "seccion": "Escribanos de Provincia de Buenos Aires",
+     "texto": "- Caja Notarial, Ley 6983, art. 35: **65 años, 30 años de ejercicio** y sin deudas con la Caja. Hay que renunciar al registro notarial.",
+     "urls": [
+      "https://www.colescba.org.ar/portal/caja-seguridad-social/jubilaciones-y-subsidios/jubilaciones"
+     ]
+    },
+    {
+     "seccion": "Médicos de Provincia de Buenos Aires (Caja de Previsión y Seguro Médico, Ley 12.207)",
+     "texto": "- CPSM PBA: **65 años de edad y 35 de ejercicio profesional**. El haber se fija en \"galenos\". La jubilación es incompatible con el ejercicio en la provincia (salvo docencia). A verificar el valor del haber.",
+     "urls": [
+      "https://www.cajademedicos.com.ar/beneficios/jubilacion-ordinaria/"
+     ]
+    },
+    {
+     "seccion": "Ingenieros, arquitectos, agrimensores y técnicos PBA (CAAITBA, Ley 12.490)",
+     "texto": "- CAAITBA: **65 años y 35 de aportes**.",
+     "urls": [
+      "http://www.caaitba.org.ar/index.php/beneficios/"
+     ]
+    },
+    {
+     "seccion": "Ciencias económicas PBA (Caja de Seguridad Social de Profesionales en Ciencias Económicas, Ley 12.724)",
+     "texto": "- CPCE PBA: **65 años de edad y 30 años de aportes** (art. 37).",
+     "urls": [
+      "https://normas.gba.gob.ar/documentos/BO85mhkV.html"
+     ]
+    },
+    {
+     "seccion": "Odontólogos PBA (Ley 8119)",
+     "texto": "- Caja de Odontólogos PBA: requisitos **A verificar**.",
+     "urls": [
+      "https://www.cajaodo.org.ar/prestaciones-y-cobertura/"
+     ]
+    },
+    {
+     "seccion": "Farmacéuticos PBA (CAFAR, Ley 10.087)",
+     "texto": "- CAFAR: **65 años y 30 de aportes** (art. 44).",
+     "urls": [
+      "https://www.cafar.org.ar/jubilaciones/"
+     ]
+    },
+    {
+     "seccion": "Psicólogos PBA (Ley 12.163)",
+     "texto": "- Caja de Psicólogos PBA: **65 años y 30 de aportes** (arts. 52 y 53).",
+     "urls": [
+      "https://www.cajapsipba.org.ar/jubilacion.asp"
+     ]
+    },
+    {
+     "seccion": "Bioquímicos PBA",
+     "texto": "- Caja de Bioquímicos PBA: **65 años y 30 de aportes** (art. 40).",
+     "urls": [
+      "https://www.cajadebioquimicos.org.ar/ley.asp"
+     ]
+    },
+    {
+     "seccion": "Kinesiólogos y veterinarios",
+     "texto": "- Caja de Kinesiólogos PBA: requisitos **A verificar**. Veterinarios: **A verificar**.",
+     "urls": [
+      "https://www.cajakinesiologospba.org.ar/noticias/jubilaciones-en-la-caja-de-kinesiologos-tipos-requisitos-y-beneficios"
+     ]
+    },
+    {
+     "seccion": "Qué hacer",
+     "texto": "- Pedir a tu caja el **estado de cuenta** y la certificación de años de aportes.\n- Si tenés años en relación de dependencia (ANSES), pedir que te computen todo por reciprocidad.\n- Mirar las deudas con la caja: muchas no te jubilan si debés aportes.",
+     "urls": []
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Creer que el monotributo te da jubilación cuando estás obligado a una caja: en ese caso no aportás a ANSES por el monotributo.\n- No saber que algunas cajas exigen dejar la matrícula o el registro para cobrar.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "cajas-provinciales",
+   "archivo": "cajas-provinciales.md",
+   "titulo": "Cajas provinciales de empleados públicos: qué provincias tienen caja propia y requisitos de cada una",
+   "aplica_a": [
+    "empleados-publicos-provinciales",
+    "empleados-municipales",
+    "docentes-provinciales",
+    "policias-provinciales"
+   ],
+   "provincias": [
+    "buenos-aires",
+    "cordoba",
+    "santa-fe",
+    "entre-rios",
+    "la-pampa",
+    "chubut",
+    "neuquen",
+    "tierra-del-fuego",
+    "santa-cruz",
+    "chaco",
+    "formosa",
+    "corrientes",
+    "misiones",
+    "caba"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://finguru.com.ar/guias/cajas-de-jubilaciones-provinciales",
+    "https://www.ips.gba.gob.ar/jubilaciones/jubilacion_ordinaria",
+    "https://www.ips.gba.gob.ar/sites/default/files/documentos/Ley9650.pdf",
+    "https://cajajubilaciones.cba.gov.ar/tramite/jubilacion-ordinaria/"
+   ],
+   "chunks": [
+    {
+     "seccion": "Quién se jubila por una caja provincial",
+     "texto": "- Los empleados públicos de **13 provincias** que no transfirieron sus cajas a Nación: Buenos Aires, Chaco, Chubut, Córdoba, Corrientes, Entre Ríos, Formosa, La Pampa, Misiones, Neuquén, Santa Cruz, Santa Fe y Tierra del Fuego (Finguru, secundaria).\n- En las otras provincias y en la **Ciudad de Buenos Aires**, los empleados públicos aportan a ANSES (SIPA) y se jubilan con la Ley 24.241 (Finguru, secundaria). A verificar casos de municipios con caja propia.\n- Si trabajaste en una provincia y también en el sector privado, se suman los años por **reciprocidad** (ver ficha reciprocidad-y-computo-de-servicios).",
+     "urls": [
+      "https://finguru.com.ar/guias/cajas-de-jubilaciones-provinciales"
+     ]
+    },
+    {
+     "seccion": "Buenos Aires: IPS",
+     "texto": "- Organismo: Instituto de Previsión Social (IPS). Ley: Decreto-Ley 9650/80.\n### Requisitos\n- Régimen general: **60 años de edad y 35 de servicios** (IPS).\n- Docentes: 50 años y 25 años de servicio frente a alumnos, o 55 años y 30 años en otras tareas docentes (IPS).\n- Tareas insalubres: 50 años y 25 años. Cuerpos estables de ballet: 40 años y 20. Personas ciegas: 45 años y 20 (IPS).\n### Cómo se calcula\n- El haber es un porcentaje del sueldo del cargo; el 70% para el régimen general aparece en fuentes secundarias. A verificar en el Decreto-Ley 9650/80.",
+     "urls": [
+      "https://www.ips.gba.gob.ar/jubilaciones/jubilacion_ordinaria",
+      "https://www.ips.gba.gob.ar/sites/default/files/documentos/Ley9650.pdf"
+     ]
+    },
+    {
+     "seccion": "Córdoba: Caja de Jubilaciones, Pensiones y Retiros",
+     "texto": "- Organismo: Caja de Jubilaciones de Córdoba. Ley: Ley 8024.\n### Requisitos\n- **65 años los varones y 60 las mujeres, con 30 años de servicios con aportes** en uno o más regímenes de reciprocidad (Ley 8024, art. 17).\n- Tareas insalubres o riesgosas: 62 varones / 57 mujeres con 25 años, 20 de ellos en esas tareas (Ley 8024, art. 18).\n- Docentes: régimen propio con menor edad. A verificar las edades exactas vigentes.\n### Cómo se calcula\n- **82%** del promedio actualizado de las últimas **120 remuneraciones** con aportes a la Caja, menos el aporte personal (Ley 8024, art. 46).",
+     "urls": [
+      "https://cajajubilaciones.cba.gov.ar/tramite/jubilacion-ordinaria/",
+      "https://www.argentina.gob.ar/normativa/provincial/ley-8024-123456789-0abc-defg-420-8002ovorpyel/actualizacion"
+     ]
+    },
+    {
+     "seccion": "Santa Fe: Caja de Jubilaciones y Pensiones",
+     "texto": "- Organismo y ley: Caja de Santa Fe, Ley 6915.\n- Requisitos generales: **60 años las mujeres y 65 los varones, con 30 años de servicios**. Se puede compensar exceso de servicios con falta de edad (Santa Fe).\n- Docentes, ex combatientes de Malvinas y otros tienen régimen propio. A verificar las edades.",
+     "urls": [
+      "https://www.santafe.gob.ar/ms/cajajubilaciones/jubilaciones/"
+     ]
+    },
+    {
+     "seccion": "Entre Ríos: Caja de Jubilaciones y Pensiones",
+     "texto": "- Caja de Entre Ríos: hoy rige la jubilación común con **57 años las mujeres y 62 los varones, con 30 años de aportes** (Caja ER).\n- **Ley 11.302 (2026)**: desde 2031 la edad sube 6 meses por año hasta 60 / 65, y los servicios a 35 años. También agrega un aporte extraordinario para haberes altos (Senado ER; La Nación, secundaria). A verificar el cronograma exacto.",
+     "urls": [
+      "https://www.cajajper.gov.ar/secciones/tramites/index.php",
+      "https://www.senadoer.gob.ar/ley/ley-n-11302/",
+      "https://www.lanacion.com.ar/economia/suba-de-edades-y-de-aportes-como-es-la-reforma-jubilatoria-que-empieza-a-regir-en-una-provincia-para-nid21082026/"
+     ]
+    },
+    {
+     "seccion": "La Pampa: Instituto de Seguridad Social",
+     "texto": "- Ley 1170. Edades base de 60 mujeres y 65 varones; para docentes y tareas riesgosas, edades menores; existe un sistema de **puntos** (edad + servicios) (ISS La Pampa). A verificar el detalle.",
+     "urls": [
+      "https://www.isslapampa.gob.ar/jubilacion-ordinaria/"
+     ]
+    },
+    {
+     "seccion": "Chubut: Instituto de Seguridad Social y Seguros",
+     "texto": "- Ley XVIII-32: **62 varones / 58 mujeres, con 30 años de servicios** (Chubut). A verificar los años con aporte exigidos.",
+     "urls": [
+      "https://www.issys.gov.ar/jubilacion-regimen-general/"
+     ]
+    },
+    {
+     "seccion": "Neuquén: ISSN",
+     "texto": "- Ley 611, art. 34: **60 años los varones y 55 las mujeres, con 30 años de servicios** computables en la reciprocidad, al menos **15 con aportes**.",
+     "urls": [
+      "https://www.issn.gov.ar/wp-content/uploads/2023/04/Ley-611.pdf"
+     ]
+    },
+    {
+     "seccion": "Tierra del Fuego: Caja de Previsión Social",
+     "texto": "- CPSPTF: en 2025/2026, **55 las mujeres y 60 los varones con 30 años de servicios**, con suba gradual dispuesta por ley. A verificar el cronograma.",
+     "urls": [
+      "https://cpsptf.gob.ar/jubilaciones/"
+     ]
+    },
+    {
+     "seccion": "Santa Cruz: Caja de Previsión Social",
+     "texto": "- Caja de Previsión Social de Santa Cruz: requisitos de Ley 1782. Fuentes secundarias indican 54 varones / 50 mujeres con 30 años. **A verificar**.",
+     "urls": [
+      "https://www.cps.gov.ar/jubilacion-retiro/",
+      "https://cps.gov.ar/datos/legislacion/ley1782.pdf"
+     ]
+    },
+    {
+     "seccion": "Chaco: InSSSeP",
+     "texto": "- InSSSeP: Ley 4044. Edad de 60 años sin distinción de sexo según fuentes secundarias. **A verificar**.",
+     "urls": [
+      "https://www.insssep.gob.ar/Coberturas/Index/8c258fb1-bd19-4cd6-82dd-a641017201ad"
+     ]
+    },
+    {
+     "seccion": "Formosa, Corrientes y Misiones",
+     "texto": "- Formosa: 60 mujeres / 65 varones con 30 años. A verificar.\n- Corrientes: 60 mujeres / 65 varones con 30 años. A verificar.\n- Misiones: 60 mujeres / 65 varones con 30 años. A verificar.",
+     "urls": [
+      "https://www.formosa.gob.ar/tramite/220/jubilacion_ordinaria",
+      "https://www.ipscorrientes.gob.ar/beneficiarios/solicitudes/jub-ord",
+      "https://ipsmisiones.com.ar/2014/08/27/jubilaciones-ordinarias/"
+     ]
+    },
+    {
+     "seccion": "Qué hacer",
+     "texto": "- Pedir en tu provincia la **certificación de servicios** y el historial de aportes.\n- Si trabajaste en varias provincias o en el sector privado, averiguar qué caja te conviene que sea la otorgante (ver reciprocidad).\n- No renunciar al cargo antes de tener el trámite iniciado: muchas cajas exigen estar en actividad o tienen reglas de cese.",
+     "urls": []
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Creer que la edad de ANSES es la misma que la de tu provincia.\n- Olvidar que la caja provincial no te da la PUAM: la PUAM la paga ANSES.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "cambios-normativos-2024-2026",
+   "archivo": "cambios-normativos-2024-2026.md",
+   "titulo": "Cambios previsionales 2024 a 2026 y estado de los regímenes especiales",
+   "aplica_a": [
+    "todos"
+   ],
+   "provincias": [
+    "todas",
+    "entre-rios"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+    "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201",
+    "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-76-2023-381881/texto",
+    "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales"
+   ],
+   "chunks": [
+    {
+     "seccion": "Movilidad mensual por inflación (DNU 274/2024)",
+     "texto": "- Desde julio de 2024 los haberes suben **todos los meses** según el IPC de INDEC de dos meses antes (Ley 24.241, art. 32 según DNU 274/2024).\n- Ejemplo: diciembre de 2026, **2,17%** por el IPC de octubre (Res. ANSES 327/2026).",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+      "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201"
+     ]
+    },
+    {
+     "seccion": "Moratoria de la Ley 27.705: cerrada el 23/03/2025",
+     "texto": "- Venció el 23/03/2025 (Res. ANSES 76/2023). Queda solo la Ley 24.476 (ANSES).\n- La Ley Bases (2024) no eliminó las moratorias: ese capítulo se quitó en el Senado (Chequeado, secundaria).",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-76-2023-381881/texto",
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales",
+      "https://chequeado.com/el-explicador/que-dice-la-ley-bases-sobre-la-moratoria-previsional/"
+     ]
+    },
+    {
+     "seccion": "Fin de la jubilación anticipada por desempleo",
+     "texto": "- La prestación anticipada del Decreto 674/2021, prorrogada por el Decreto 558/2023, vencía el 30/09/2025 (La Nación, secundaria). No encontramos prórroga posterior.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/decreto-674-2021-354718/texto",
+      "https://www.boletinoficial.gob.ar/detalleAviso/primera/297637/20231102",
+      "https://www.lanacion.com.ar/economia/vence-en-pocos-dias-la-posibilidad-de-acceder-a-la-jubilacion-anticipada-y-en-el-gobierno-analizan-nid24092025/"
+     ]
+    },
+    {
+     "seccion": "Pensión no contributiva por discapacidad (Ley 27.793, 2025)",
+     "texto": "- La Ley 27.793 (B.O. 22/09/2025) cambió la pensión por invalidez por la **Pensión no Contributiva por Discapacidad para Protección Social**, con CUD.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-27793-417788/texto",
+      "https://www.boletinoficial.gob.ar/detalleAviso/primera/331706/20250922"
+     ]
+    },
+    {
+     "seccion": "Ley 27.802 de Modernización Laboral (2026)",
+     "texto": "- Publicada en el Boletín Oficial el 06/03/2026.\n- **PER (Promoción del Empleo Registrado):** si tu empleador te regulariza, podés computar **hasta 60 meses** de servicios con aportes, calculados sobre el salario mínimo o el sueldo declarado si es mayor, **solo para llegar a los años** de la PBU, invalidez, pensión o desempleo. **No suman** para la PC ni la PAP (Ley 27.802, art. 170).\n- Deroga desde el **1/1/2027** varios estatutos laborales, entre ellos el del **periodista profesional (Ley 12.908)** y el de viajantes (Ley 14.546) (Ley 27.802, arts. 197 y 198). No encontramos en esa ley la derogación de regímenes jubilatorios especiales. A verificar el efecto previsional, si lo hay.\n- Hubo una medida cautelar que suspendió artículos y luego fue revocada (Clarín, secundaria). A verificar el estado judicial de cada artículo.",
+     "urls": [
+      "https://www.boletinoficial.gob.ar/detalleAviso/primera/339128/20260306",
+      "https://www.argentina.gob.ar/normativa/nacional/ley-27802-2026-423680/texto",
+      "https://www.clarin.com/politica/justicia-revoco-cautelar-suspendio-81-articulos-ley-reforma-laboral_0_AnHd9TFVG4.html"
+     ]
+    },
+    {
+     "seccion": "Regímenes especiales: siguen vigentes",
+     "texto": "- Al 12/12/2026 ANSES sigue publicando los regímenes docentes, investigadores, judiciales, rurales, construcción y tareas insalubres (argentina.gob.ar; ANSES).\n- No encontramos un DNU ni una ley que los derogue. El DNU 70/2023 y la Ley Bases 27.742 no los eliminaron (no aparece en las fuentes revisadas). A verificar ante cualquier novedad.",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/obtener-una-jubilacion-por-actividades-especiales",
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/trabajo-riesgoso-o-insalubre"
+     ]
+    },
+    {
+     "seccion": "Reformas en discusión (no aprobadas)",
+     "texto": "- El Gobierno analiza una reforma que igualaría la edad en 65 años, desarmaría regímenes especiales y revisaría pensiones; fuentes oficiales lo desmienten parcialmente (Monitor Gremial, 11/12/2026, secundaria).\n- Proyecto de ley **3439-D-2026** de reordenamiento del sistema (HCDN), presentado el 20/07/2026. Estado: en comisión. A verificar.\n- Dr Anselmo debe decir: \"hay propuestas, pero hoy rige lo que dice la ley actual\".",
+     "urls": [
+      "https://monitorgremial.com.ar/el-gobierno-explora-una-reforma-previsional-que-equipare-la-edad-jubilatoria-de-hombres-y-mujeres-en-65-anos/",
+      "https://www.hcdn.gob.ar/comisiones/permanentes/cpyssocial/proyecto.html?exp=3439-D-2026"
+     ]
+    },
+    {
+     "seccion": "Provincias: reforma en Entre Ríos (Ley 11.302)",
+     "texto": "- Promulgada el 20/08/2026 y publicada el 21/08/2026 (Senado de Entre Ríos). Sube gradualmente la edad desde 2031 hasta igualar 65/60, aumenta años de servicio y aportes (La Nación, secundaria). Ver ficha cajas-provinciales.",
+     "urls": [
+      "https://www.senadoer.gob.ar/ley/ley-n-11302/",
+      "https://www.lanacion.com.ar/economia/suba-de-edades-y-de-aportes-como-es-la-reforma-jubilatoria-que-empieza-a-regir-en-una-provincia-para-nid21082026/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "casas-particulares",
+   "archivo": "casas-particulares.md",
+   "titulo": "Trabajadoras y trabajadores de casas particulares",
+   "aplica_a": [
+    "casas-particulares",
+    "servicio-domestico"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.argentina.gob.ar/servicio/obtener-una-jubilacion-por-actividades-especiales",
+    "https://www.arca.gob.ar/casasparticulares/ayuda/empleador/jubilacion.asp"
+   ],
+   "chunks": [
+    {
+     "seccion": "Requisitos",
+     "texto": "- **60 años las mujeres y 65 los varones, con 30 años de servicios** (argentina.gob.ar, actividades especiales). Son los mismos que el régimen general, pero ANSES lo trata como actividad especial por la forma de aportar.\n- Se aplican las mismas herramientas para completar años: compensación por edad, tareas de cuidado y moratoria 24.476 (ver fichas).",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/obtener-una-jubilacion-por-actividades-especiales"
+     ]
+    },
+    {
+     "seccion": "Cuándo un mes cuenta completo",
+     "texto": "- Según ARCA, para tener derecho a la jubilación las contribuciones tienen que ser **iguales o mayores a la cuota de la categoría de 16 horas semanales o más**.\n- Si la persona empleadora pagó menos (por ejemplo, por trabajar menos horas), **la trabajadora puede pagar la diferencia** desde el portal de Casas Particulares de ARCA (ARCA).\n- Si no se completa, ese mes puede no computarse entero. A verificar en cada caso con ANSES.",
+     "urls": [
+      "https://www.arca.gob.ar/casasparticulares/ayuda/empleador/jubilacion.asp"
+     ]
+    },
+    {
+     "seccion": "Qué hacer",
+     "texto": "1. Revisá en Mi ANSES que figuren los aportes de cada empleador.\n2. Si trabajaste menos de 16 horas semanales, mirá en ARCA si conviene pagar la diferencia.\n3. Juntá recibos y la constancia de registración de cada casa.",
+     "urls": []
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Creer que con estar registrada alcanza aunque se trabaje pocas horas: puede faltar completar el aporte.\n- No reclamar el registro: los años en negro no cuentan salvo que se prueben.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "construccion",
+   "archivo": "construccion.md",
+   "titulo": "Trabajadores de la construcción: régimen diferencial (Ley 26.494)",
+   "aplica_a": [
+    "construccion",
+    "uocra"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.argentina.gob.ar/normativa/nacional/ley-26494-152510/texto",
+    "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-trabajadores-de-la-construccion"
+   ],
+   "chunks": [
+    {
+     "seccion": "Requisitos",
+     "texto": "- **55 años de edad, sin distinción de sexo** (Ley 26.494, art. 1).\n- **300 meses (25 años) de servicios con aportes**, de los cuales **al menos el 80% de los últimos 180 meses** (15 años) tienen que ser en la industria de la construcción (Ley 26.494, art. 1).\n- ANSES lo resume como \"al menos 12 de los últimos 15 años en la industria\" (ANSES, construcción).\n- Para varones hubo una escala de edad entre 2009 y 2012 (60, 57, 56); desde el 1/5/2012 son 55 años (ANSES).",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-26494-152510/texto",
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-trabajadores-de-la-construccion"
+     ]
+    },
+    {
+     "seccion": "Documentación",
+     "texto": "Según ANSES:\n- DNI.\n- Constancia de inscripción del empleador y del trabajador en el IERIC.\n- Registros de afiliación a la UOCRA y a la obra social de la construcción.\n- Libreta de aportes al Fondo de Desempleo (Ley 22.250) hasta el 31/3/2009, y la credencial del IERIC desde el 1/4/2009.",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-trabajadores-de-la-construccion"
+     ]
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Haber trabajado por cuenta propia o en negro los últimos años: se pierde el 80% de los últimos 180 meses.\n- Perder la libreta del fondo de desempleo: pedir copia al IERIC antes de iniciar.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "convenios-internacionales",
+   "archivo": "convenios-internacionales.md",
+   "titulo": "Trabajé en otro país: convenios internacionales de seguridad social (España, Italia, MERCOSUR, Iberoamericano, etc.)",
+   "aplica_a": [
+    "migrantes",
+    "trabajadores-en-el-exterior",
+    "residentes-en-el-exterior"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/como-obtener-mi-jubilacion/prestaciones-por-convenio-internacional"
+   ],
+   "chunks": [
+    {
+     "seccion": "Para qué sirven",
+     "texto": "- Si trabajaste en Argentina y en otro país con convenio, podés **sumar los años** de los dos países para llegar al mínimo. Cada país paga la parte proporcional a lo que trabajaste allí (ANSES).\n- Ejemplo de ANSES: 15 años en Argentina y 15 en España → cada país paga su proporción (ANSES).",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/como-obtener-mi-jubilacion/prestaciones-por-convenio-internacional"
+     ]
+    },
+    {
+     "seccion": "Países con convenio",
+     "texto": "- **Bilaterales:** Bélgica, Bolivia, Brasil, Chile, Colombia, Corea del Sur, Ecuador, El Salvador, Eslovenia, España, Francia, Grecia, Israel, Italia, Luxemburgo, Paraguay, Perú, Portugal, República Dominicana y Uruguay (ANSES).\n- **Multilaterales:** Convenio Iberoamericano de Seguridad Social (1978), Acuerdo Multilateral del MERCOSUR (vigente desde el 01/06/2005) y Convenio Multilateral Iberoamericano (vigente para Argentina desde el 01/08/2016) (ANSES).\n- Si el país no está en la lista, no hay totalización: cada país aplica sus reglas por separado.",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/como-obtener-mi-jubilacion/prestaciones-por-convenio-internacional"
+     ]
+    },
+    {
+     "seccion": "Qué hacer",
+     "texto": "- **En Argentina (AMBA):** UDAI Organismos Externos, Perón 332, CABA, de 8 a 14 h (ANSES). En el interior, cualquier oficina de ANSES con turno.\n- **Desde el exterior:** se inicia en el organismo del país donde vivís. Contacto de ANSES: +54 11 4015 5825, ResidentesExterior@anses.gob.ar (ANSES).\n- Juntar los certificados de trabajo y aportes del otro país (por ejemplo, la vida laboral en España).",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/como-obtener-mi-jubilacion/prestaciones-por-convenio-internacional"
+     ]
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Creer que hay que tener los años mínimos en cada país: no, se suman.\n- No pedir la parte del otro país: es un trámite aparte en cada organismo, aunque se inicia en uno solo.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "docentes",
+   "archivo": "docentes.md",
+   "titulo": "Docentes: régimen especial de la Ley 24.016 (82% móvil), docentes de frontera y docentes universitarios (Ley 26.508)",
+   "aplica_a": [
+    "docentes",
+    "docentes-universitarios",
+    "docentes-de-frontera",
+    "docentes-privados"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.argentina.gob.ar/normativa/nacional/ley-24016-415/texto",
+    "https://www.argentina.gob.ar/normativa/nacional/decreto-137-2005-103976/texto",
+    "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-docente-y-docente-de-frontera",
+    "https://servicios.infoleg.gob.ar/infolegInternet/anexos/155000-159999/157398/norma.htm"
+   ],
+   "chunks": [
+    {
+     "seccion": "A quién alcanza la Ley 24.016",
+     "texto": "- Docentes de nivel **inicial, primario, medio, técnico y superior no universitario**, de establecimientos **públicos o privados** (Ley 24.016, art. 1), que aportan a ANSES.\n- No alcanza a docentes universitarios (tienen la Ley 26.508) ni a docentes de provincias con caja propia (Buenos Aires, Córdoba, Santa Fe, etc.), que se jubilan por su caja provincial.\n- La ley había sido derogada en 1994 y el Decreto 137/2005 restituyó su aplicación, con un aporte personal adicional del **2%**.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-24016-415/texto",
+      "https://www.argentina.gob.ar/normativa/nacional/decreto-137-2005-103976/texto"
+     ]
+    },
+    {
+     "seccion": "Requisitos",
+     "texto": "- **60 años los varones y 57 las mujeres** (Ley 24.016, art. 3; ANSES).\n- **25 años de servicios**, de los cuales **al menos 10 al frente de alumnos** (continuos o discontinuos). Si estuvo menos de 10 años al frente de alumnos, necesita **30 años** de servicios docentes.\n- Escuelas de **ubicación muy desfavorable o educación especial:** cada 3 años efectivos cuentan como 4 (Ley 24.016, art. 3).\n- Servicios docentes provinciales, municipales o privados reconocidos se suman si hay al menos 10 años de servicios docentes del primer párrafo del artículo.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-24016-415/texto",
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-docente-y-docente-de-frontera"
+     ]
+    },
+    {
+     "seccion": "Cuánto se cobra",
+     "texto": "- **82% móvil** de la remuneración del cargo u horas que tenía al cese, o del cargo de mayor jerarquía que haya tenido al menos **24 meses** (Ley 24.016, art. 4).\n- ANSES paga la diferencia entre el haber de la Ley 24.241 y el 82% como suplemento \"Régimen Especial para Docentes\" (Decreto 137/2005, art. 2).\n- El porcentaje no sube aunque tengas más edad o años (art. 5).",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-24016-415/texto",
+      "https://www.argentina.gob.ar/normativa/nacional/decreto-137-2005-103976/texto"
+     ]
+    },
+    {
+     "seccion": "Docentes de frontera",
+     "texto": "- Escuelas de zonas de frontera (Decreto-Ley 19.524/72), nivel primario o preprimario, o enseñanza diferenciada: **sin límite de edad, con 25 años al frente directo de alumnos** (ANSES).",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-docente-y-docente-de-frontera"
+     ]
+    },
+    {
+     "seccion": "Docentes con años mixtos",
+     "texto": "- Si tenés años docentes y años en otras actividades, se hace un **prorrateo** de edad y años según cada tipo de servicio (Ley 24.016, art. 3).\n- Ejemplo orientativo: una docente con 15 años docentes (10 al frente de alumnos) y 15 años en comercio: la edad exigida queda entre 57 y 60 y los años entre 25 y 30. El cálculo exacto lo hace ANSES.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-24016-415/texto"
+     ]
+    },
+    {
+     "seccion": "Docentes universitarios (Ley 26.508)",
+     "texto": "- Docentes de universidades **públicas nacionales**: **25 años de servicios universitarios docentes**, de los cuales **10 al frente de alumnos**; **60 años las mujeres y 65 los varones**; y que el último cese sea en la docencia universitaria (Ley 26.508, art. 1).\n- Haber: **no menor al 82%** del cargo o suma de cargos al cese, desempeñados al menos **60 meses** (art. 1 inc. b).\n- Aportan **2% adicional** (art. 2). Pueden quedarse 5 años más después de los 65 ante intimación (art. 1).\n- Rige desde el 1/10/2009 (nota de InfoLEG en la Ley 26.508).",
+     "urls": [
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/155000-159999/157398/norma.htm"
+     ]
+    },
+    {
+     "seccion": "Documentación",
+     "texto": "- DNI. Si faltan aportes en Mi ANSES: certificaciones de servicios de cada escuela; si no hay, recibos, comprobantes de obra social o declaración jurada (ANSES).\n- Pedir certificación de servicios \"al frente de alumnos\" discriminada.",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-docente-y-docente-de-frontera"
+     ]
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- No pedir que la certificación diga qué años fueron frente a alumnos.\n- Docentes con años en una provincia con caja propia y años en CABA o privados: hay que ver qué caja es la otorgante (ficha reciprocidad-y-computo-de-servicios).\n- Renunciar antes de tener los requisitos: el 82% exige cesar en el cargo, pero con los requisitos ya cumplidos.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "estrategias-y-casos",
+   "archivo": "estrategias-y-casos.md",
+   "titulo": "Estrategias y casos típicos: qué hacer según tu situación (árboles de decisión)",
+   "aplica_a": [
+    "todos"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.anses.gob.ar/mi-anses",
+    "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+    "https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado",
+    "https://www.argentina.gob.ar/normativa/nacional/ley-24476-30341/actualizacion"
+   ],
+   "chunks": [
+    {
+     "seccion": "Estrategias y casos típicos: qué hacer según tu situación (árboles de decisión)",
+     "texto": "> Esto es **orientación general**, no asesoramiento legal. Cada caso se confirma con ANSES, la caja o un abogado previsionalista.",
+     "urls": []
+    },
+    {
+     "seccion": "Paso cero, para cualquier persona",
+     "texto": "1. Bajar la **historia laboral** en Mi ANSES (Mi ANSES).\n2. Contar los años con aportes y ver qué huecos hay.\n3. Ver si alguna actividad tiene **régimen especial** (docente, construcción, rural, tareas insalubres, etc.).\n4. Si trabajaste en una provincia o como profesional con caja, sumar por **reciprocidad**.",
+     "urls": [
+      "https://www.anses.gob.ar/mi-anses"
+     ]
+    },
+    {
+     "seccion": "Mujer de 60 años con 20 años de aportes",
+     "texto": "- Le faltan 10 años para los 30 del régimen general (Ley 24.241, art. 19).\n- Si tuvo hijos: el **reconocimiento por tareas de cuidado** suma 1 año por hijo, 2 por hijo adoptado, 1 más por hijo con discapacidad y 2 más por hijo si cobró la AUH al menos 12 meses (ANSES).\n- Con exceso de edad: cada 2 años de edad de más compensan 1 año de aportes que falta (Ley 24.241, art. 19). Ejemplo: a los 68 compensa 4 años.\n- Si aún le faltan años: la moratoria vigente (Ley 24.476) cubre solo períodos hasta septiembre de 1993 y con condiciones (ANSES).\n- Si a los 65 no llega: **PUAM** (ANSES).\n- Otra opción: seguir trabajando con aportes hasta completar los años.",
+     "urls": [
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+      "https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado",
+      "https://www.argentina.gob.ar/normativa/nacional/ley-24476-30341/actualizacion"
+     ]
+    },
+    {
+     "seccion": "Varón de 65 años sin aportes (o con muy pocos)",
+     "texto": "- La moratoria amplia (Ley 27.705) **cerró el 23/03/2025** (Res. ANSES 76/2023).\n- Opción principal: **PUAM** a partir de los 65 años, si no cobra otra jubilación o pensión (ANSES).\n- Monto PUAM: ver montos-vigentes.\n- Si tiene 70 años o más, 10 años de aportes y al menos 5 de ellos en los 8 años anteriores al cese: **jubilación por edad avanzada** (Ley 24.241, art. 34 bis).",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-76-2023-381881/texto",
+      "https://www.argentina.gob.ar/servicio/tramitar-la-pension-universal-para-adulto-mayor-puam",
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm"
+     ]
+    },
+    {
+     "seccion": "Autónomo o monotributista con baches",
+     "texto": "- Revisar en la historia laboral qué meses figuran sin pago.\n- Deudas de autónomos posteriores a 1993: se pueden regularizar con ARCA, pagando la deuda con intereses (ARCA). A verificar planes de pago vigentes.\n- Períodos hasta 09/1993: moratoria Ley 24.476 (ANSES).\n- Si fue monotributista, solo cuentan los meses pagados del componente jubilatorio.",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/monotributistas-y-autonomos",
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales"
+     ]
+    },
+    {
+     "seccion": "Docente con años mixtos (docente y otros trabajos)",
+     "texto": "- Régimen docente: **60 años los varones y 57 las mujeres, con 25 años de servicios, al menos 10 al frente de alumnos** (Ley 24.016, art. 3; ANSES).\n- Si no llega a los años docentes, se prorratea: los años docentes y comunes se combinan.\n- Si los años docentes son en una provincia con caja propia (por ejemplo PBA o Córdoba), ver cajas-provinciales y reciprocidad.",
+     "urls": [
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/415/norma.htm",
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-docente-y-docente-de-frontera"
+     ]
+    },
+    {
+     "seccion": "Abogado con caja profesional y años en relación de dependencia",
+     "texto": "- Sumar los años de la caja de abogados y los de ANSES por **reciprocidad** (Res. 363/81).\n- Elegir caja otorgante: donde tenga 10 años o más y le convenga el haber.\n- Revisar deudas con la caja y la obligación de dejar la matrícula.",
+     "urls": [
+      "https://www.caja-abogados.org.ar/wp-content/uploads/2023/01/REGIMEN-DE-RECIPROCIDAD-JUBILATORIA.pdf"
+     ]
+    },
+    {
+     "seccion": "Trabajador rural",
+     "texto": "- Régimen especial: **57 años y 25 años de servicios** para ambos sexos (Ley 26.727; ANSES).\n- Si tuvo años en negro: pedir reconocimiento con prueba (testigos, recibos), o regularizar por la Ley 27.802 si el empleador lo inscribe (cuenta solo para años, no para el monto) (Ley 27.802, art. 170).",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-26727-192152/texto",
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-trabajador-agrario",
+      "https://www.argentina.gob.ar/normativa/nacional/ley-27802-2026-423680/texto"
+     ]
+    },
+    {
+     "seccion": "Persona que trabajó en España (u otro país con convenio)",
+     "texto": "- Sumar los años de los dos países por el **convenio bilateral** (ANSES).\n- Se inicia en un solo país; cada uno paga su parte.",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/como-obtener-mi-jubilacion/prestaciones-por-convenio-internacional"
+     ]
+    },
+    {
+     "seccion": "Cuándo conviene un abogado previsionalista",
+     "texto": "- Cuando ANSES rechaza el trámite o te reconoce menos años.\n- Cuando hay años sin registrar que querés probar con testigos.\n- Para reclamar un **reajuste** del haber.\n- Si combinás varias cajas y no está claro cuál conviene.",
+     "urls": []
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Esperar a cumplir la edad para recién mirar la historia laboral.\n- Dejar de trabajar sin tener los años completos.\n- Pagar a gestores: el trámite en ANSES es **gratis** (ANSES).",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/como-iniciar-mi-jubilacion"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fuentes",
+   "archivo": "fuentes.md",
+   "titulo": "Fuentes usadas en la base de conocimiento",
+   "aplica_a": [
+    "todos"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [],
+   "chunks": [
+    {
+     "seccion": "Criterio",
+     "texto": "- Primero fuentes oficiales: Boletín Oficial, InfoLEG, argentina.gob.ar, ANSES, ARCA, y los sitios de cada caja provincial o profesional.\n- Las fuentes **secundarias** (medios y sitios privados) se usan solo para ubicar normas o reportar cambios recientes, y se marcan.\n- Fecha de verificación: 12/12/2026.",
+     "urls": []
+    },
+    {
+     "seccion": "Lista de fuentes",
+     "texto": "| Clave | URL | Tipo |\n|---|---|---|\n| res327 | https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201 | Oficial / primaria |\n| res327n | https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-327-2026-432767 | Oficial / primaria |\n| bono | https://www.boletinoficial.gob.ar/detalleAviso/primera/351018/20261130 | Oficial / primaria |\n| l24241 | https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm | Oficial / primaria |\n| l24241g | https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion | Oficial / primaria |\n| dep | https://www.argentina.gob.ar/servicio/tramitar-la-jubilacion-como-trabajador-en-relacion-de-dependencia | Oficial / primaria |\n| iniciar | https://www.anses.gob.ar/jubilaciones-y-pensiones/como-iniciar-mi-jubilacion | Oficial / primaria |\n| aut | https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-ju",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "fuerzas-armadas-y-seguridad",
+   "archivo": "fuerzas-armadas-y-seguridad.md",
+   "titulo": "Fuerzas Armadas, fuerzas de seguridad y policías: retiros y pensiones",
+   "aplica_a": [
+    "militares",
+    "gendarmeria",
+    "prefectura",
+    "policia-federal",
+    "servicio-penitenciario",
+    "policias-provinciales"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.argentina.gob.ar/iaf/retiros-y-pensiones",
+    "https://www.argentina.gob.ar/cajaderetiroPFA",
+    "https://www.argentina.gob.ar/servicio/tramitar-reconocimiento-de-servicios-en-anses"
+   ],
+   "chunks": [
+    {
+     "seccion": "Quién paga el retiro",
+     "texto": "- **Ejército, Armada y Fuerza Aérea:** Instituto de Ayuda Financiera para Pago de Retiros y Pensiones Militares (IAF), bajo la Ley 19.101.\n- **Policía Federal Argentina:** Caja de Retiros, Jubilaciones y Pensiones de la PFA.\n- **Gendarmería, Prefectura y Servicio Penitenciario Federal:** tienen leyes propias. A verificar el organismo pagador de cada uno.\n- **Policías y penitenciarios provinciales:** cada caja provincial (ver cajas-provinciales). A verificar.",
+     "urls": [
+      "https://www.argentina.gob.ar/iaf/retiros-y-pensiones",
+      "https://www.argentina.gob.ar/cajaderetiroPFA"
+     ]
+    },
+    {
+     "seccion": "Requisitos",
+     "texto": "- No es una \"jubilación\" sino un **retiro**, que depende de los años de servicio y de cómo se dejó la fuerza (voluntario u obligatorio). Los años exactos dependen de la ley de cada fuerza: A verificar.\n- Si además trabajaste en el sector privado, esos años se pueden sumar con reciprocidad o con el reconocimiento de servicios (argentina.gob.ar).",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/tramitar-reconocimiento-de-servicios-en-anses"
+     ]
+    },
+    {
+     "seccion": "Qué hacer",
+     "texto": "- Pedir el informe de servicios en la fuerza.\n- Consultar al IAF o a la Caja de la PFA según corresponda.",
+     "urls": []
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Ir a ANSES para pedir el retiro militar: ANSES no lo otorga.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "glosario",
+   "archivo": "glosario.md",
+   "titulo": "Glosario previsional en lenguaje simple",
+   "aplica_a": [
+    "todos"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.argentina.gob.ar/normativa/nacional/ley-26425-148141/actualizacion",
+    "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/monotributistas-y-autonomos",
+    "https://www.anses.gob.ar/mi-anses",
+    "https://www.caja-abogados.org.ar/wp-content/uploads/2023/01/REGIMEN-DE-RECIPROCIDAD-JUBILATORIA.pdf"
+   ],
+   "chunks": [
+    {
+     "seccion": "Términos del sistema",
+     "texto": "- **SIPA:** Sistema Integrado Previsional Argentino, el sistema nacional que administra ANSES (Ley 26.425).\n- **ANSES:** el organismo nacional que paga jubilaciones y pensiones del SIPA.\n- **ARCA (ex AFIP):** cobra los aportes de autónomos y monotributistas (ARCA).\n- **Aportes:** lo que se descuenta del sueldo (o pagás como autónomo) para la jubilación. **Contribuciones:** lo que paga el empleador.\n- **Historia laboral:** el registro de tus aportes en Mi ANSES (Mi ANSES).\n- **Caja otorgante:** la caja que te da la jubilación cuando sumaste años en varias (Res. 363/81).\n- **Reciprocidad:** el sistema para sumar años entre cajas.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-26425-148141/actualizacion",
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/monotributistas-y-autonomos",
+      "https://www.anses.gob.ar/mi-anses"
+     ]
+    },
+    {
+     "seccion": "Partes del haber (Ley 24.241)",
+     "texto": "- **PBU (Prestación Básica Universal):** monto fijo igual para todos los que se jubilan (Ley 24.241, art. 20).\n- **PC (Prestación Compensatoria):** por los años aportados antes de julio de 1994 (Ley 24.241, art. 23).\n- **PAP (Prestación Adicional por Permanencia):** por los años aportados desde julio de 1994 (Ley 24.241, art. 30).\n- **Haber mínimo y máximo:** los límites del monto de la jubilación. Ver montos-vigentes.\n- **Movilidad:** el aumento mensual por inflación (DNU 274/2024).\n- **Bono:** suma extra mensual para quienes cobran haberes bajos (Decreto 1432/2026).",
+     "urls": [
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+      "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+      "https://www.boletinoficial.gob.ar/detalleAviso/primera/351018/20261130"
+     ]
+    },
+    {
+     "seccion": "Prestaciones",
+     "texto": "- **Jubilación ordinaria:** la común, con edad y años de aportes.\n- **PUAM:** Pensión Universal para el Adulto Mayor, para personas de 65 años o más sin jubilación (ANSES).\n- **Moratoria:** un plan para pagar años de aportes que faltan (ANSES).\n- **Edad avanzada:** jubilación con 70 años y 10 de aportes (Ley 24.241, art. 34 bis).\n- **Retiro por invalidez:** para quien no puede trabajar por enfermedad o incapacidad (ANSES).\n- **Pensión por fallecimiento:** la cobra la familia de un jubilado o trabajador que murió (ANSES).\n- **PNC:** pensión no contributiva, sin aportes previos (argentina.gob.ar).\n- **Régimen especial o diferencial:** reglas con menos edad o años para ciertas actividades (argentina.gob.ar).",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/tramitar-la-pension-universal-para-adulto-mayor-puam",
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales",
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm"
+     ]
+    },
+    {
+     "seccion": "Otros",
+     "texto": "- **Monotributo:** un régimen simplificado; una parte de la cuota es el aporte jubilatorio (ARCA).\n- **Autónomo:** trabajador independiente que aporta por categoría (ARCA).\n- **AFJP:** las administradoras privadas que existieron entre 1994 y 2008 (ver historia-afjp-y-reestatizacion).\n- **Abogado previsionalista:** abogado especializado en jubilaciones.",
+     "urls": [
+      "https://arca.gob.ar/monotributo/categorias.asp",
+      "https://www.arca.gob.ar/autonomos/categorias-y-aportes/2026.asp"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "historia-afjp-y-reestatizacion",
+   "archivo": "historia-afjp-y-reestatizacion.md",
+   "titulo": "Las AFJP y la vuelta al sistema estatal (Ley 26.425): qué pasó con los aportes",
+   "aplica_a": [
+    "ex-afiliados-afjp",
+    "todos"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.argentina.gob.ar/normativa/nacional/ley-26425-148141/actualizacion"
+   ],
+   "chunks": [
+    {
+     "seccion": "Qué pasó",
+     "texto": "- Entre 1994 y 2008, mucha gente aportó a una AFJP (régimen de capitalización).\n- La Ley 26.425 (2008) eliminó ese régimen: todos pasaron al régimen público de reparto (SIPA), y los fondos se transfirieron al **Fondo de Garantía de Sustentabilidad** de ANSES.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-26425-148141/actualizacion"
+     ]
+    },
+    {
+     "seccion": "Qué significa para tu jubilación",
+     "texto": "- Los años aportados a una AFJP **cuentan igual** en ANSES, como si hubieras aportado al régimen público (Ley 26.425).\n- No tenés que reclamar el dinero a la AFJP: ya no existe.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-26425-148141/actualizacion"
+     ]
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Pensar que esos años \"se perdieron\": se cuentan para la PBU, la PC y la PAP.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "invalidez-y-discapacidad",
+   "archivo": "invalidez-y-discapacidad.md",
+   "titulo": "Retiro por invalidez y jubilaciones por discapacidad o ceguera",
+   "aplica_a": [
+    "personas-con-discapacidad",
+    "invalidez",
+    "ceguera"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+    "https://www.argentina.gob.ar/servicio/obtener-el-retiro-por-invalidez",
+    "https://www.anses.gob.ar/jubilaciones-y-pensiones/trabajadores-con-discapacidad/jubilacion-trabajadoras-o-trabajadores-minusvalidos",
+    "https://www.argentina.gob.ar/normativa/nacional/ley-20888-109620/texto"
+   ],
+   "chunks": [
+    {
+     "seccion": "Retiro por invalidez",
+     "texto": "- Para quien tiene una incapacidad física o intelectual **del 66% o más**, definida por una comisión o junta médica (Ley 24.241, art. 48; argentina.gob.ar).\n- No tiene que haber llegado a la edad jubilatoria.\n- Tiene que ser **aportante regular** o **aportante irregular con derecho** (ver los meses en la ficha pension-por-fallecimiento, que usa la misma lógica) (argentina.gob.ar).\n- Es **incompatible con trabajar en relación de dependencia** (argentina.gob.ar).\n- Se pide por Atención Virtual (opción Retiro por Invalidez) o con turno. Formulario PS 6.284, estudios y certificados médicos originales.",
+     "urls": [
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+      "https://www.argentina.gob.ar/servicio/obtener-el-retiro-por-invalidez"
+     ]
+    },
+    {
+     "seccion": "Jubilación de trabajadores con discapacidad (Ley 20.475)",
+     "texto": "- **45 años** en relación de dependencia o **50 años** como autónomo, con **20 años de aportes**, y haber trabajado los últimos 10 años con una disminución de capacidad **mayor al 33%** (ANSES).",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/trabajadores-con-discapacidad/jubilacion-trabajadoras-o-trabajadores-minusvalidos"
+     ]
+    },
+    {
+     "seccion": "Jubilación por ceguera (Ley 20.888)",
+     "texto": "- La ley dice que quien tenga **ceguera congénita** puede jubilarse \"a los 45 años de edad y/o 20 años de servicio\" (Ley 20.888, art. 1). También cubre a quien adquirió la ceguera 5 años antes de llegar a esos topes (art. 2).\n- argentina.gob.ar lo explica como \"45 años de edad o 20 años de aportes\". A verificar con ANSES si exige las dos condiciones o una sola en cada caso.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-20888-109620/texto",
+      "https://www.argentina.gob.ar/servicio/solicitar-la-jubilacion-para-trabajadores-con-ceguera"
+     ]
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Pedir PNC por discapacidad teniendo aportes suficientes para el retiro por invalidez (o al revés): revisar primero la condición de aportante.\n- Dejar de aportar estando enfermo: se puede perder la condición de aportante regular.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "investigadores-cientificos",
+   "archivo": "investigadores-cientificos.md",
+   "titulo": "Investigadores científicos y tecnológicos (Ley 22.929): 85% del cargo",
+   "aplica_a": [
+    "investigadores",
+    "conicet",
+    "inta",
+    "inti",
+    "cnea",
+    "docentes-investigadores"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.argentina.gob.ar/normativa/nacional/decreto-160-2005-104166/texto",
+    "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-investigadores-cientificos-y-tecnologicos",
+    "https://www.argentina.gob.ar/normativa/nacional/ley-22929-47999/texto"
+   ],
+   "chunks": [
+    {
+     "seccion": "A quién alcanza",
+     "texto": "Personal con dedicación exclusiva en investigación, desarrollo o dirección en organismos del CICYT: **CONICET, CNEA, INTA, INTI, CONAE, SEGEMAR, INIDEP, INA, CITEFA, ANLIS** y otros que se creen; también docentes de universidades nacionales con dedicación exclusiva o plena que investigan (ANSES).",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-investigadores-cientificos-y-tecnologicos"
+     ]
+    },
+    {
+     "seccion": "Requisitos",
+     "texto": "- **65 años los varones y 60 las mujeres** (ANSES).\n- **30 años de servicios** en cualquier régimen de reciprocidad, de los cuales **15 continuos o 20 discontinuos** en las actividades específicas, en el país o el exterior. Los **últimos 5 años** antes del cese, en el país.",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-investigadores-cientificos-y-tecnologicos"
+     ]
+    },
+    {
+     "seccion": "Cuánto se cobra",
+     "texto": "- **85% de la remuneración total** del cargo al cese (con compensaciones y suplementos, sin aguinaldo), si ese cargo se tuvo al menos **24 meses consecutivos** (Ley 22.929). Si no, se calcula con la remuneración actualizada de cargos anteriores.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-22929-47999/texto"
+     ]
+    },
+    {
+     "seccion": "Incompatibilidades",
+     "texto": "- Incompatible con cualquier trabajo en relación de dependencia, salvo seguir o volver a la docencia universitaria o la investigación en universidades (ANSES).",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-investigadores-cientificos-y-tecnologicos"
+     ]
+    },
+    {
+     "seccion": "Documentación",
+     "texto": "- DNI y formulario **PS 6.273** (Certificación Complementaria de Servicios y Remuneraciones) por cada empleador si faltan aportes (ANSES).",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-investigadores-cientificos-y-tecnologicos"
+     ]
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- No contar los años de beca: A verificar caso por caso si se computan (depende de si hubo aportes).\n- Docentes-investigadores universitarios: comparar con la Ley 26.508 (82%), que se puede elegir (ficha docentes).",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "jubilacion-y-trabajo",
+   "archivo": "jubilacion-y-trabajo.md",
+   "titulo": "Jubilación y trabajo: compatibilidad, intimación a los 70, jubilación anticipada, edad avanzada y retiros voluntarios",
+   "aplica_a": [
+    "jubilados",
+    "relacion-de-dependencia",
+    "autonomos",
+    "desocupados"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.argentina.gob.ar/servicio/volver-la-actividad-laboral-siendo-jubilado",
+    "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+    "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-investigadores-cientificos-y-tecnologicos",
+    "https://servicios.infoleg.gob.ar/infolegInternet/anexos/305000-309999/305214/norma.htm"
+   ],
+   "chunks": [
+    {
+     "seccion": "¿Puedo jubilarme y seguir trabajando?",
+     "texto": "- Sí. Quien cobra una jubilación del régimen general puede volver a trabajar en relación de dependencia o como autónomo y **cobrar su haber sin límite** (argentina.gob.ar; Ley 24.241, art. 34).\n- Tenés que **avisar a ANSES** (formulario de declaración de reingreso) y seguir aportando. Esos aportes **no mejoran tu jubilación** (argentina.gob.ar).",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/volver-la-actividad-laboral-siendo-jubilado",
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm"
+     ]
+    },
+    {
+     "seccion": "Excepciones",
+     "texto": "- **Retiro por invalidez:** incompatible con trabajar en relación de dependencia (Ley 24.241, art. 34 inc. 5).\n- **Regímenes de tareas penosas o insalubres:** no podés volver a hacer la tarea que te dio el beneficio; si lo hacés se suspende el haber (Ley 24.241, art. 34 inc. 4). Solo podés volver como autónomo (argentina.gob.ar).\n- Si cobrás una jubilación y trabajás en la administración pública al mismo tiempo, tenés que elegir una de las dos (argentina.gob.ar).\n- **PUAM:** incompatible con trabajar salvo monotributo social.\n- **Investigadores (Ley 22.929):** solo pueden seguir en docencia universitaria o investigación (ANSES).",
+     "urls": [
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+      "https://www.argentina.gob.ar/servicio/volver-la-actividad-laboral-siendo-jubilado",
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-investigadores-cientificos-y-tecnologicos"
+     ]
+    },
+    {
+     "seccion": "Intimación del empleador a jubilarse (Ley 27.426)",
+     "texto": "- El empleador privado puede intimarte a jubilarte recién **a partir de que cumplas 70 años** y tengas los requisitos para la PBU. Desde la intimación debe mantenerte hasta que obtengas el beneficio, con un máximo de 1 año (Ley 27.426, art. 7, que reemplazó el art. 252 de la LCT).\n- Vos podés jubilarte antes de los 70 si querés.\n- Desde que reunís los requisitos de la PBU, el empleador sigue ingresando tus aportes pero solo algunas contribuciones (obra social y ART) (Ley 27.426, art. 8).\n- No aplica al sector público (art. 10).",
+     "urls": [
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/305000-309999/305214/norma.htm"
+     ]
+    },
+    {
+     "seccion": "Jubilación anticipada (prestación anticipada por desempleo)",
+     "texto": "- La \"Prestación Anticipada\" del Decreto 674/2021 era para desocupados con 30 años de aportes a los que les faltaban hasta 5 años de edad. El Decreto 558/2023 la prorrogó 2 años.\n- Medios informaron que **vencía el 30/09/2025** (La Nación, fuente secundaria). No encontramos una norma posterior que la prorrogue. **Hoy no hay jubilación anticipada general.** A verificar si aparece alguna norma nueva.\n- Sí existen regímenes con edad menor: actividades especiales, tareas insalubres, discapacidad (ver fichas).",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/decreto-674-2021-354718/texto",
+      "https://www.boletinoficial.gob.ar/detalleAviso/primera/297637/20231102",
+      "https://www.lanacion.com.ar/economia/vence-en-pocos-dias-la-posibilidad-de-acceder-a-la-jubilacion-anticipada-y-en-el-gobierno-analizan-nid24092025/"
+     ]
+    },
+    {
+     "seccion": "Prestación por edad avanzada",
+     "texto": "- Para personas de **70 años** o más, con **10 años de aportes**, de los cuales al menos 5 en los 8 años anteriores al cese. Los autónomos necesitan además 5 años de antigüedad en la afiliación (Ley 24.241, art. 34 bis).\n- Haber: 70% de la PBU más la PC y la PAP que correspondan (art. 34 bis inc. 3).",
+     "urls": [
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm"
+     ]
+    },
+    {
+     "seccion": "Retiros voluntarios y \"prejubilaciones\" privadas",
+     "texto": "- Son acuerdos entre empresa y trabajador (por ejemplo, pagos mensuales hasta la edad jubilatoria). **No son una jubilación** ni las da ANSES.\n- Punto clave: mientras dure, verificá si la empresa sigue haciendo aportes. Si no, te pueden faltar años. A verificar caso por caso; conviene revisarlo con un abogado laboral o previsionalista.",
+     "urls": []
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Dejar de trabajar a los 60/65 sin tener los 30 años: te quedan menos herramientas.\n- Firmar un retiro voluntario sin pactar los aportes.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "montos-vigentes",
+   "archivo": "montos-vigentes.md",
+   "titulo": "Montos vigentes: haber mínimo, máximo, PBU, PUAM y bono (diciembre de 2026)",
+   "aplica_a": [
+    "todos",
+    "jubilados",
+    "pensionados",
+    "puam"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201",
+    "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-327-2026-432767",
+    "https://www.boletinoficial.gob.ar/detalleAviso/primera/351018/20261130",
+    "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion"
+   ],
+   "chunks": [
+    {
+     "seccion": "Resumen en criollo",
+     "texto": "La jubilación mínima de ANSES en diciembre de 2026 es **$ 453.796,70** por mes. A eso se suma, para quienes cobran poco, un bono de hasta **$ 70.000**. Todos los montos cambian cada mes por la movilidad, así que siempre hay que decir de qué mes es el dato.",
+     "urls": []
+    },
+    {
+     "seccion": "Tabla oficial (Resolución ANSES 327/2026)",
+     "texto": "Fuente: Res. ANSES 327/2026, Boletín Oficial 01/12/2026 (resumen en argentina.gob.ar/normativa).\n\n| Concepto | Monto desde diciembre de 2026 | Artículo |\n|---|---|---|\n| Haber mínimo garantizado | $ 453.796,70 | art. 1 |\n| Haber máximo | $ 3.053.622,04 | art. 2 |\n| Base imponible mínima (para aportes) | $ 152.838,61 | art. 3 |\n| Base imponible máxima (para aportes) | $ 4.967.183,95 | art. 3 |\n| PBU (Prestación Básica Universal) | $ 207.591,27 | art. 4 |\n| PUAM (Pensión Universal para el Adulto Mayor) | $ 363.037,36 | art. 5 |\n\nControl: el 80% de $ 453.796,70 da $ 363.037,36, que es el monto de la PUAM.",
+     "urls": [
+      "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201",
+      "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-327-2026-432767"
+     ]
+    },
+    {
+     "seccion": "Movilidad del mes",
+     "texto": "- La movilidad de diciembre de 2026 fue **2,17%**, calculada sobre el IPC de octubre de 2026 (considerandos de la Res. 327/2026).\n- Desde el DNU 274/2024 (art. 32 de la Ley 24.241) los haberes se actualizan **todos los meses** por la inflación (IPC de INDEC) de dos meses antes. La primera actualización con esta regla fue en julio de 2024.\n- El mismo artículo dice que la movilidad nunca puede bajar el haber.",
+     "urls": [
+      "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201",
+      "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion"
+     ]
+    },
+    {
+     "seccion": "Bono extraordinario de diciembre de 2026",
+     "texto": "- El Decreto 1432/2026 fija un bono de hasta **$ 70.000** que se paga en diciembre de 2026.\n- Lo cobran jubilados y pensionados de ANSES, titulares de PUAM y de pensiones no contributivas.\n- Si cobrás el haber mínimo o menos, cobrás el bono entero. Si cobrás más, el bono completa hasta \"haber mínimo + $ 70.000\" (o sea, hasta $ 523.796,70 en diciembre de 2026).\n- Cada bono sale por un decreto nuevo. No es automático para los meses siguientes.",
+     "urls": [
+      "https://www.boletinoficial.gob.ar/detalleAviso/primera/351018/20261130"
+     ]
+    },
+    {
+     "seccion": "Qué pasa en enero de 2027",
+     "texto": "- A verificar: al 12/12/2026 no estaba publicada la resolución de ANSES con los montos de enero de 2027. Medios como BAE Negocios (fuente secundaria) informan que INDEC publica el IPC de noviembre el 15/12/2026 y que con eso ANSES fija los valores de enero.\n- Regla para el agente: si la fecha de la consulta es enero de 2027 o posterior, avisar que estos montos pueden estar viejos y mandar a revisar el Boletín Oficial.",
+     "urls": [
+      "https://www.baenegocios.com/economia/una-nueva-resolucion-fija-el-aumento-en-enero-para-jubilados-en-2027-cuanto-cobran/"
+     ]
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Confundir el haber mínimo con lo que cobra todo el mundo: cada persona cobra según su historia de aportes, con piso en el mínimo y techo en el máximo.\n- Pensar que la PBU es la jubilación: la PBU es solo una parte del haber (ver ficha sipa-requisitos-y-calculo).\n- Sumar el bono al haber para calcular aguinaldo u otros conceptos: el bono es aparte. A verificar caso por caso con ANSES.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "moratoria-ley-24476",
+   "archivo": "moratoria-ley-24476.md",
+   "titulo": "Moratoria Ley 24.476: la única vigente para comprar años de aportes",
+   "aplica_a": [
+    "mujeres",
+    "varones",
+    "autonomos",
+    "personas-sin-aportes-suficientes"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales",
+    "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-152-2025-410302/texto",
+    "https://www.argentina.gob.ar/normativa/nacional/ley-24476-30341/actualizacion",
+    "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-76-2023-381881/texto"
+   ],
+   "chunks": [
+    {
+     "seccion": "Qué es",
+     "texto": "Un plan para **pagar aportes de años que no se hicieron**, para llegar a los 30 años exigidos. Se hace en ANSES al iniciar la jubilación (ANSES, moratorias previsionales).",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales"
+     ]
+    },
+    {
+     "seccion": "Quién puede usarla",
+     "texto": "- Personas que **ya tienen la edad** para jubilarse (o para pensión por fallecimiento de un trabajador) pero no los años de aportes (ANSES).\n- Sujeto a una **evaluación socioeconómica** previa de ANSES (ANSES). Los parámetros se actualizan por resolución; por ejemplo, la Res. ANSES 152/2025 los actualizó en marzo de 2025. A verificar el valor vigente en diciembre de 2026.",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales",
+      "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-152-2025-410302/texto"
+     ]
+    },
+    {
+     "seccion": "Qué períodos se pueden incluir",
+     "texto": "- Solo períodos entre el **1/1/1955 y el 30/9/1993**, y **desde los 18 años de edad** (ANSES; Ley 24.476, art. 5).\n- Consecuencia práctica: sirve sobre todo a personas nacidas antes de 1975. Ejemplo: si naciste en 1966, podés incluir desde 1984 hasta 9/1993, como máximo unos 9 años y 9 meses.",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales",
+      "https://www.argentina.gob.ar/normativa/nacional/ley-24476-30341/actualizacion"
+     ]
+    },
+    {
+     "seccion": "Cuánto cuesta y cómo se paga",
+     "texto": "- Se paga de contado o en **hasta 60 cuotas**, que se ajustan cada semestre por movilidad (ANSES).\n- Las cuotas se descuentan del haber. A verificar: monto exacto por período; ANSES lo calcula en el momento.",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales"
+     ]
+    },
+    {
+     "seccion": "Moratoria Ley 27.705: cerrada",
+     "texto": "- La Unidad de Pago de la Ley 27.705 **terminó el 23/03/2025** (Res. ANSES 76/2023, Anexo punto 8; Ley 27.705). No figura ninguna prórroga en las normas que la modifican.\n- A verificar: si la \"Unidad de Cancelación\" para personas en actividad (Cap. III de la Ley 27.705) sigue abierta.\n- En 2024 el proyecto de Ley Bases proponía eliminar las moratorias y crear una prestación proporcional, pero ese capítulo se sacó en el Senado (Chequeado, fuente secundaria).",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-76-2023-381881/texto",
+      "https://www.argentina.gob.ar/normativa/nacional/ley-27705-380615/texto",
+      "https://www.argentina.gob.ar/normativa/nacional/ley-27705-380615/normas-modifican"
+     ]
+    },
+    {
+     "seccion": "Combinaciones",
+     "texto": "- Se puede combinar con el reconocimiento de aportes por **tareas de cuidado** (argentina.gob.ar).\n- Si al fallecer el jubilado quedan cuotas pendientes, la pensión las sigue pagando (formulario PS 6.279, pensión derivada).",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado",
+      "https://www.argentina.gob.ar/servicio/tramitar-la-pension-derivada-por-fallecimiento-de-un-jubilado"
+     ]
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Pensar que se pueden comprar años de 1995 o 2010: no, solo hasta 9/1993.\n- Pagar a un gestor para \"anotarse en la moratoria\": se hace gratis en ANSES.\n- No pasar la evaluación socioeconómica por tener bienes o ingresos altos: en ese caso mirar otras vías (PUAM no aplica tampoco si hay derecho a jubilación).",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "obras-sociales-pami-sindicatos",
+   "archivo": "obras-sociales-pami-sindicatos.md",
+   "titulo": "Obra social al jubilarse (PAMI u otra), sindicatos y cajas complementarias",
+   "aplica_a": [
+    "jubilados",
+    "futuros-jubilados",
+    "afiliados-sindicales",
+    "bancarios"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.argentina.gob.ar/afiliarme-al-pami-como-jubilado-o-pensionado-titular",
+    "https://www.argentina.gob.ar/sssalud/usuarios/cambio-obra-sociales/jubilados-pensionados",
+    "https://www.argentina.gob.ar/trabajo/seguridadsocial/creacion-de-entidades-de-complementacion-previsional"
+   ],
+   "chunks": [
+    {
+     "seccion": "Obra social al jubilarte",
+     "texto": "- Con la jubilación de ANSES quedás afiliado a **PAMI** (PAMI).\n- Podés elegir otra obra social de la lista de agentes que atienden jubilados, en lugar de PAMI (Superintendencia de Servicios de Salud).\n- Si te jubilás por una caja provincial, la obra social suele ser la de tu provincia (por ejemplo IOMA en PBA). A verificar en cada caso.",
+     "urls": [
+      "https://www.argentina.gob.ar/afiliarme-al-pami-como-jubilado-o-pensionado-titular",
+      "https://www.argentina.gob.ar/sssalud/usuarios/cambio-obra-sociales/jubilados-pensionados"
+     ]
+    },
+    {
+     "seccion": "El sindicato",
+     "texto": "- El sindicato **no** te jubila. Puede ayudarte a juntar certificados o con asesoramiento gratis.\n- La jubilación sigue las reglas de tu actividad: si es un régimen especial (docentes, construcción, rurales, tareas insalubres), mirá esa ficha.",
+     "urls": []
+    },
+    {
+     "seccion": "Cajas complementarias",
+     "texto": "- Algunas actividades tienen **cajas o fondos complementarios** que pagan un extra sobre la jubilación de ANSES (Secretaría de Seguridad Social).\n- Bancarios, aeronavegantes, profesionales y otros tienen o tuvieron fondos de este tipo. Requisitos y montos: **A verificar** con cada entidad.",
+     "urls": [
+      "https://www.argentina.gob.ar/trabajo/seguridadsocial/creacion-de-entidades-de-complementacion-previsional"
+     ]
+    },
+    {
+     "seccion": "Qué hacer",
+     "texto": "- Al jubilarte, revisar a qué obra social quedaste afiliado y si te conviene cambiar.\n- Preguntar en tu sindicato si hay una caja complementaria y cómo se pide.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "otras-actividades-periodistas-artistas",
+   "archivo": "otras-actividades-periodistas-artistas.md",
+   "titulo": "Periodistas, músicos y artistas: qué régimen les toca",
+   "aplica_a": [
+    "periodistas",
+    "musicos",
+    "artistas",
+    "actores",
+    "bailarines"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.argentina.gob.ar/normativa/nacional/norma-294554/actualizacion",
+    "https://www.argentina.gob.ar/servicio/obtener-una-jubilacion-por-actividades-especiales",
+    "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/trabajo-riesgoso-o-insalubre",
+    "https://www.argentina.gob.ar/normativa/nacional/ley-27802-2026-423680/texto"
+   ],
+   "chunks": [
+    {
+     "seccion": "Periodistas",
+     "texto": "- Existió una caja propia de periodistas creada por la Ley 12.581 (1939). A verificar si hoy da algún beneficio diferencial: ANSES no lista a los periodistas entre las actividades especiales ni entre las tareas insalubres (argentina.gob.ar; ANSES).\n- La Ley 27.802, art. 197 deroga el Estatuto del Periodista Profesional (Ley 12.908) desde el **1/1/2027**. Es una norma laboral; A verificar si tiene algún efecto previsional.\n- En la práctica: periodistas en relación de dependencia se jubilan por el régimen general (60/65 y 30 años); los independientes, como autónomos o monotributistas.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/norma-294554/actualizacion",
+      "https://www.argentina.gob.ar/servicio/obtener-una-jubilacion-por-actividades-especiales",
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/trabajo-riesgoso-o-insalubre"
+     ]
+    },
+    {
+     "seccion": "Músicos y artistas",
+     "texto": "- La Ley 26.801 creó el Instituto Nacional de la Música, pero no un régimen jubilatorio propio. Un informe de la OISS indica que en Argentina no hay una regulación de seguridad social específica para todas las personas artistas (OISS, secundaria).\n- Excepción: ballet y cantantes líricos del **Teatro Colón** tienen requisitos propios (ballet: 40 años de edad y 20 de servicios) (ANSES). En PBA, el IPS tiene un régimen para cuerpos de baile (40 años y 20 de servicios) (IPS).\n- El resto: régimen general, como dependientes, autónomos o monotributistas.",
+     "urls": [
+      "https://www.boletinoficial.gob.ar/detalleAviso/primera/82289/20130111",
+      "https://oiss.org/wp-content/uploads/2023/02/libro-personas-aritstas-1.pdf",
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/trabajo-riesgoso-o-insalubre"
+     ]
+    },
+    {
+     "seccion": "Qué hacer",
+     "texto": "- Guardar contratos, recibos y facturas de cada trabajo: los artistas suelen tener años con huecos.\n- Revisar si conviene aportar como autónomo en una categoría mayor en los años buenos.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "pension-por-fallecimiento",
+   "archivo": "pension-por-fallecimiento.md",
+   "titulo": "Pensión por fallecimiento: quién la cobra, requisitos y porcentajes",
+   "aplica_a": [
+    "viudas",
+    "viudos",
+    "convivientes",
+    "hijos",
+    "pensionados"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+    "https://www.argentina.gob.ar/servicio/tramitar-la-pension-derivada-por-fallecimiento-de-un-jubilado",
+    "https://www.argentina.gob.ar/servicio/solicitar-la-pension-por-fallecimiento-de-un-trabajador"
+   ],
+   "chunks": [
+    {
+     "seccion": "Quién puede cobrarla",
+     "texto": "Según la Ley 24.241, art. 53 y argentina.gob.ar:\n- **Cónyuge** (viuda o viudo).\n- **Conviviente:** tiene que probar **5 años** de convivencia antes del fallecimiento, o **2 años** si tienen hijos reconocidos por ambos.\n- **Hijos** solteros menores de **18 años** que no cobren otra prestación. Sin límite de edad si están incapacitados para trabajar y estaban a cargo.",
+     "urls": [
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+      "https://www.argentina.gob.ar/servicio/tramitar-la-pension-derivada-por-fallecimiento-de-un-jubilado"
+     ]
+    },
+    {
+     "seccion": "Cuánto se cobra",
+     "texto": "Porcentajes sobre el haber del fallecido (Ley 24.241, art. 98):\n- **70%** para cónyuge o conviviente si no hay hijos con derecho.\n- **50%** para cónyuge o conviviente si hay hijos con derecho.\n- **20%** para cada hijo.\n- Si no hay cónyuge o conviviente, el 50% se reparte entre los hijos. La suma nunca supera el 100%.",
+     "urls": [
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm"
+     ]
+    },
+    {
+     "seccion": "Si el que falleció era jubilado",
+     "texto": "- Se pide pasados **10 días hábiles** del fallecimiento. Cónyuge o conviviente pueden pedirla por Mi ANSES dentro de los **6 meses** (argentina.gob.ar).\n- Si se jubiló por moratoria y quedaban cuotas, se siguen descontando de la pensión (formulario PS 6.279).",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/tramitar-la-pension-derivada-por-fallecimiento-de-un-jubilado"
+     ]
+    },
+    {
+     "seccion": "Si el que falleció trabajaba (no estaba jubilado)",
+     "texto": "Tenía que cumplir alguna de estas condiciones (argentina.gob.ar):\n- 30 años de aportes; o\n- **Aportante regular:** 30 meses de aportes en los últimos 36; o\n- **Aportante irregular con derecho:** 18 meses en los últimos 36, o 12 meses en los últimos 60 y la mitad de los años exigidos.\n- Si no cumplía, el familiar puede completar años con moratoria (argentina.gob.ar).",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/solicitar-la-pension-por-fallecimiento-de-un-trabajador"
+     ]
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- No actualizar la partida de matrimonio: ANSES pide una reciente.\n- Convivientes sin pruebas: juntar facturas, contratos, información sumaria o inscripción de unión convivencial.\n- Dejar pasar los 6 meses del trámite digital: se puede hacer igual, pero con turno.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "pensiones-no-contributivas",
+   "archivo": "pensiones-no-contributivas.md",
+   "titulo": "Pensiones no contributivas: vejez (70+), discapacidad y madre de 7 o más hijos",
+   "aplica_a": [
+    "mayores-de-70",
+    "personas-con-discapacidad",
+    "madres-de-7-hijos",
+    "personas-sin-aportes"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.argentina.gob.ar/servicio/tramitar-la-pension-no-contributiva-por-vejez",
+    "https://www.argentina.gob.ar/normativa/nacional/ley-27793-417788/texto",
+    "https://www.boletinoficial.gob.ar/detalleAviso/primera/331706/20250922",
+    "https://www.argentina.gob.ar/pension-no-contributiva-para-madre-de-7-o-mas-hijos"
+   ],
+   "chunks": [
+    {
+     "seccion": "Pensión por vejez (70 años o más)",
+     "texto": "- Para personas de **70 años o más** sin cobertura previsional (argentina.gob.ar).\n- Monto: **70% del haber mínimo**, con movilidad.\n- Requisitos: argentino nativo o naturalizado (naturalizado con 5 años de residencia), o extranjero con **40 años** de residencia; no cobrar (vos ni tu cónyuge) jubilación, pensión o retiro; no tener bienes, ingresos ni parientes obligados a darte alimentos (argentina.gob.ar).\n- Es incompatible con jubilaciones, pensiones, PUAM, AUH y asignaciones.\n- **Comparación:** la PUAM (desde 65) paga 80% del mínimo y tiene menos requisitos de residencia (10/20 años). En general conviene revisar primero la PUAM.",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/tramitar-la-pension-no-contributiva-por-vejez"
+     ]
+    },
+    {
+     "seccion": "Pensión por discapacidad (ex invalidez)",
+     "texto": "- La Ley 27.793 (B.O. 22/09/2025), art. 5, reemplazó el art. 9 de la Ley 13.478: crea la **Pensión no Contributiva por Discapacidad para Protección Social**, para personas sin recursos suficientes y con **Certificado Único de Discapacidad (CUD)**.\n- La misma ley dice que los requisitos serán fijados por ley del Congreso, y faculta al Ejecutivo a dar pensiones específicas por invalidez laboral. La gestiona la Agencia Nacional de Discapacidad (art. 6).\n- A verificar: requisitos y monto vigentes en diciembre de 2026.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-27793-417788/texto",
+      "https://www.boletinoficial.gob.ar/detalleAviso/primera/331706/20250922"
+     ]
+    },
+    {
+     "seccion": "Madre de 7 o más hijos",
+     "texto": "- Para madres que tengan o hayan tenido **7 o más hijos** (incluidos adoptados), de cualquier edad o estado civil (argentina.gob.ar).\n- Monto: **un haber mínimo**, vitalicio.\n- Requisitos: no tener jubilación ni pensión, no cobrar AUH ni asignaciones, no tener bienes o ingresos suficientes; argentina o naturalizada con 1 año de residencia, o extranjera con 15 años.\n- Se pide sin turno en ANSES con DNI y formulario PS 6.18 (marcar OTRAS).",
+     "urls": [
+      "https://www.argentina.gob.ar/pension-no-contributiva-para-madre-de-7-o-mas-hijos"
+     ]
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Pedir una no contributiva cuando hay derecho a una contributiva (jubilación, PUAM o pensión), que suele pagar más.\n- No actualizar el grupo familiar en Mi ANSES.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "poder-judicial-y-servicio-exterior",
+   "archivo": "poder-judicial-y-servicio-exterior.md",
+   "titulo": "Magistrados y funcionarios judiciales (Ley 24.018) y Servicio Exterior (Ley 22.731) tras la Ley 27.546",
+   "aplica_a": [
+    "magistrados",
+    "funcionarios-judiciales",
+    "empleados-judiciales",
+    "diplomaticos"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.argentina.gob.ar/normativa/nacional/norma-336081/texto",
+    "https://www.argentina.gob.ar/servicio/obtener-una-jubilacion-por-actividades-especiales",
+    "https://www.argentina.gob.ar/normativa/nacional/ley-22731-79746/actualizacion"
+   ],
+   "chunks": [
+    {
+     "seccion": "Magistrados y funcionarios (Ley 24.018, texto Ley 27.546)",
+     "texto": "- Alcanza a magistrados y funcionarios del **Poder Judicial y del Ministerio Público de la Nación** en los cargos del Anexo I (Ley 27.546, art. 1).\n- Requisitos: **60 años las mujeres y 65 los varones**, **30 años de servicios con aportes** en uno o más regímenes de reciprocidad, y además **10 años continuos o 15 discontinuos** en esos cargos, estando en funciones al cumplir los requisitos (Ley 27.546, art. 2).\n- Haber: **82% del promedio de las últimas 120 remuneraciones** actualizadas en esos cargos (Ley 27.546, art. 3).\n- Aporte personal: el del régimen general **más 7 puntos** (Ley 27.546, art. 6).\n- Si no se llega a los 10/15 años en el cargo, se reconoce la diferencia en forma proporcional (prorrata) (art. 4).",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/norma-336081/texto"
+     ]
+    },
+    {
+     "seccion": "Qué dice ANSES sobre el Poder Judicial",
+     "texto": "- argentina.gob.ar resume: \"60 años para mujeres y hombres, 30 años de servicios con 20 de aportes\". Esa síntesis no coincide con el texto de la Ley 27.546 para magistrados (60/65). A verificar con ANSES el caso de empleados judiciales no magistrados.",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/obtener-una-jubilacion-por-actividades-especiales"
+     ]
+    },
+    {
+     "seccion": "Servicio Exterior de la Nación (Ley 22.731)",
+     "texto": "- Funcionarios de carrera (embajadores, ministros, consejeros, secretarios) (Ley 22.731, art. 1).\n- Requisitos del texto vigente: **65 años, cualquiera sea el sexo**, y **30 años de servicios**, con un mínimo de **15 continuos o 20 discontinuos** en el Servicio Exterior (Ley 22.731, art. 3).\n- **Importante:** según la nota de InfoLEG al art. 1, desde la Ley 27.546 (art. 13) los funcionarios de carrera **designados a partir de su vigencia (abril de 2020)** quedan en el **régimen general** de la Ley 24.241 (Ley 22.731 actualizada).\n- Haber: 82% (Ley 27.546, art. 8 sobre el art. 4 de la Ley 22.731). A verificar la base de cálculo exacta.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-22731-79746/actualizacion"
+     ]
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Creer que todo empleado judicial cobra el 82%: el régimen de la Ley 24.018 es para los cargos del Anexo I.\n- No sumar los años con aportes en otras cajas por reciprocidad.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "puam",
+   "archivo": "puam.md",
+   "titulo": "PUAM: Pensión Universal para el Adulto Mayor",
+   "aplica_a": [
+    "mayores-de-65",
+    "personas-sin-aportes"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.argentina.gob.ar/servicio/tramitar-la-pension-universal-para-adulto-mayor-puam",
+    "https://www.argentina.gob.ar/normativa/nacional/ley-27260-263691/actualizacion",
+    "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201",
+    "https://www.argentina.gob.ar/justicia/derechofacil/leysimple/pension-universal-para-el-adulto-mayor"
+   ],
+   "chunks": [
+    {
+     "seccion": "Qué es",
+     "texto": "Una pensión para personas de **65 años o más** que no tienen ninguna jubilación ni pensión (argentina.gob.ar). Es la red de seguridad para quien no llega a los aportes.",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/tramitar-la-pension-universal-para-adulto-mayor-puam"
+     ]
+    },
+    {
+     "seccion": "Cuánto se cobra",
+     "texto": "- Es el **80% del haber mínimo** (Ley 27.260, art. 14).\n- En diciembre de 2026: **$ 363.037,36** (Res. ANSES 327/2026, art. 5). Se actualiza por movilidad.\n- Incluye PAMI y asignaciones familiares (hijo, hijo con discapacidad, cónyuge, ayuda escolar) (argentina.gob.ar).\n- Cobra el bono cuando hay (ver montos-vigentes).",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-27260-263691/actualizacion",
+      "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201",
+      "https://www.argentina.gob.ar/servicio/tramitar-la-pension-universal-para-adulto-mayor-puam"
+     ]
+    },
+    {
+     "seccion": "Requisitos",
+     "texto": "Según argentina.gob.ar:\n- 65 años o más (varones y mujeres).\n- Ser argentino o naturalizado con 10 años de residencia antes de pedirla, o extranjero con 20 años de residencia.\n- No cobrar ni tener derecho a ninguna jubilación o pensión (nacional, provincial o municipal) ni seguro de desempleo. Si cobrás una, tenés que renunciar.\n- Mantener la residencia en el país.\n- Hay evaluación socioeconómica y patrimonial (Derecho Fácil).",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/tramitar-la-pension-universal-para-adulto-mayor-puam",
+      "https://www.argentina.gob.ar/justicia/derechofacil/leysimple/pension-universal-para-el-adulto-mayor"
+     ]
+    },
+    {
+     "seccion": "Trabajo",
+     "texto": "- Es **incompatible con trabajar**, salvo bajo monotributo social (Ley 27.260, art. 16 (texto Ley 27.467)).",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-27260-263691/actualizacion"
+     ]
+    },
+    {
+     "seccion": "PUAM y moratoria: cómo elegir",
+     "texto": "- Una mujer de 60 a 64 sin aportes no puede pedir PUAM (es a partir de 65). Su camino es tareas de cuidado + moratoria 24.476 si califica.\n- A los 65, si no alcanzan los años ni con moratoria, la PUAM es la opción. A verificar con ANSES si la PUAM genera pensión para el cónyuge: las páginas oficiales consultadas no lo dicen.\n- La jubilación por moratoria paga el haber completo (al menos el mínimo) menos la cuota, y sí deja pensión; la PUAM paga 80% del mínimo.",
+     "urls": []
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Pedir PUAM teniendo derecho a jubilación por reciprocidad o por convenio internacional: primero revisar esas vías.\n- Seguir trabajando en blanco (fuera del monotributo social) después de pedirla.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "reciprocidad-y-computo-de-servicios",
+   "archivo": "reciprocidad-y-computo-de-servicios.md",
+   "titulo": "Reciprocidad jubilatoria: cómo sumar años en ANSES, cajas provinciales y cajas profesionales",
+   "aplica_a": [
+    "todos",
+    "empleados-publicos-provinciales",
+    "profesionales-independientes",
+    "docentes"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.caja-abogados.org.ar/wp-content/uploads/2023/01/REGIMEN-DE-RECIPROCIDAD-JUBILATORIA.pdf",
+    "https://www.argentina.gob.ar/servicio/tramitar-reconocimiento-de-servicios-en-anses"
+   ],
+   "chunks": [
+    {
+     "seccion": "Qué es",
+     "texto": "- Si trabajaste en varias cajas (ANSES, una provincia, una caja profesional), podés **sumar los años** para jubilarte (Res. SSS 363/81).\n- Una sola caja, la **otorgante**, te da la jubilación. Las demás le pagan su parte.",
+     "urls": [
+      "https://www.caja-abogados.org.ar/wp-content/uploads/2023/01/REGIMEN-DE-RECIPROCIDAD-JUBILATORIA.pdf"
+     ]
+    },
+    {
+     "seccion": "Quién es la caja otorgante",
+     "texto": "- Podés elegir entre las cajas donde tengas **al menos 10 años con aportes**. Si ninguna llega a 10, es la caja donde tengas más tiempo (Res. 363/81, art. 3).\n- La regla práctica de argentina.gob.ar: se tramita en la caja donde se tienen **más años de aportes** (argentina.gob.ar).",
+     "urls": [
+      "https://www.caja-abogados.org.ar/wp-content/uploads/2023/01/REGIMEN-DE-RECIPROCIDAD-JUBILATORIA.pdf",
+      "https://www.argentina.gob.ar/servicio/tramitar-reconocimiento-de-servicios-en-anses"
+     ]
+    },
+    {
+     "seccion": "Cómo se calcula la edad",
+     "texto": "- La edad se calcula **en proporción** a los años que tenés en cada caja (Res. 363/81, art. 6).\n- Ejemplo: 15 años en una caja que pide 60 y 15 en otra que pide 65 → edad promedio 62,5 años.",
+     "urls": [
+      "https://www.caja-abogados.org.ar/wp-content/uploads/2023/01/REGIMEN-DE-RECIPROCIDAD-JUBILATORIA.pdf"
+     ]
+    },
+    {
+     "seccion": "Cómo se calcula el haber",
+     "texto": "- Cada caja paga en proporción al tiempo que trabajaste en ella (Res. 363/81, art. 7).\n- Si tuviste dos trabajos al mismo tiempo en cajas distintas, esos servicios simultáneos se suman al haber si duran al menos 5 años continuos (Res. 363/81, art. 7).",
+     "urls": [
+      "https://www.caja-abogados.org.ar/wp-content/uploads/2023/01/REGIMEN-DE-RECIPROCIDAD-JUBILATORIA.pdf"
+     ]
+    },
+    {
+     "seccion": "Qué hacer",
+     "texto": "1. Pedir la **certificación de servicios** en cada caja donde aportaste.\n2. Elegir la caja otorgante (generalmente donde tenés más años o la que te da mejor haber).\n3. Iniciar el trámite en esa caja con todas las certificaciones.",
+     "urls": []
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Iniciar en ANSES cuando conviene la caja provincial (o al revés), sin comparar.\n- Olvidar que una caja profesional puede no estar adherida al sistema de reciprocidad. A verificar con cada caja.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "sipa-requisitos-y-calculo",
+   "archivo": "sipa-requisitos-y-calculo.md",
+   "titulo": "Jubilación ordinaria del SIPA (ANSES): requisitos y cómo se calcula el haber",
+   "aplica_a": [
+    "relacion-de-dependencia",
+    "autonomos",
+    "monotributistas",
+    "todos"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.anses.gob.ar/jubilaciones-y-pensiones/como-iniciar-mi-jubilacion",
+    "https://www.argentina.gob.ar/servicio/tramitar-la-jubilacion-como-trabajador-en-relacion-de-dependencia",
+    "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+    "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion"
+   ],
+   "chunks": [
+    {
+     "seccion": "Qué es el SIPA",
+     "texto": "El Sistema Integrado Previsional Argentino (SIPA) es el sistema nacional que administra ANSES. Cubre a quienes trabajan en relación de dependencia en el sector privado, en el Estado nacional y en las provincias que transfirieron su caja, y a autónomos y monotributistas. Desde la Ley 26.425 (2008) es un sistema público de reparto: ya no existen las AFJP.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-26425-148141/actualizacion"
+     ]
+    },
+    {
+     "seccion": "Requisitos generales",
+     "texto": "- **Edad:** 60 años las mujeres y 65 años los varones (Ley 24.241, art. 19; ANSES: cómo iniciar mi jubilación).\n- **Aportes:** 30 años de servicios con aportes, en uno o más regímenes del sistema de reciprocidad (art. 19, inc. c).\n- **Mujeres:** pueden seguir trabajando hasta los 65 si quieren (art. 19).\n- Los requisitos pueden ser distintos en regímenes especiales y diferenciales (docentes, tareas insalubres, rurales, etc.). Ver esas fichas.",
+     "urls": [
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/como-iniciar-mi-jubilacion"
+     ]
+    },
+    {
+     "seccion": "Compensación de edad por años de aportes",
+     "texto": "- Si tenés más edad que la exigida, cada **2 años de edad de más** compensan **1 año de aportes que falta** (Ley 24.241, art. 19).\n- Ejemplo oficial: una mujer de 62 años se puede jubilar con 29 años de aportes (argentina.gob.ar, relación de dependencia).\n- Ejemplo: un varón de 69 años compensa 2 años, así que necesita 28 años de aportes.\n- Solo sirve para llegar al mínimo de años. No aumenta el haber.",
+     "urls": [
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+      "https://www.argentina.gob.ar/servicio/tramitar-la-jubilacion-como-trabajador-en-relacion-de-dependencia"
+     ]
+    },
+    {
+     "seccion": "Cómo se calcula el haber",
+     "texto": "El haber de la jubilación ordinaria es la suma de tres partes (Ley 24.241, art. 17):\n\n### PBU (Prestación Básica Universal)\nEs un monto fijo igual para todos los que se jubilan por el régimen general. En diciembre de 2026 es **$ 207.591,27** (Res. ANSES 327/2026, art. 4).\n\n### PC (Prestación Compensatoria)\n- Reconoce los años aportados **antes de julio de 1994**.\n- En relación de dependencia es el **1,5% por cada año** de servicios con aportes (o fracción mayor de 6 meses), hasta 35 años, calculado sobre el **promedio de las remuneraciones actualizadas de los últimos 10 años** antes del cese (Ley 24.241, art. 24 inc. a).\n- Si todo fue como autónomo, es el 1,5% por año sobre el promedio de las categorías en que aportaste (art. 24 inc. b). Si hubo de los dos tipos, se calcula en proporción (art. 24 inc. c).\n\n### PAP (Prestación Adicional por Permanencia)\n- Reconoce los años aportados **des",
+     "urls": [
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+      "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201",
+      "https://www.argentina.gob.ar/servicio/tramitar-la-jubilacion-como-trabajador-en-relacion-de-dependencia"
+     ]
+    },
+    {
+     "seccion": "Qué hacer",
+     "texto": "1. Revisá tu historia laboral en Mi ANSES (ver ficha tramite-jubilacion-anses).\n2. Contá cuántos años de aportes tenés y desde cuándo.\n3. Si te faltan años: mirá compensación por edad, tareas de cuidado (mujeres), moratoria 24.476 o PUAM.\n4. Si trabajaste en una provincia con caja propia o en una caja profesional, mirá la ficha de reciprocidad.",
+     "urls": []
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Creer que con 30 años \"de trabajo\" alcanza: tienen que ser años **con aportes registrados**.\n- Pensar que se puede jubilar antes de la edad en el régimen general: la jubilación anticipada por desempleo venció el 30/09/2025 (ver ficha jubilacion-y-trabajo).\n- Olvidar que los años trabajados en negro no cuentan salvo que se prueben (con testigos y documentación) o se regularicen.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "tareas-de-cuidado",
+   "archivo": "tareas-de-cuidado.md",
+   "titulo": "Reconocimiento de aportes por tareas de cuidado (Decreto 475/2021)",
+   "aplica_a": [
+    "mujeres",
+    "madres"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+    "https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado"
+   ],
+   "chunks": [
+    {
+     "seccion": "Qué es",
+     "texto": "Un reconocimiento de años de aportes para **mujeres con hijos** que tienen la edad (60 o más) pero no los 30 años de aportes (argentina.gob.ar). Está en el art. 22 bis de la Ley 24.241, incorporado por el Decreto 475/2021.",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado",
+      "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion"
+     ]
+    },
+    {
+     "seccion": "Cuánto se reconoce",
+     "texto": "Según argentina.gob.ar:\n- **1 año** por cada hijo.\n- **2 años** por cada hijo adoptado.\n- **+1 año** adicional por hijo con discapacidad.\n- **+2 años** adicionales por hijo si cobraste la **AUH** al menos 12 meses.\n- Además, se reconocen los plazos de **licencia y excedencia por maternidad** que hayas usado.",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado"
+     ]
+    },
+    {
+     "seccion": "Requisitos",
+     "texto": "- Mujer de 60 años o más, sin jubilación otorgada ni en trámite (argentina.gob.ar).\n- Documentación: DNI, partidas de nacimiento, CUD si hay hijo con discapacidad, sentencia de adopción si corresponde.\n- Revisar en Mi ANSES que los hijos estén cargados en \"Datos personales y familiares\".",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado"
+     ]
+    },
+    {
+     "seccion": "Combinación",
+     "texto": "- Es compatible y se puede complementar con la **moratoria 24.476** (argentina.gob.ar).\n- Ejemplo orientativo: mujer de 60 con 22 años de aportes y 3 hijos, uno con discapacidad: 3 + 1 = 4 años; llega a 26. Le faltan 4: puede probar moratoria 24.476 (si tiene períodos 1955-9/1993 desde los 18 y pasa la evaluación) o esperar y compensar edad (a los 68 compensaría 4 años).",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado"
+     ]
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Creer que también aplica a varones: la página oficial lo dirige a mujeres.\n- Iniciar la jubilación sin pedirlo: después de otorgada no se puede pedir (requisito: no tener jubilación otorgada ni en trámite).",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "tareas-penosas-e-insalubres",
+   "archivo": "tareas-penosas-e-insalubres.md",
+   "titulo": "Regímenes diferenciales por tareas penosas, riesgosas o insalubres (Decreto 4257/68 y otros): mineros, aeronavegantes, marítimos, ferroviarios, choferes, petroleros, gráficos, Luz y Fuerza, etc.",
+   "aplica_a": [
+    "mineros",
+    "aeronavegantes",
+    "maritimos",
+    "personal-embarcado",
+    "estibadores",
+    "ferroviarios",
+    "choferes",
+    "camioneros",
+    "petroleros",
+    "graficos",
+    "luz-y-fuerza",
+    "electricos",
+    "metalurgicos",
+    "salud",
+    "frigorificos",
+    "recolectores",
+    "telefonicos",
+    "vidrieros",
+    "antartida"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.argentina.gob.ar/normativa/nacional/decreto-4257-1968-170834/actualizacion",
+    "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/trabajo-riesgoso-o-insalubre",
+    "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm",
+    "https://www.arca.gob.ar/autonomos/documentos/Valores-autonomos-desde-noviembre-2026.pdf"
+   ],
+   "chunks": [
+    {
+     "seccion": "Regla general",
+     "texto": "- Permiten jubilarse **antes** y a veces con **menos años**, si la tarea se hizo **en relación de dependencia** y en forma **habitual** (Decreto 4257/68, arts. 1 y 5).\n- El **haber** se calcula igual que en el régimen común; lo que cambia es la edad y los años (Decreto 4257/68, art. 6).\n- Si hiciste tareas diferenciales y comunes, ANSES combina los requisitos de cada una (prorrateo) (ANSES).\n- Una vez jubilado por este régimen **no podés volver a hacer esa tarea** en relación de dependencia (Ley 24.241, art. 34).\n- Los autónomos con tareas de este tipo aportan en categorías \"prima\" (I' a V') (ARCA).",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/decreto-4257-1968-170834/actualizacion",
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/trabajo-riesgoso-o-insalubre",
+      "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm"
+     ]
+    },
+    {
+     "seccion": "Tabla de ANSES (edad y años de servicio)",
+     "texto": "Fuente: ANSES, Trabajo riesgoso o insalubre, salvo donde se indica otra.\n\n| Actividad | Edad | Servicios |\n|---|---|---|\n| Ambientes declarados insalubres por autoridad nacional (Dto. 4257/68 art. 1; Dto. 121/77) | Varones 55, mujeres 52 | 30 años |\n| Antártida e Islas del Atlántico Sur (el tiempo se computa doble, Dto. 4257/68 art. 4) | 55 | 30 años |\n| Ferroviarios: maquinistas, foguistas, cambistas, señaleros | Varones 55, mujeres 52 | 30 años |\n| Gráficos: tipógrafos y linotipistas | Varones 55 | 30 años |\n| Hiladores y dofeadores del rayón (Dto. 1851/75) | 50 | 30 años |\n| Metalúrgicos: laminación, acería y fundición con calor | Varones 50 | 25 años |\n| Mineros a cielo abierto | Varones 55, mujeres 52 | 30 años |\n| Mineros subterráneos (Dto. 4257/68 art. 2 inc. b) | Varones 50 | 25 años |\n| Forja y fragua (Dto. 182/74) | Varones 50 | 25 años |\n| Industria cárnica (matanza, faena, pr",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/trabajo-riesgoso-o-insalubre",
+      "https://www.argentina.gob.ar/normativa/nacional/decreto-4257-1968-170834/actualizacion"
+     ]
+    },
+    {
+     "seccion": "Aeronavegantes",
+     "texto": "- Pilotos, copilotos, mecánicos, navegantes, radiooperadores, instructores, inspectores y auxiliares de a bordo: **50 años y 30 años de servicios** (Decreto 4257/68, art. 3; ANSES).\n- Las **horas de vuelo** bonifican años: por ejemplo, 1 año cada 400 horas en trabajo aéreo, 1 cada 1.000 horas para personal auxiliar. Las bonificaciones no pueden superar el 50% del total (Decreto 4257/68, art. 3).\n- Hay que presentar certificado de horas de vuelo discriminado hasta el 30/06/94 y desde el 01/07/94 (ANSES).",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/decreto-4257-1968-170834/actualizacion",
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-aeronavegantes"
+     ]
+    },
+    {
+     "seccion": "Luz y Fuerza (servicios eléctricos)",
+     "texto": "- Personal de empresas de servicios eléctricos que trabaja habitualmente en tareas riesgosas (altura de más de 4 metros, celdas de alta tensión, etc.): **55 años y 30 años de servicios** (Decreto 937/74, art. 1).\n- Quien trabajó en una eléctrica en tareas administrativas se jubila por el régimen general.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/decreto-937-1974-171007/texto"
+     ]
+    },
+    {
+     "seccion": "Personal embarcado (marina mercante) y portuarios",
+     "texto": "- Personal embarcado en relación de dependencia: **52 años y 25 años de servicios** (Decreto 6730/68, art. 1).\n- Estibadores portuarios: **52 años**; capataces y guincheros: **55 años**, con los demás requisitos de la ley de la época (Decreto 5912/72, art. 1). A verificar los años de servicio exigidos hoy.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/norma-170982/texto",
+      "https://www.argentina.gob.ar/normativa/nacional/decreto-5912-1972-91666/texto"
+     ]
+    },
+    {
+     "seccion": "Documentación",
+     "texto": "- Certificación de servicios que diga expresamente la tarea diferencial y los períodos.\n- Para ambientes insalubres: la declaración de insalubridad de la autoridad nacional competente.",
+     "urls": []
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Que el empleador certifique la tarea \"común\" y no la diferencial: pedí que la detalle.\n- Haber hecho la tarea como monotributista: no entra (el régimen es para relación de dependencia).\n- Volver a la misma tarea después de jubilarse: se suspende el cobro.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "trabajadores-rurales",
+   "archivo": "trabajadores-rurales.md",
+   "titulo": "Trabajadores agrarios (rurales) y de viñas: jubilación a los 57 años",
+   "aplica_a": [
+    "trabajadores-rurales",
+    "agrarios",
+    "vinas"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.argentina.gob.ar/normativa/nacional/ley-26727-192152/texto",
+    "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-trabajador-agrario",
+    "https://www.argentina.gob.ar/servicio/obtener-una-jubilacion-por-actividades-especiales"
+   ],
+   "chunks": [
+    {
+     "seccion": "Requisitos",
+     "texto": "- **57 años de edad, sin distinción de sexo**, y **25 años de servicios con aportes** (Ley 26.727, art. 78).\n- ANSES pide que esos 25 años sean como **trabajador agrario en relación de dependencia** (ANSES, trabajador agrario).\n- Trabajadores de viñas: 57 años y 25 años de servicios (argentina.gob.ar).",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-26727-192152/texto",
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-trabajador-agrario",
+      "https://www.argentina.gob.ar/servicio/obtener-una-jubilacion-por-actividades-especiales"
+     ]
+    },
+    {
+     "seccion": "Qué actividades entran",
+     "texto": "Según ANSES, entre otras: manipulación y almacenamiento de granos y otros productos agrarios, ferias y remates de hacienda, empaque de frutos propios, cosecha y empaque de frutas, y tareas de actividades agrarias cíclicas, siempre que no sean procesos industriales.",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-trabajador-agrario"
+     ]
+    },
+    {
+     "seccion": "Si trabajaste en el campo y en otras cosas",
+     "texto": "- Se hace un **prorrateo** de edad y años entre lo rural y lo otro (Ley 26.727, art. 79). Ejemplo orientativo: 15 años rurales y 15 en comercio dan una edad intermedia entre 57 y la del régimen general.",
+     "urls": [
+      "https://www.argentina.gob.ar/normativa/nacional/ley-26727-192152/texto"
+     ]
+    },
+    {
+     "seccion": "Documentación",
+     "texto": "- DNI. Si faltan aportes en Mi ANSES, certificaciones de servicios de los empleadores; si no hay, recibos, comprobantes de obra social o declaración jurada (ANSES).",
+     "urls": [
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-trabajador-agrario"
+     ]
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Haber trabajado como cuentapropista en el campo: el régimen pide relación de dependencia agraria.\n- No guardar recibos de temporadas cortas: muchas cosechas no aparecen registradas.",
+     "urls": []
+    }
+   ]
+  },
+  {
+   "id": "tramite-jubilacion-anses",
+   "archivo": "tramite-jubilacion-anses.md",
+   "titulo": "Cómo iniciar la jubilación en ANSES: Mi ANSES, historia laboral, turnos, apoderados y reconocimiento de servicios",
+   "aplica_a": [
+    "todos",
+    "relacion-de-dependencia",
+    "autonomos",
+    "monotributistas"
+   ],
+   "provincias": [
+    "todas"
+   ],
+   "verificado": "2026-12-12",
+   "fuentes": [
+    "https://www.anses.gob.ar/mi-anses",
+    "https://www.argentina.gob.ar/servicio/consultar-tu-historia-laboral",
+    "https://www.argentina.gob.ar/servicio/obtener-la-certificacion-de-servicios",
+    "https://www.argentina.gob.ar/servicio/tramitar-la-jubilacion-como-trabajador-en-relacion-de-dependencia"
+   ],
+   "chunks": [
+    {
+     "seccion": "Paso 0: tu CUIL y tu Clave de la Seguridad Social",
+     "texto": "- Para casi todo necesitás tu **CUIL** y la **Clave de la Seguridad Social**, que se crea en Mi ANSES.\n- Con eso entrás a Mi ANSES y a Atención Virtual.",
+     "urls": [
+      "https://www.anses.gob.ar/mi-anses"
+     ]
+    },
+    {
+     "seccion": "Paso 1: revisá tu historia laboral",
+     "texto": "- En Mi ANSES: **Trabajo > Consultar Historia Laboral** (argentina.gob.ar).\n- Muestra los aportes que declararon tus empleadores, los pagos como autónomo o monotributista y la información de provincias transferidas.\n- **Ojo:** ese cálculo es **solo informativo**. Para certificarlo oficialmente hay que pedir un **Reconocimiento de Servicios** (argentina.gob.ar).\n- Revisá también que tus datos personales y familiares (hijos, cónyuge) estén bien cargados.",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/consultar-tu-historia-laboral"
+     ]
+    },
+    {
+     "seccion": "Paso 2: si faltan aportes, conseguí pruebas",
+     "texto": "- **Certificación de servicios:** la da cada empleador e informa tiempo trabajado y sueldos. Es obligatorio que te la entregue dentro de los **30 días** de terminada la relación laboral (argentina.gob.ar).\n- Si la empresa cerró o no te la da, podés presentar recibos de sueldo, comprobantes de obra social, telegramas reclamando aportes o una declaración jurada (relación de dependencia; reconocimiento de servicios).\n- Autónomos y monotributistas: miran sus pagos en SICAM (Historia de pagos) con clave fiscal de ARCA; los períodos de autónomos anteriores a 1994 están en el padrón histórico de ANSES (ANSES autónomos).",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/obtener-la-certificacion-de-servicios",
+      "https://www.argentina.gob.ar/servicio/tramitar-la-jubilacion-como-trabajador-en-relacion-de-dependencia",
+      "https://www.argentina.gob.ar/servicio/tramitar-reconocimiento-de-servicios-en-anses"
+     ]
+    },
+    {
+     "seccion": "Paso 3: Reconocimiento de Servicios (opcional pero recomendable)",
+     "texto": "- Es una resolución firmada por ANSES que certifica tus aportes en el ámbito nacional (argentina.gob.ar).\n- Se puede pedir en cualquier momento de la vida laboral, por Atención Virtual o con turno.\n- Sirve para presentar tus años de ANSES ante una caja provincial o profesional (ver ficha reciprocidad-y-computo-de-servicios) y para sumar períodos que no aparecen.",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/tramitar-reconocimiento-de-servicios-en-anses"
+     ]
+    },
+    {
+     "seccion": "Paso 4: turno y presentación",
+     "texto": "- Sacá turno por internet en cualquier oficina (Solicitar turnos en ANSES).\n- Llevá: DNI, formulario **PS 6.18** (Solicitud de prestaciones previsionales) y la documentación de aportes faltantes (ANSES: cómo iniciar).\n- Mujeres con hijos: partidas de nacimiento, CUD si hay hijo con discapacidad, sentencia de adopción si corresponde (para tareas de cuidado).\n- Si tenés aportes en regímenes especiales (docente, insalubre, etc.), llevá las certificaciones específicas de esa actividad.\n- El trámite es **gratuito**.",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/solicitar-turnos-en-anses",
+      "https://www.anses.gob.ar/jubilaciones-y-pensiones/como-iniciar-mi-jubilacion"
+     ]
+    },
+    {
+     "seccion": "Apoderados y gestores",
+     "texto": "- Podés nombrar un apoderado para hacer trámites ante ANSES: familiares, tutores o curadores, **abogados y gestores registrados en ANSES**, o representantes consulares (argentina.gob.ar).\n- Se usa el formulario PS 6.4 Carta Poder. El apoderado tiene que ser mayor de 18 años.\n- No hace falta pagar a nadie para jubilarse: el trámite es gratis. Un abogado previsionalista conviene en casos complejos (ver ficha estrategias-y-casos).",
+     "urls": [
+      "https://www.argentina.gob.ar/servicio/designar-un-apoderado-para-titulares-de-jubilaciones-yo-pensiones",
+      "https://www.argentina.gob.ar/sites/default/files/ps_6.4_carta_poder.pdf"
+     ]
+    },
+    {
+     "seccion": "Plazos",
+     "texto": "- A verificar: las páginas oficiales consultadas no publican un plazo de resolución. Dr Anselmo no debe prometer tiempos.\n- Consejo práctico: empezá a juntar papeles 1 o 2 años antes de cumplir la edad, sobre todo si tenés empresas cerradas o aportes en otras cajas.",
+     "urls": []
+    },
+    {
+     "seccion": "Errores comunes",
+     "texto": "- Esperar a cumplir la edad para recién mirar la historia laboral.\n- Confiar en que \"el empleador aportó\": verificalo en Mi ANSES.\n- Dar la clave de la seguridad social a desconocidos o pagar \"gestores\" no registrados.\n- No avisar a ANSES de aportes en cajas provinciales o profesionales.",
+     "urls": []
+    }
+   ]
+  }
+ ]
+}

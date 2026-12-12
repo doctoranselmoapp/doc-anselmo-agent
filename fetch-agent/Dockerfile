@@ -22,6 +22,6 @@ WORKDIR /app/fetch-agent
 EXPOSE 8001
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-  CMD python3 -c "from jubilacion_specialist import evaluate_sync; r = evaluate_sync('Tengo 60 años, soy mujer y tengo 30 años de aportes'); assert r['eligible']" || exit 1
+  CMD python3 -c "from anselmo_specialist import analyze_text; r = analyze_text('Soy mujer, tengo 60 años y 30 años de aportes'); assert r['evaluation']['estado'] == 'cumple'" || exit 1
 
 CMD ["python3", "agent.py"]

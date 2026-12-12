@@ -6,6 +6,8 @@ Especialista **Fetch.ai / ASI:One** (Merry Shipmas) que simula si podés jubilar
 
 **Simulado / datos de ejemplo, verificar en ANSES.** Las reglas del régimen general, la PUAM, las moratorias y los montos de diciembre de 2026 ya están contrastados con fuentes oficiales (ver [Fuentes y base de conocimiento](#fuentes-y-base-de-conocimiento)), pero falta revisión humana y quedan puntos a confirmar, así que la etiqueta sigue.
 
+> **Agente de Agentverse / ASI:One (fetch-hired):** el agente de `fetch-agent/` ya no usa las reglas de ejemplo de abajo. Corre un motor de reglas determinístico con los montos y reglas de la app (Res. ANSES 327/2026) más la base de conocimiento de `landing/knowledge`, y responde con veredicto, estrategias, documentos, próximo paso y fuentes. Registro, opciones 24/7 sin tarjeta, telemetría y walkthrough: [`fetch-agent/README.md`](fetch-agent/README.md). La demo del navegador (`run_demo.py`) sigue siendo el prototipo anterior.
+
 ## Aviso legal y privacidad
 
 Los textos de este aviso viven en un solo lugar, `fetch-agent/disclaimer.py`. El agente los agrega al final de cada respuesta, y la demo del navegador los muestra arriba y al pie.
@@ -98,8 +100,9 @@ Canal `fetch`, `hashed_person_id` = `u_<24 hex>` (HMAC-SHA256 server-side). Copi
 
 ```bash
 cd fetch-agent
-python3 -m py_compile agent.py jubilacion_specialist.py fetch_users_ping.py register_stub.py test_smoke.py
-python3 test_smoke.py
+python3 -m py_compile *.py tools/*.py
+python3 test_smoke.py   # agente nuevo: motor, tool call, ack, SLA, telemetría, bundle Hosted
+python3 test_llm_client.py
 ```
 
 Cubren: elegible, entrada distinta, input inválido, alternativa si no elegible, handler del agente, telemetría y SLA.

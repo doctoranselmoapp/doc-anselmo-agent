@@ -6,3 +6,5 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .DS_Store
+# Agentverse hosted bundle (regenerable: python3 fetch-agent/tools/bundle_hosted.py)
+fetch-agent/hosted-bundle/
