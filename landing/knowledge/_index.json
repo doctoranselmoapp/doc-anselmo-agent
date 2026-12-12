@@ -115,6 +115,20 @@
       ]
     },
     {
+      "archivo": "convenios-internacionales.md",
+      "id": "convenios-internacionales",
+      "titulo": "Trabajé en otro país: convenios internacionales de seguridad social (España, Italia, MERCOSUR, Iberoamericano, etc.)",
+      "ambito": "nacional",
+      "aplica_a": [
+        "migrantes",
+        "trabajadores-en-el-exterior",
+        "residentes-en-el-exterior"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
       "archivo": "docentes.md",
       "id": "docentes",
       "titulo": "Docentes: régimen especial de la Ley 24.016 (82% móvil), docentes de frontera y docentes universitarios (Ley 26.508)",
@@ -124,6 +138,72 @@
         "docentes-universitarios",
         "docentes-de-frontera",
         "docentes-privados"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "estrategias-y-casos.md",
+      "id": "estrategias-y-casos",
+      "titulo": "Estrategias y casos típicos: qué hacer según tu situación (árboles de decisión)",
+      "ambito": "estrategia",
+      "aplica_a": [
+        "todos"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "fuentes.md",
+      "id": "fuentes",
+      "titulo": "Fuentes usadas en la base de conocimiento",
+      "ambito": "general",
+      "aplica_a": [
+        "todos"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "fuerzas-armadas-y-seguridad.md",
+      "id": "fuerzas-armadas-y-seguridad",
+      "titulo": "Fuerzas Armadas, fuerzas de seguridad y policías: retiros y pensiones",
+      "ambito": "regimen-especial",
+      "aplica_a": [
+        "militares",
+        "gendarmeria",
+        "prefectura",
+        "policia-federal",
+        "servicio-penitenciario",
+        "policias-provinciales"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "glosario.md",
+      "id": "glosario",
+      "titulo": "Glosario previsional en lenguaje simple",
+      "ambito": "general",
+      "aplica_a": [
+        "todos"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "historia-afjp-y-reestatizacion.md",
+      "id": "historia-afjp-y-reestatizacion",
+      "titulo": "Las AFJP y la vuelta al sistema estatal (Ley 26.425): qué pasó con los aportes",
+      "ambito": "nacional",
+      "aplica_a": [
+        "ex-afiliados-afjp",
+        "todos"
       ],
       "provincias": [
         "todas"
@@ -200,6 +280,21 @@
         "varones",
         "autonomos",
         "personas-sin-aportes-suficientes"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "obras-sociales-pami-sindicatos.md",
+      "id": "obras-sociales-pami-sindicatos",
+      "titulo": "Obra social al jubilarse (PAMI u otra), sindicatos y cajas complementarias",
+      "ambito": "nacional",
+      "aplica_a": [
+        "jubilados",
+        "futuros-jubilados",
+        "afiliados-sindicales",
+        "bancarios"
       ],
       "provincias": [
         "todas"
