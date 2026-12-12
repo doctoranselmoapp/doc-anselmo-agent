@@ -7,17 +7,20 @@ import hmac
 import io
 import json
 import os
+import sys
+import tempfile
 import threading
 import time
 import unittest
 from contextlib import redirect_stdout
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import agent
 import fetch_users_ping
-from jubilacion_specialist import evaluate_text, parse_user_fields
+from jubilacion_specialist import evaluate_text, load_rules, parse_user_fields, unverified_rules
 
 
 class _MockServer:
@@ -173,6 +176,153 @@ class JubilateYaTests(unittest.TestCase):
             f"Tengo {case.age_years} años, soy hombre y tengo {case.contribution_years} años de aportes"
         )
         self.assertFalse(result["eligible"])
+
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+import build_index  # noqa: E402
+
+
+def _alt_ids(result: dict) -> set[str]:
+    return {a["id"] for a in result["structured"].get("alternates", [])}
+
+
+class ReglasVerificadasTests(unittest.TestCase):
+    """Casos borde contra Ley 24.241 art. 19, Ley 27.260 y moratorias (ver knowledge/)."""
+
+    def test_mujer_justo_60_con_30(self) -> None:
+        self.assertTrue(evaluate_text("Tengo 60 años, soy mujer y tengo 30 años de aportes")["eligible"])
+
+    def test_mujer_59_con_30_le_falta_edad(self) -> None:
+        r = evaluate_text("Tengo 59 años, soy mujer y tengo 30 años de aportes")
+        self.assertFalse(r["eligible"])
+        self.assertEqual(r["structured"]["gaps"]["missing_age_years"], 1)
+
+    def test_varon_justo_65_con_30(self) -> None:
+        self.assertTrue(evaluate_text("Tengo 65 años, soy hombre y tengo 30 años de aportes")["eligible"])
+
+    def test_varon_64_con_30_no(self) -> None:
+        self.assertFalse(evaluate_text("Tengo 64 años, soy hombre y tengo 30 años de aportes")["eligible"])
+
+    def test_mujer_vs_varon_misma_edad(self) -> None:
+        mujer = evaluate_text("Tengo 62 años, soy mujer y tengo 30 años de aportes")
+        varon = evaluate_text("Tengo 62 años, soy hombre y tengo 30 años de aportes")
+        self.assertTrue(mujer["eligible"])
+        self.assertFalse(varon["eligible"])
+
+    def test_un_anio_de_aportes_de_menos_sin_exceso_de_edad(self) -> None:
+        r = evaluate_text("Tengo 60 años, soy mujer y tengo 29 años de aportes")
+        self.assertFalse(r["eligible"])
+        self.assertEqual(r["structured"]["gaps"]["missing_contribution_years"], 1)
+
+    def test_compensacion_ejemplo_oficial_mujer_62_con_29(self) -> None:
+        # argentina.gob.ar: «si una mujer se jubila con 62 años [...] podrá jubilarse con 29 años de aportes»
+        r = evaluate_text("Tengo 62 años, soy mujer y tengo 29 años de aportes")
+        self.assertTrue(r["eligible"])
+        self.assertIn("Compensación por edad", r["text"])
+        self.assertEqual(r["structured"]["age_excess_compensation_years"], 1)
+
+    def test_compensacion_varon_69_con_28_si_68_no(self) -> None:
+        self.assertTrue(evaluate_text("Tengo 69 años, soy hombre y tengo 28 años de aportes")["eligible"])
+        r = evaluate_text("Tengo 68 años, soy hombre y tengo 28 años de aportes")
+        self.assertFalse(r["eligible"])
+        self.assertAlmostEqual(r["structured"]["gaps"]["missing_contribution_years"], 0.5)
+
+    def test_compensacion_no_cubre_edad(self) -> None:
+        r = evaluate_text("Tengo 58 años, soy mujer y tengo 40 años de aportes")
+        self.assertFalse(r["eligible"])
+        self.assertEqual(r["structured"]["age_excess_compensation_years"], 0)
+
+    def test_puam_desde_65_con_monto(self) -> None:
+        r = evaluate_text("Tengo 66 años, soy hombre y tengo 20 años de aportes")
+        self.assertIn("puam", _alt_ids(r))
+        self.assertIn("363.037,36", r["text"])
+
+    def test_puam_no_antes_de_65(self) -> None:
+        r = evaluate_text("Tengo 64 años, soy mujer y tengo 20 años de aportes")
+        self.assertNotIn("puam", _alt_ids(r))
+
+    def test_moratoria_27705_nunca_se_ofrece(self) -> None:
+        r = evaluate_text("Tengo 63 años, soy mujer y tengo 20 años de aportes")
+        ids = _alt_ids(r)
+        self.assertNotIn("moratoria_27705", ids)
+        self.assertNotIn("moratoria", ids)
+        self.assertIn("moratoria_24476", ids)
+        self.assertIn("23/03/2025", r["text"])
+
+    def test_moratoria_24476_solo_con_edad(self) -> None:
+        r = evaluate_text("Tengo 58 años, soy mujer y tengo 20 años de aportes")
+        self.assertNotIn("moratoria_24476", _alt_ids(r))
+
+    def test_tareas_de_cuidado_solo_mujeres_60(self) -> None:
+        mujer = evaluate_text("Tengo 61 años, soy mujer y tengo 25 años de aportes")
+        varon = evaluate_text("Tengo 66 años, soy hombre y tengo 25 años de aportes")
+        self.assertIn("tareas_de_cuidado", _alt_ids(mujer))
+        self.assertNotIn("tareas_de_cuidado", _alt_ids(varon))
+
+    def test_dice_lo_que_queda_a_confirmar(self) -> None:
+        r = evaluate_text("Tengo 63 años, soy mujer y tengo 27 años de aportes")
+        self.assertIn("regimenes_especiales", r["structured"]["unverified_rules"])
+        self.assertIn("a confirmar", r["text"])
+
+
+class DatosYCorpusTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.rules = load_rules()
+
+    def test_cada_regla_tiene_fuente_y_fecha(self) -> None:
+        self.assertTrue(self.rules["verificacion"])
+        for regla in self.rules["verificacion"]:
+            with self.subTest(regla=regla["id"]):
+                self.assertTrue(regla["fuente_url"].startswith("https://"))
+                self.assertRegex(regla["verificado_el"], r"^\d{4}-\d{2}-\d{2}$")
+                self.assertTrue(regla["verificado_por"])
+                self.assertIn(regla["estado"], {"verificado", "a_confirmar"})
+        for alt in self.rules["alternates_when_not_eligible"]:
+            self.assertTrue(alt["source_url"].startswith("https://"), alt["id"])
+
+    def test_etiqueta_de_ejemplo_mientras_haya_reglas_sin_confirmar(self) -> None:
+        if unverified_rules(self.rules):
+            self.assertIn("datos de ejemplo", self.rules["disclaimer"])
+
+    def test_haber_minimo_y_puam_coinciden_80_por_ciento(self) -> None:
+        a = self.rules["amounts"]
+        self.assertAlmostEqual(round(a["haber_minimo"] * 0.8, 2), a["puam"], places=2)
+
+    def test_fuentes_del_json_estan_en_el_inventario(self) -> None:
+        inventario = (REPO_ROOT / "knowledge" / "fuentes.md").read_text(encoding="utf-8")
+        urls = {r["fuente_url"] for r in self.rules["verificacion"]}
+        urls |= {s["url"] for s in self.rules["sources"]}
+        for url in urls:
+            self.assertIn(url, inventario)
+
+    def test_indice_del_corpus_valido_y_con_10_paginas(self) -> None:
+        pages, errors = build_index.build(REPO_ROOT / "knowledge")
+        self.assertEqual(errors, [])
+        self.assertGreaterEqual(len(pages), 10)
+
+    def test_indice_falla_sin_fuente_url(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "a.md").write_text(
+                '---\ntype: "norma"\ntitulo: "x"\narticulos:\n  - "1"\nverificado_el: "2026-12-12"\n'
+                'verificado_por: "test"\nvigente: "sí"\n---\n\nSin fuente.\n',
+                encoding="utf-8",
+            )
+            pages, errors = build_index.build(root)
+            self.assertTrue(any("fuente_url" in e for e in errors))
+            self.assertEqual(build_index.main(["--root", tmp, "--check"]), 1)
+
+    def test_indice_falla_con_wikilink_roto(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "a.md").write_text(
+                '---\ntype: "norma"\ntitulo: "x"\nfuente_url: "https://example.gob.ar"\narticulos:\n  - "1"\n'
+                'verificado_el: "2026-12-12"\nverificado_por: "test"\nvigente: "sí"\n---\n\nVer [[no-existe]].\n',
+                encoding="utf-8",
+            )
+            _, errors = build_index.build(root)
+            self.assertTrue(any("wikilink roto" in e for e in errors))
 
 
 if __name__ == "__main__":

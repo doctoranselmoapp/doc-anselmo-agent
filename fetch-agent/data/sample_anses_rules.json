@@ -1,25 +1,227 @@
 {
-  "version": "2025-12-12-sample",
+  "version": "2026-12-12-fuentes-oficiales",
   "disclaimer": "Simulado / datos de ejemplo, verificar en ANSES",
-  "law_reference": "Ley 24.241 — régimen general (muestra educativa)",
-  "sources": [
+  "estado_general": "parcial: reglas del régimen general contrastadas con fuentes oficiales por un agente el 2026-12-12; falta revisión humana y quedan puntos a confirmar, por eso se mantiene la etiqueta de datos de ejemplo",
+  "law_reference": "Ley 24.241, art. 19 (régimen general)",
+  "corpus": "knowledge/ (ver knowledge/fuentes.md)",
+  "verificacion": [
     {
-      "name": "ANSES — Jubilación",
-      "url": "https://www.anses.gob.ar/jubilacion",
-      "needs_verification": true
+      "id": "edad_minima_mujer",
+      "valor_anterior": 60,
+      "valor_oficial": 60,
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+      "articulo": "Ley 24.241 art. 19 b)",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "estado": "verificado"
     },
     {
-      "name": "ANSES — PUAM",
-      "url": "https://www.anses.gob.ar/prestacion-universal-para-adultos-mayores",
-      "needs_verification": true
+      "id": "edad_minima_hombre",
+      "valor_anterior": 65,
+      "valor_oficial": 65,
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+      "articulo": "Ley 24.241 art. 19 a)",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "estado": "verificado"
     },
     {
-      "name": "ANSES — Moratoria previsional",
-      "url": "https://www.anses.gob.ar/",
-      "needs_verification": true,
-      "note": "La vigencia y requisitos de moratorias cambian; confirmar en Mi ANSES."
+      "id": "anios_aportes_minimos",
+      "valor_anterior": 30,
+      "valor_oficial": 30,
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+      "articulo": "Ley 24.241 art. 19 c)",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "estado": "verificado"
+    },
+    {
+      "id": "compensacion_edad_por_aportes",
+      "valor_anterior": null,
+      "valor_oficial": "2 años de edad excedente = 1 año de servicios faltante",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+      "articulo": "Ley 24.241 art. 19 (penúltimo párrafo); ejemplo en https://www.argentina.gob.ar/servicio/tramitar-la-jubilacion-como-trabajador-en-relacion-de-dependencia",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "estado": "verificado",
+      "nota": "La granularidad (años enteros vs. meses) queda a confirmar: el motor no tiene fecha de nacimiento."
+    },
+    {
+      "id": "compensacion_granularidad",
+      "valor_anterior": null,
+      "valor_oficial": null,
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+      "articulo": "Ley 24.241 art. 19",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "estado": "a_confirmar",
+      "nota": "La ley dice «proporción». El motor divide los años de edad de más por 2; ANSES calcula con fechas exactas."
+    },
+    {
+      "id": "documentacion_inicio",
+      "valor_anterior": "lista de ejemplo",
+      "valor_oficial": "DNI, formulario P.S. 6.18, historia laboral y pruebas de servicios",
+      "fuente_url": "https://www.anses.gob.ar/jubilaciones-y-pensiones/como-iniciar-mi-jubilacion",
+      "articulo": "ANSES, Cómo iniciar mi jubilación",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "estado": "verificado"
+    },
+    {
+      "id": "puam_edad",
+      "valor_anterior": 65,
+      "valor_oficial": 65,
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-27260-263691/actualizacion",
+      "articulo": "Ley 27.260 art. 13",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "estado": "verificado"
+    },
+    {
+      "id": "puam_monto_relativo",
+      "valor_anterior": null,
+      "valor_oficial": "80% del haber mínimo garantizado",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-27260-263691/actualizacion",
+      "articulo": "Ley 27.260 art. 14",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "estado": "verificado"
+    },
+    {
+      "id": "puam_incompatibilidades",
+      "valor_anterior": "residencia e ingresos (ejemplo)",
+      "valor_oficial": "no cobrar jubilación, pensión, retiro ni desempleo; incompatible con trabajar salvo monotributo social; residencia 10 años (naturalizados) o 20 años (extranjeros)",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-27260-263691/actualizacion",
+      "articulo": "Ley 27.260 arts. 13 y 16 (texto según Ley 27.467)",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "estado": "verificado"
+    },
+    {
+      "id": "puam_evaluacion_socioeconomica",
+      "valor_anterior": null,
+      "valor_oficial": "ANSES evalúa situación socioeconómica y patrimonial",
+      "fuente_url": "https://www.argentina.gob.ar/justicia/derechofacil/leysimple/pension-universal-para-el-adulto-mayor",
+      "articulo": "Derecho Fácil, Ley 27.260",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "estado": "a_confirmar",
+      "nota": "Sale de una página de divulgación oficial; no leímos la reglamentación con los parámetros."
+    },
+    {
+      "id": "haber_minimo_dic_2026",
+      "valor_anterior": null,
+      "valor_oficial": 453796.7,
+      "fuente_url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201",
+      "articulo": "Res. ANSES 327/2026 art. 1",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "estado": "verificado",
+      "vence": "2026-12-31"
+    },
+    {
+      "id": "puam_monto_dic_2026",
+      "valor_anterior": null,
+      "valor_oficial": 363037.36,
+      "fuente_url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201",
+      "articulo": "Res. ANSES 327/2026 art. 5",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "estado": "verificado",
+      "vence": "2026-12-31"
+    },
+    {
+      "id": "moratoria_ley_24476",
+      "valor_anterior": "moratoria genérica a verificar",
+      "valor_oficial": "vigente: períodos 01/01/1955 a 30/09/1993 desde los 18 años, con evaluación socioeconómica, hasta 60 cuotas",
+      "fuente_url": "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales",
+      "articulo": "ANSES, Moratorias previsionales; Ley 24.476 art. 5; Ley 27.260 art. 21",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "estado": "verificado"
+    },
+    {
+      "id": "moratoria_ley_27705_unidad_pago",
+      "valor_anterior": null,
+      "valor_oficial": "cerrada el 23/03/2025 inclusive, sin prórroga publicada",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-76-2023-381881/texto",
+      "articulo": "Ley 27.705 art. 4; Res. ANSES 76/2023 Anexo punto 8",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "estado": "verificado"
+    },
+    {
+      "id": "moratoria_ley_27705_unidad_activos",
+      "valor_anterior": null,
+      "valor_oficial": null,
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-27705-380615/texto",
+      "articulo": "Ley 27.705 arts. 15 a 20",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "estado": "a_confirmar",
+      "nota": "No encontramos en fuente oficial si sigue abierta; ANSES no la lista como vigente. El agente no la ofrece."
+    },
+    {
+      "id": "tareas_de_cuidado",
+      "valor_anterior": null,
+      "valor_oficial": "1 año por hijo, 2 por adoptado, +1 por hijo con discapacidad, +2 con AUH 12 meses",
+      "fuente_url": "https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado",
+      "articulo": "Ley 24.241 art. 22 bis (Decreto 475/2021)",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "estado": "verificado",
+      "nota": "El motor no lo calcula: lo sugiere como alternativa."
+    },
+    {
+      "id": "regimenes_especiales",
+      "valor_anterior": null,
+      "valor_oficial": "otras edades y años (docentes, construcción, rurales, etc.)",
+      "fuente_url": "https://www.argentina.gob.ar/servicio/obtener-una-jubilacion-por-actividades-especiales",
+      "articulo": "argentina.gob.ar, actividades especiales",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "estado": "a_confirmar",
+      "nota": "Fuera del motor: solo régimen general."
     }
   ],
+  "sources": [
+    {
+      "name": "Ley 24.241 (texto actualizado)",
+      "url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+      "needs_verification": false
+    },
+    {
+      "name": "ANSES: Cómo iniciar mi jubilación",
+      "url": "https://www.anses.gob.ar/jubilaciones-y-pensiones/como-iniciar-mi-jubilacion",
+      "needs_verification": false
+    },
+    {
+      "name": "Ley 27.260: PUAM (texto actualizado)",
+      "url": "https://www.argentina.gob.ar/normativa/nacional/ley-27260-263691/actualizacion",
+      "needs_verification": false
+    },
+    {
+      "name": "ANSES: Moratorias previsionales",
+      "url": "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales",
+      "needs_verification": false
+    },
+    {
+      "name": "Res. ANSES 76/2023 (cierre de la Ley 27.705)",
+      "url": "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-76-2023-381881/texto",
+      "needs_verification": false
+    },
+    {
+      "name": "Res. ANSES 327/2026 (montos de diciembre de 2026)",
+      "url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201",
+      "needs_verification": false
+    }
+  ],
+  "amounts": {
+    "vigencia": "diciembre de 2026",
+    "fuente_url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201",
+    "haber_minimo": 453796.7,
+    "puam": 363037.36
+  },
   "regimes": {
     "general": {
       "id": "general",
@@ -29,19 +231,23 @@
         "mujer": 60,
         "hombre": 65
       },
+      "age_excess_compensation": {
+        "age_years_per_contribution_year": 2,
+        "source_url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+        "articulo": "Ley 24.241 art. 19"
+      },
       "document_checklist": [
-        "DNI (original y copia)",
-        "Constancia de CUIL",
-        "Certificación de servicios / aportes (ANSES o empleadores)",
-        "Últimos recibos de sueldo si seguís en actividad",
-        "CBU para el cobro",
-        "Formularios PS y solicitud de beneficio (según ANSES)"
+        "DNI",
+        "Formulario «Solicitud de prestaciones previsionales» (P.S. 6.18)",
+        "Tu historia laboral de Mi ANSES (Trabajo > Consultar Historia Laboral)",
+        "Si te faltan aportes: certificaciones de servicios, recibos de sueldo, comprobantes de obra social o declaración jurada",
+        "Si sos mujer con hijos: partidas de nacimiento (y CUD o sentencia de adopción si corresponde)"
       ],
       "anses_next_steps": [
-        "Ingresá a Mi ANSES con Clave Fiscal o mi ANSES social",
-        "Consultá tu historial de aportes y simulador oficial",
-        "Sacá turno en la sucursal o vía Mi ANSES para iniciar el trámite",
-        "Presentá la documentación que te indique el sistema"
+        "Entrá a Mi ANSES con tu CUIL y Clave de la Seguridad Social",
+        "Revisá tu historia laboral: Trabajo > Consultar Historia Laboral",
+        "Juntá la documentación y sacá turno en una oficina de ANSES (el trámite es gratis)",
+        "Si aportaste en una caja provincial o municipal, tramitá donde hiciste más aportes"
       ]
     }
   },
@@ -49,26 +255,45 @@
     {
       "id": "seguir_aportando",
       "title": "Seguir aportando hasta completar requisitos",
-      "description_sample": "Si ya tenés la edad mínima pero te faltan años de aportes, podés seguir en relación de dependencia o monotributo hasta completar los 30 años (según este modelo de ejemplo).",
-      "needs_verification": false
+      "description_sample": "Si te faltan años de aportes, podés seguir trabajando en blanco (relación de dependencia, autónomo o monotributo) hasta completarlos. Las mujeres pueden seguir hasta los 65 (Ley 24.241 art. 19).",
+      "needs_verification": false,
+      "source_url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion"
+    },
+    {
+      "id": "tareas_de_cuidado",
+      "title": "Reconocimiento de aportes por tareas de cuidado",
+      "description_sample": "Si sos mujer, tenés 60 o más y te faltan aportes, ANSES te reconoce 1 año por hijo (2 por hijo adoptado, más extras por discapacidad o AUH).",
+      "only_gender": "mujer",
+      "minimum_age": 60,
+      "needs_verification": false,
+      "source_url": "https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado"
+    },
+    {
+      "id": "moratoria_24476",
+      "title": "Moratoria de la Ley 24.476",
+      "description_sample": "Si ya tenés la edad, es la moratoria que ANSES informa como vigente: permite regularizar períodos entre el 01/01/1955 y el 30/09/1993, desde tus 18 años, con evaluación socioeconómica previa y hasta 60 cuotas.",
+      "needs_verification": false,
+      "source_url": "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales",
+      "requires_retirement_age": true
     },
     {
       "id": "puam",
-      "title": "Prestación Universal para el Adulto Mayor (PUAM)",
-      "description_sample": "Si no alcanzás la jubilación por aportes, a los 65 años podés consultar la PUAM (sujeta a requisitos de residencia e ingresos). No equivale a una jubilación contributiva.",
+      "title": "Pensión Universal para el Adulto Mayor (PUAM)",
+      "description_sample": "Desde los 65, si no tenés jubilación ni pensión, podés pedir la PUAM: 80% de la jubilación mínima ($ 363.037,36 en diciembre de 2026). Pide 10 años de residencia si sos naturalizado o 20 si sos extranjero, y es incompatible con trabajar (salvo monotributo social). No es una jubilación: no deja pensión.",
       "minimum_age": 65,
-      "needs_verification": true,
-      "source_url": "https://www.anses.gob.ar/prestacion-universal-para-adultos-mayores"
-    },
+      "needs_verification": false,
+      "source_url": "https://www.argentina.gob.ar/normativa/nacional/ley-27260-263691/actualizacion"
+    }
+  ],
+  "not_offered": [
     {
-      "id": "moratoria",
-      "title": "Moratoria previsional",
-      "description_sample": "Puede existir moratoria para regularizar aportes faltantes; la disponibilidad y montos cambian. Verificá en ANSES si hay normativa vigente aplicable a tu caso.",
-      "needs_verification": true,
-      "source_url": "https://www.anses.gob.ar/"
+      "id": "moratoria_27705",
+      "title": "Plan de Pago de Deuda Previsional (Ley 27.705)",
+      "reason": "La Unidad de Pago de Deuda Previsional cerró el 23/03/2025 (Res. ANSES 76/2023, Anexo, punto 8). La unidad para trabajadores en actividad (Cap. III) queda a confirmar.",
+      "source_url": "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-76-2023-381881/texto"
     }
   ],
   "conflict_rules_sample": {
-    "already_receiving_benefit": "Si ya cobrás otra prestación nacional, el alta simultánea puede estar restringida. Consultá en ANSES (dato de ejemplo)."
+    "already_receiving_benefit": "Si ya cobrás otra prestación, ANSES tiene que confirmar la compatibilidad. La PUAM es incompatible con cualquier jubilación, pensión o retiro (Ley 27.260 art. 13)."
   }
 }
