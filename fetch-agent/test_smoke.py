@@ -196,7 +196,12 @@ class JubilateYaTests(unittest.TestCase):
         self.assertEqual(reply.count(disclaimer.SAMPLE_DATA_LABEL), 1)
 
     def test_agent_fallback_replies_include_disclaimer(self) -> None:
-        invalid = asyncio.run(agent.handle_user_query("Hola, ¿cómo estás?", track_usage=False))
+        invalid = asyncio.run(
+            agent.handle_user_query(
+                "Tengo 200 años, soy mujer y tengo 30 años de aportes, ¿me puedo jubilar?",
+                track_usage=False,
+            )
+        )
         self.assertIn("status: invalid_input", invalid)
         self.assertIn(disclaimer.SAMPLE_DATA_LABEL, invalid)
 
