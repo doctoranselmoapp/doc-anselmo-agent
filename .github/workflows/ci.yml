@@ -80,3 +80,6 @@ jobs:
 
       - name: Run landing tests
         run: pnpm run test
+
+      - name: Production build check
+        run: pnpm run build
