@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Dr Anselmo — ¿Ya te podés jubilar? Preguntale a Dr Anselmo.">
+  <defs>
+    <linearGradient id="ogBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FAF6EE"/>
+      <stop offset="100%" stop-color="#EFE6D8"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="14" stdDeviation="20" flood-color="#16324F" flood-opacity="0.11"/>
+    </filter>
+  </defs>
+
+  <!-- Paper background -->
+  <rect width="1200" height="630" fill="url(#ogBg)"/>
+
+  <!-- Subtle dossier tab accent top-left -->
+  <path d="M 64 56 H 382 L 408 92 H 1136 V 574 H 64 Z" fill="#FFFDF9" filter="url(#cardShadow)"/>
+  <path d="M 64 56 H 382 L 408 92 H 1136 V 574 H 64 Z" fill="none" stroke="#16324F" stroke-opacity="0.10" stroke-width="2"/>
+  <text x="96" y="81"
+        font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="15" font-weight="700" letter-spacing="1.4" fill="#4A6075">EXPEDIENTE · ANSES ARGENTINA</text>
+
+  <!-- Left column: Brand + Headline -->
+  <g transform="translate(104, 134)">
+    <!-- Mini mark -->
+    <rect x="0" y="0" width="68" height="68" rx="16" fill="#16324F"/>
+    <text x="34" y="43" text-anchor="middle"
+          font-family="Georgia, 'Times New Roman', serif"
+          font-size="28" font-weight="700" fill="#FAF6EE">DA</text>
+    <path d="M 16 53 C 26 50, 40 49, 52 52" fill="none" stroke="#34A874" stroke-width="3.5" stroke-linecap="round"/>
+
+    <text x="86" y="34"
+          font-family="Georgia, 'Times New Roman', serif"
+          font-size="30" font-weight="700" fill="#16324F">Dr Anselmo</text>
+    <text x="86" y="58"
+          font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+          font-size="16" font-weight="600" fill="#4A6075">Agente especialista en jubilación · ASI:One</text>
+
+    <!-- Main headline -->
+    <text x="0" y="152"
+          font-family="Georgia, 'Times New Roman', serif"
+          font-size="56" font-weight="700" letter-spacing="-1.2" fill="#16324F">¿Ya te podés jubilar?</text>
+    <text x="0" y="218"
+          font-family="Georgia, 'Times New Roman', serif"
+          font-size="48" font-weight="700" letter-spacing="-1" fill="#1E6B4B">Preguntale a Dr Anselmo.</text>
+
+    <!-- Plain-Spanish subtitle -->
+    <text x="0" y="274"
+          font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+          font-size="22" fill="#4A6075">Orientación clara, en voseo y con fuentes oficiales de ANSES.</text>
+    <text x="0" y="306"
+          font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+          font-size="20" fill="#4A6075">Sin pedir tu clave, tu CUIL ni fotos de tu DNI.</text>
+
+    <!-- Footer badges -->
+    <g transform="translate(0, 346)">
+      <rect x="0" y="0" width="218" height="40" rx="20" fill="#E6F4EC"/>
+      <text x="109" y="26" text-anchor="middle"
+            font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+            font-size="15" font-weight="700" fill="#1E6B4B">Ley 24.241 · PUAM · UCAP</text>
+
+      <rect x="234" y="0" width="240" height="40" rx="20" fill="#FDF3DC"/>
+      <text x="354" y="26" text-anchor="middle"
+            font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+            font-size="15" font-weight="700" fill="#8F5110">Orientación inicial · ANSES</text>
+    </g>
+  </g>
+
+  <!-- Right column: Signature Result Stamp Card -->
+  <g transform="translate(808, 166) rotate(-2.5)">
+    <rect x="0" y="0" width="276" height="332" rx="20" fill="#FAF6EE" stroke="#16324F" stroke-opacity="0.14" stroke-width="2" filter="url(#cardShadow)"/>
+    <text x="28" y="42"
+          font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+          font-size="13" font-weight="700" letter-spacing="1.2" fill="#4A6075">RESULTADO ORIENTATIVO</text>
+    <line x1="28" y1="58" x2="248" y2="58" stroke="#16324F" stroke-opacity="0.12" stroke-width="1.5"/>
+
+    <!-- Stamp badge -->
+    <rect x="28" y="80" width="220" height="58" rx="10" fill="#E6F4EC" stroke="#1E6B4B" stroke-width="3"/>
+    <text x="138" y="106" text-anchor="middle"
+          font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+          font-size="19" font-weight="700" letter-spacing="1.5" fill="#1E6B4B">APTO · TRÁMITE</text>
+    <text x="138" y="126" text-anchor="middle"
+          font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+          font-size="12.5" font-weight="600" fill="#1E6B4B">Ley 24.241 · Art. 19</text>
+
+    <!-- Case lines -->
+    <text x="28" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#16324F">Edad verificada</text>
+    <text x="248" y="176" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="700" fill="#1E6B4B">60+ / 65+</text>
+
+    <text x="28" y="210" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#16324F">Aportes base</text>
+    <text x="248" y="210" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="700" fill="#16324F">30 años</text>
+
+    <text x="28" y="244" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#16324F">Exceso de edad</text>
+    <text x="248" y="244" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="700" fill="#16324F">2x1 Art. 19</text>
+
+    <line x1="28" y1="268" x2="248" y2="268" stroke="#16324F" stroke-opacity="0.12" stroke-width="1.5"/>
+    <text x="28" y="298" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#4A6075">Confirmá siempre en</text>
+    <text x="28" y="316" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="700" fill="#16324F">anses.gob.ar · 130</text>
+  </g>
+</svg>

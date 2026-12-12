@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Dr Anselmo — isotipo">
+  <defs>
+    <linearGradient id="paperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="100%" stop-color="#F2EADF"/>
+    </linearGradient>
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#16324F" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <!-- Rounded stationery card -->
+  <rect x="24" y="24" width="464" height="464" rx="96" fill="url(#paperGrad)" filter="url(#softShadow)"/>
+  <rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="#16324F" stroke-opacity="0.12" stroke-width="3"/>
+
+  <!-- Subtle inner stamp ring -->
+  <circle cx="256" cy="242" r="168" fill="none" stroke="#16324F" stroke-opacity="0.18" stroke-width="3" stroke-dasharray="10 8"/>
+  <circle cx="256" cy="242" r="154" fill="none" stroke="#16324F" stroke-opacity="0.10" stroke-width="1.5"/>
+
+  <!-- Monogram DA -->
+  <text x="256" y="272" text-anchor="middle"
+        font-family="Georgia, 'Times New Roman', serif"
+        font-size="144" font-weight="700" letter-spacing="-4" fill="#16324F">DA</text>
+
+  <!-- Stethoscope curving into signature flourish underneath -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left earpiece & chest tube curving into ink signature -->
+    <path d="M 136 332 C 136 368, 178 386, 224 374 C 266 362, 312 344, 376 356"
+          stroke="#1E6B4B" stroke-width="11"/>
+    <!-- Subtle ink signature echo -->
+    <path d="M 218 390 C 268 378, 316 368, 366 374"
+          stroke="#16324F" stroke-opacity="0.45" stroke-width="4"/>
+    <!-- Stethoscope chestpiece diaphragm -->
+    <circle cx="136" cy="318" r="18" fill="#FFFDF9" stroke="#1E6B4B" stroke-width="9"/>
+    <circle cx="136" cy="318" r="6" fill="#1E6B4B"/>
+  </g>
+
+  <!-- Red stamp micro-accent top-right -->
+  <circle cx="386" cy="126" r="14" fill="#B43E2F" fill-opacity="0.90"/>
+  <circle cx="386" cy="126" r="22" fill="none" stroke="#B43E2F" stroke-opacity="0.35" stroke-width="2.5"/>
+</svg>

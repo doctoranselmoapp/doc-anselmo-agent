@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Dr Anselmo — Avatar Agentverse y ASI:One">
+  <defs>
+    <radialGradient id="avatarPaper" cx="45%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="100%" stop-color="#EFE5D5"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Full-bleed warm background (safe for both square and circular crops) -->
+  <rect width="512" height="512" fill="url(#avatarPaper)"/>
+
+  <!-- Double official stamp circle centered inside safe zone -->
+  <circle cx="256" cy="256" r="206" fill="#FAF6EE" stroke="#16324F" stroke-width="6" stroke-opacity="0.88"/>
+  <circle cx="256" cy="256" r="190" fill="none" stroke="#16324F" stroke-width="2.5" stroke-opacity="0.35" stroke-dasharray="9 7"/>
+
+  <!-- Top curved label feel: small apto pill -->
+  <rect x="172" y="100" width="168" height="34" rx="17" fill="#E6F4EC" stroke="#1E6B4B" stroke-opacity="0.30" stroke-width="1.5"/>
+  <text x="256" y="122" text-anchor="middle"
+        font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+        font-size="16" font-weight="700" letter-spacing="2.2" fill="#1E6B4B">DR ANSELMO</text>
+
+  <!-- Center serif monogram -->
+  <text x="256" y="280" text-anchor="middle"
+        font-family="Georgia, 'Times New Roman', serif"
+        font-size="144" font-weight="700" letter-spacing="-4" fill="#16324F">DA</text>
+
+  <!-- Stethoscope-to-signature stroke -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M 146 334 C 146 364, 186 378, 232 366 C 274 355, 314 342, 368 352"
+          stroke="#1E6B4B" stroke-width="10.5"/>
+    <circle cx="146" cy="321" r="15" fill="#FFFDF9" stroke="#1E6B4B" stroke-width="7.5"/>
+    <circle cx="146" cy="321" r="4.5" fill="#1E6B4B"/>
+  </g>
+
+  <!-- Bottom micro-caption safely inside dashed ring -->
+  <text x="256" y="402" text-anchor="middle"
+        font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+        font-size="13" font-weight="700" letter-spacing="1.6" fill="#4A6075">JUBILACIÓN · ARGENTINA</text>
+</svg>
