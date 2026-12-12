@@ -36,7 +36,7 @@ from disclaimer import (
     with_disclaimer,
 )
 from fetch_users_ping import track_shipmas_user
-from skill_router import route_and_respond_sync
+from llm_client import complete_sync
 
 logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(name)s: %(message)s")
 LOGGER = logging.getLogger("shipmas.jubilate_ya")
@@ -161,7 +161,7 @@ async def run_specialist_task(
     *,
     history: list[dict[str, str]] | None = None,
 ) -> dict:
-    return await asyncio.to_thread(route_and_respond_sync, user_text, history=history)
+    return await asyncio.to_thread(complete_sync, user_text, history=history)
 
 
 async def handle_user_query(
