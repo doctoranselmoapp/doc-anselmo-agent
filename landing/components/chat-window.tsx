@@ -10,10 +10,15 @@ import { Input } from '@/components/ui/input'
 const GREETING = 'Hola, soy Anselmo. Contame tu edad y cuántos años de aportes tenés.'
 
 type ChatWindowProps = {
-  sessionId: string
+  /** session_id de pago verificado, o null cuando los pagos están desactivados. */
+  sessionId: string | null
+  /** true cuando PAYMENTS_PROVIDER=none (acceso libre de prueba). */
+  trialAccess?: boolean
+  /** true cuando no hay NEBIUS_API_KEY y el chat responde en modo demo simulado. */
+  simulated?: boolean
 }
 
-export function ChatWindow({ sessionId }: ChatWindowProps) {
+export function ChatWindow({ sessionId, trialAccess = false, simulated = false }: ChatWindowProps) {
   const transport = useMemo(
     () => new DefaultChatTransport({ api: '/api/chat', body: { sessionId } }),
     [sessionId],
@@ -61,9 +66,18 @@ export function ChatWindow({ sessionId }: ChatWindowProps) {
         <div ref={endRef} />
       </div>
 
+      {trialAccess || simulated ? (
+        <div className="flex flex-wrap justify-center gap-2 border-t border-border bg-card/60 px-4 py-2 text-xs text-muted-foreground">
+          {trialAccess ? <span className="rounded-full bg-secondary px-2.5 py-1">Acceso de prueba gratis</span> : null}
+          {simulated ? (
+            <span className="rounded-full bg-secondary px-2.5 py-1">Modo demo: respuestas simuladas (sin modelo conectado)</span>
+          ) : null}
+        </div>
+      ) : null}
+
       {error ? (
         <p role="alert" className="px-4 pb-2 text-sm text-muted-foreground">
-          No pude responder. Probá de nuevo.
+          {error.message && error.message !== 'An error occurred.' ? error.message : 'No pude responder. Probá de nuevo.'}
         </p>
       ) : null}
 
@@ -101,7 +115,7 @@ function Bubble({ isOwn, children }: BubbleProps) {
           : 'max-w-[80%] self-start rounded-2xl rounded-tl-sm bg-card px-3.5 py-2 text-foreground shadow-sm'
       }
     >
-      <p className="text-pretty">{children}</p>
+      <p className="text-pretty whitespace-pre-line">{children}</p>
     </div>
   )
 }

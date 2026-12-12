@@ -3,7 +3,8 @@ import { PaymentSection } from '@/components/payment-section'
 import { ScrollStory } from '@/components/scroll-story'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
-import { verifyPaidSession } from '@/lib/access'
+import { isNebiusConfigured } from '@/lib/nebius'
+import { resolveChatAccess } from '@/lib/payments'
 
 type HomePageProps = {
   searchParams: Promise<{ session_id?: string | string[] }>
@@ -11,7 +12,8 @@ type HomePageProps = {
 
 export default async function Page({ searchParams }: HomePageProps) {
   const { session_id: sessionParam } = await searchParams
-  const paidSessionId = (await verifyPaidSession(sessionParam)) ? (sessionParam as string) : null
+  const access = await resolveChatAccess(sessionParam)
+  const simulated = !isNebiusConfigured()
 
   return (
     <>
@@ -24,8 +26,12 @@ export default async function Page({ searchParams }: HomePageProps) {
       <SiteHeader />
       <main id="contenido">
         <ScrollStory />
-        <section id="chat" aria-label="Cobro y chat con Anselmo" className="scroll-mt-20 px-6 py-24">
-          {paidSessionId ? <ChatWindow sessionId={paidSessionId} /> : <PaymentSection />}
+        <section id="chat" aria-label="Chat con Anselmo" className="scroll-mt-20 px-6 py-24">
+          {access.allowed ? (
+            <ChatWindow sessionId={access.sessionId} trialAccess={access.trialAccess} simulated={simulated} />
+          ) : (
+            <PaymentSection />
+          )}
         </section>
       </main>
       <SiteFooter />

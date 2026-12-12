@@ -3,3 +3,5 @@ pmOnFail: ignore
 minimumReleaseAgeExclude:
   - '@next/*'
   - next
+  - '@ai-sdk/openai-compatible@3.0.105'
+  - '@ai-sdk/provider-utils@5.0.92'
