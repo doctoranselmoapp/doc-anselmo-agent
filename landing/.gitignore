@@ -27,3 +27,6 @@ yarn-error.log*
 next-env.d.ts
 # Permitir la plantilla de variables sin valores
 !.env.example
+
+# Índice generado por scripts/build-knowledge-index.ts
+/lib/knowledge/generated/

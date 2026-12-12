@@ -6,8 +6,8 @@ export async function POST(request: NextRequest) {
   const origin = new URL(request.url).origin
 
   if (!provider.requiresPayment) {
-    // Pagos desactivados (PAYMENTS_PROVIDER=none): el chat es libre.
-    return NextResponse.redirect(`${origin}/#chat`, 303)
+    // PAYMENTS_PROVIDER=none (beta gratuita): directo al formulario de datos.
+    return NextResponse.redirect(`${origin}/contratar/perfil`, 303)
   }
 
   const url = await provider.createCheckout(origin)
