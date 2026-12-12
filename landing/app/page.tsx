@@ -3,7 +3,7 @@ import { PaymentSection } from '@/components/payment-section'
 import { ScrollStory } from '@/components/scroll-story'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
-import { isNebiusConfigured } from '@/lib/nebius'
+import { getNebiusStatus } from '@/lib/nebius'
 import { resolveChatAccess } from '@/lib/payments'
 
 type HomePageProps = {
@@ -13,7 +13,8 @@ type HomePageProps = {
 export default async function Page({ searchParams }: HomePageProps) {
   const { session_id: sessionParam } = await searchParams
   const access = await resolveChatAccess(sessionParam)
-  const simulated = !isNebiusConfigured()
+  const nebiusStatus = getNebiusStatus()
+  const simulated = nebiusStatus.mode === 'demo'
 
   return (
     <>
@@ -28,7 +29,9 @@ export default async function Page({ searchParams }: HomePageProps) {
         <ScrollStory />
         <section id="chat" aria-label="Chat con Anselmo" className="scroll-mt-20 px-6 py-24">
           {access.allowed ? (
-            <ChatWindow sessionId={access.sessionId} trialAccess={access.trialAccess} simulated={simulated} />
+            <ChatWindow sessionId={access.sessionId} trialAccess={access.trialAccess} simulated={simulated}
+              missingModel={nebiusStatus.mode === 'missing-model'}
+            />
           ) : (
             <PaymentSection />
           )}
