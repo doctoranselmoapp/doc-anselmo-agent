@@ -26,7 +26,7 @@ except ImportError:
     pass
 
 from fetch_users_ping import track_shipmas_user
-from jubilacion_specialist import evaluate_sync
+from skill_router import route_and_respond_sync
 
 logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(name)s: %(message)s")
 LOGGER = logging.getLogger("shipmas.jubilate_ya")
@@ -151,8 +151,7 @@ async def run_specialist_task(
     *,
     history: list[dict[str, str]] | None = None,
 ) -> dict:
-    del history
-    return await asyncio.to_thread(evaluate_sync, user_text)
+    return await asyncio.to_thread(route_and_respond_sync, user_text, history=history)
 
 
 async def handle_user_query(
@@ -188,13 +187,14 @@ async def handle_user_query(
             status = "completed_with_alternate"
         else:
             status = "fallback_no_service"
+        actions = result.get("actions") or [
+            "Contame si ya cobrás otra prestación o si aportás por monotributo.",
+            "Pedime alternativas (PUAM, moratoria) si no alcanzás los 30 años de aportes.",
+        ]
         return format_structured_reply(
             title="Jubilate Ya — Especialista ANSES (simulación)",
             summary=reply_summary,
-            actions=[
-                "Contame si ya cobrás otra prestación o si aportás por monotributo.",
-                "Pedime alternativas (PUAM, moratoria) si no alcanzás los 30 años de aportes.",
-            ],
+            actions=actions,
             model=str(result.get("model", "jubilacion-specialist/sample-anses-rules")),
             latency_ms=int(result.get("latency_ms", 0)),
             status=status,
