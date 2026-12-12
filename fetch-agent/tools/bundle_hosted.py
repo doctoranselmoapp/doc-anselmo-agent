@@ -10,8 +10,11 @@ Con --local-test "<texto>" el archivo generado corre sin uAgents ni carpeta data
 
 from __future__ import annotations
 
+import base64
 import json
 import re
+import textwrap
+import zlib
 import sys
 from pathlib import Path
 
@@ -56,7 +59,13 @@ def main() -> int:
         src = strip_local_imports((ROOT / f"{mod}.py").read_text(encoding="utf-8"))
         # los módulos usan "anselmo_kb.search(...)": en el bundle es un alias a las funciones globales
         if mod == "anselmo_data":
-            src = src.replace("_EMBEDDED: dict = {}", "_EMBEDDED: dict = json.loads(" + repr(json.dumps(embedded, ensure_ascii=False)) + ")")
+            # JSON comprimido (zlib+base64) en líneas de 100 caracteres: ~3x más chico y sin líneas gigantes para el editor web
+            blob = base64.b64encode(zlib.compress(json.dumps(embedded, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), 9)).decode("ascii")
+            wrapped = "\n".join(textwrap.wrap(blob, 100))
+            src = src.replace(
+                "_EMBEDDED: dict = {}",
+                "import base64 as _b64\nimport zlib as _zlib\n\n_EMBEDDED_Z = '''\n" + wrapped + "\n'''\n_EMBEDDED: dict = json.loads(_zlib.decompress(_b64.b64decode(''.join(_EMBEDDED_Z.split()))).decode('utf-8'))",
+            )
         parts.append(f"# {'=' * 20} {mod}.py {'=' * 20}\n{src}\n")
     parts.append(
         "# ==================== entrypoint ====================\n"

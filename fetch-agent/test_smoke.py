@@ -1,432 +1,387 @@
-"""Offline tests for Dr Anselmo (specialist + agent handler + telemetry)."""
+"""Tests offline de Dr Anselmo (sin red, sin claves): motor, tool call, ack, SLA, telemetría, secretos y bundle."""
 
 from __future__ import annotations
 
 import asyncio
-import hmac
-import io
 import json
-import re
 import os
+import re
+import subprocess
 import sys
 import tempfile
-import threading
-import time
 import unittest
-from contextlib import redirect_stdout
-from http.server import BaseHTTPRequestHandler, HTTPServer
-import urllib.request
 from pathlib import Path
-from types import SimpleNamespace
-from unittest.mock import patch
+from unittest import mock
 
-import agent
-import demo_server
-import disclaimer
-import fetch_users_ping
-from jubilacion_specialist import evaluate_text, load_rules, parse_user_fields, unverified_rules
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+sys.path.insert(0, str(HERE))
 
+# Nada de red ni claves reales durante los tests.
+for _key in ("GROQ_API_KEY", "NEBIUS_API_KEY", "OPENAI_API_KEY", "MS_PROJECT_ID", "MS_INGEST_KEY"):
+    os.environ.pop(_key, None)
+os.environ["AGENT_SLA_SECONDS"] = "15"
 
-class _MockServer:
-    def __init__(self) -> None:
-        self.ingest_calls: list[dict] = []
-        parent = self
+import agent  # noqa: E402
+import anselmo_kb  # noqa: E402
+import fetch_users_ping  # noqa: E402
+from anselmo_engine import evaluate, extract_profile, pesos, rules  # noqa: E402
+from anselmo_specialist import CONTINUE_URL, analyze_text, numbers_are_grounded  # noqa: E402
 
-        class Handler(BaseHTTPRequestHandler):
-            def log_message(self, format: str, *args) -> None:
-                return
+try:
+    import uagents_core.contrib.protocols.chat as chat_mod  # noqa: E402
+except ImportError:  # pragma: no cover
+    chat_mod = None
 
-            def do_POST(self) -> None:
-                length = int(self.headers.get("Content-Length", "0"))
-                raw = self.rfile.read(length).decode("utf-8")
-                body = json.loads(raw or "{}")
-                if self.path == "/api/v1/public/users":
-                    parent.ingest_calls.append(
-                        {
-                            "ingest_key": self.headers.get("X-MS-Ingest-Key"),
-                            "body": body,
-                            "raw": raw,
-                        }
-                    )
-                    self.send_response(200)
-                    self.send_header("Content-Type", "application/json")
-                    self.end_headers()
-                    self.wfile.write(b'{"ok": true}')
-                    return
-                self.send_response(404)
-                self.end_headers()
-
-        self._server = HTTPServer(("127.0.0.1", 0), Handler)
-        self.base_url = f"http://127.0.0.1:{self._server.server_address[1]}"
-        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
-        self._thread.start()
-
-    def close(self) -> None:
-        self._server.shutdown()
-        self._server.server_close()
+EXAMPLE = "Soy mujer, tengo 61 años, 27 años de aportes y 2 hijos: ¿me puedo jubilar?"
 
 
-class DrAnselmoTests(unittest.TestCase):
-    def setUp(self) -> None:
+def run(coro):
+    return asyncio.run(coro)
+
+
+class EngineParityTests(unittest.TestCase):
+    """Mismos casos que landing/tests/rules.test.ts (motor de la app)."""
+
+    def test_cumple_y_falta_edad(self):
+        self.assertEqual(evaluate({"sexo": "mujer", "edad": 60, "anios_aportes": 30})["estado"], "cumple")
+        r = evaluate({"sexo": "varon", "edad": 64, "anios_aportes": 35})
+        self.assertEqual((r["estado"], r["faltan_anios_edad"]), ("falta_edad", 1))
+
+    def test_compensacion_2_por_1(self):
+        r = evaluate({"sexo": "varon", "edad": 69, "anios_aportes": 28})
+        self.assertEqual((r["compensacion_anios"], r["estado"]), (2, "cumple"))
+        r2 = evaluate({"sexo": "mujer", "edad": 61, "anios_aportes": 27})
+        self.assertEqual((r2["compensacion_anios"], r2["faltan_anios_aportes"], r2["estado"]), (0.5, 2.5, "faltan_aportes"))
+
+    def test_puam_y_moratoria(self):
+        r = evaluate({"sexo": "varon", "edad": 66, "anios_aportes": 10, "sigue_trabajando": "si"})
+        puam = next(a for a in r["alternativas"] if a["id"] == "puam")
+        self.assertIn("363.037,36", puam["detalle"])
+        self.assertTrue(any("PUAM es incompatible" in w for w in r["advertencias"]))
+        self.assertFalse(any(a["id"] == "puam" for a in evaluate({"sexo": "mujer", "edad": 64, "anios_aportes": 10})["alternativas"]))
+        m = next(a for a in evaluate({"sexo": "mujer", "edad": 62, "anios_aportes": 20})["alternativas"] if a["id"] == "moratoria_24476")
+        self.assertIn("27.705 cerró el 23/03/2025", m["detalle"])
+        self.assertFalse(any(a["id"] == "moratoria_24476" for a in evaluate({"sexo": "mujer", "edad": 55, "anios_aportes": 20})["alternativas"]))
+
+    def test_tareas_de_cuidado_regimen_especial_y_datos_faltantes(self):
+        r = evaluate({"sexo": "mujer", "edad": 61, "anios_aportes": 27, "hijos": 2})
+        self.assertEqual(r["tareas_de_cuidado"]["anios_estimados"], 2)
+        self.assertTrue(any(a["id"] == "tareas_de_cuidado" for a in r["alternativas"]))
+        self.assertIsNone(evaluate({"sexo": "varon", "edad": 66, "anios_aportes": 27, "hijos": 2})["tareas_de_cuidado"])
+        d = evaluate({"sexo": "mujer", "edad": 61, "anios_aportes": 27, "actividades": ["docente"], "provincia": "Buenos Aires"})
+        doc = next(e for e in d["regimenes_especiales"] if e["id"] == "docente")
+        self.assertEqual((doc["edad_minima"], doc["cumple_edad"]), (57, True))
+        self.assertTrue(any("caja provincial" in w for w in d["advertencias"]))
+        self.assertEqual(evaluate({"edad": 60})["estado"], "datos_insuficientes")
+        x = evaluate({"sexo": "x", "edad": 63, "anios_aportes": 30})
+        self.assertEqual((x["estado"], x["edad_minima"]), ("datos_insuficientes", None))
+
+    def test_montos_res_327_2026(self):
+        m = rules()["montos"]
+        self.assertEqual((m["haberMinimo"], m["haberMaximo"], m["pbu"], m["puam"]), (453796.7, 3053622.04, 207591.27, 363037.36))
+        self.assertEqual(round(m["haberMinimo"] * 0.8, 2), m["puam"])
+        self.assertEqual(pesos(363037.36), "$ 363.037,36")
+
+    def test_extrae_datos_del_texto(self):
+        d = extract_profile("Soy mujer de 61 años, docente en PBA con 22 años frente a curso y 5 en comercio. Tengo 2 hijos.")
+        self.assertEqual((d["sexo"], d["edad"], d["anios_aportes"], d["hijos"], d["provincia"]), ("mujer", 61, 27, 2, "Buenos Aires"))
+        self.assertIn("docente", d["actividades"])
+        self.assertEqual(extract_profile("varón 66 años 10 años de aportes")["edad"], 66)
+
+    def test_datos_del_agente_coinciden_con_data_ts(self):
+        """La app es la fuente única: si cambia data.ts hay que correr tools/export_rules.mjs."""
+        ts = REPO / "landing" / "lib" / "rules" / "data.ts"
+        if not ts.exists():
+            self.skipTest("landing/ no está en este checkout")
+        src, m = ts.read_text(encoding="utf-8"), rules()["montos"]
+        for key in ("haberMinimo", "haberMaximo", "pbu", "puam"):
+            self.assertRegex(src, rf"{key}:\s*{re.escape(str(m[key]))}\b")
+        for url in [f["url"] for f in rules()["fuentes"].values()]:
+            self.assertIn(url, src)
+        self.assertRegex(src, r"edadMinima:\s*\{\s*mujer:\s*60,\s*varon:\s*65\s*\}")
+        self.assertEqual(len(rules()["regimenes_especiales"]), len(re.findall(r"^\s{2}\{\s*$\n\s+id:", src, re.M)))
+
+
+class KnowledgeTests(unittest.TestCase):
+    def test_snapshot_cubre_la_base_de_la_app(self):
+        kb_dir = REPO / "landing" / "knowledge"
+        if kb_dir.exists():
+            self.assertEqual(anselmo_kb.stats()["documentos"], len([p for p in kb_dir.glob("*.md") if p.name != "README.md"]))
+
+    def test_busqueda_prioriza_actividad(self):
+        hits = anselmo_kb.search("docente requisitos jubilacion", aplica_a=["docente"], provincia="Buenos Aires", limit=3)
+        self.assertTrue(hits)
+        self.assertTrue(any("docente" in h["titulo"].lower() or "docente" in h["seccion"].lower() for h in hits))
+        self.assertTrue(all(h["fuentes"] and h["fuentes"][0].startswith("http") for h in hits))
+
+
+class SpecialistToolTests(unittest.TestCase):
+    def setUp(self):
         agent.reset_history()
-        self.mock = _MockServer()
-        self._orig_env = dict(os.environ)
-        os.environ["MS_USERS_ENDPOINT"] = f"{self.mock.base_url}/api/v1/public/users"
-        os.environ["MS_PROJECT_ID"] = "proj_jubilate_smoke"
-        os.environ["MS_INGEST_KEY"] = "test-ingest-key"
 
-    def tearDown(self) -> None:
-        self.mock.close()
-        os.environ.clear()
-        os.environ.update(self._orig_env)
+    def test_success_estructurado(self):
+        reply = run(agent.handle_user_query(EXAMPLE, sender="agent1qsuccess", track_usage=False))
+        for needle in ("1. ¿Te podés jubilar?", "2. Qué te falta", "3. Mejores estrategias", "4. Documentos para llevar", "5. Próximo paso",
+                       "unos 2,5 año(s) de aportes", "tareas de cuidado", "Moratoria de la Ley 24.476", "Res. ANSES 327/2026", "$ 363.037,36",
+                       "Fuentes", "https://www.argentina.gob.ar/", CONTINUE_URL, "status: completed_with_alternate", "tool: anselmo_rules_engine"):
+            self.assertIn(needle, reply)
+        self.assertEqual(CONTINUE_URL, "https://dr-anselmo.apps.grok.bot/contratar")
+        self.assertIn("no es asesoramiento legal", reply.lower())
 
-    def test_success_eligible_woman(self) -> None:
-        prompt = "Tengo 62 años, soy mujer y tengo 32 años de aportes, ¿me puedo jubilar?"
-        result = evaluate_text(prompt)
-        self.assertTrue(result["eligible"])
-        self.assertIn("podés iniciar", result["text"].lower())
-        self.assertIn("Simulado / datos de ejemplo", result["text"])
+    def test_run_specialist_task_es_una_tool_call_real(self):
+        res = run(agent.run_specialist_task(EXAMPLE))
+        self.assertEqual(res["tool"], "anselmo_rules_engine")
+        self.assertEqual(res["evaluation"]["estado"], "faltan_aportes")
+        self.assertEqual(res["profile"], {"sexo": "mujer", "edad": 61, "anios_aportes": 27, "hijos": 2})
+        self.assertGreaterEqual(len(res["kb_hits"]), 1)
+        self.assertGreaterEqual(len(res["sources"]), 3)
+        self.assertTrue(res["documents"] and res["next_step"])
 
-    def test_changed_input_different_age(self) -> None:
-        young = evaluate_text(
-            "Tengo 58 años, soy mujer y tengo 32 años de aportes, ¿me puedo jubilar?"
-        )
-        old = evaluate_text(
-            "Tengo 62 años, soy mujer y tengo 32 años de aportes, ¿me puedo jubilar?"
-        )
-        self.assertFalse(young["eligible"])
-        self.assertTrue(old["eligible"])
-        self.assertIn("Te falta", young["text"])
+    def test_cumple_sin_alternativas(self):
+        res = analyze_text("Mujer de 62 años y 34 años de aportes")
+        self.assertEqual((res["status"], res["evaluation"]["estado"]), ("completed", "cumple"))
+        self.assertIn("**Todavía no.**", analyze_text(EXAMPLE)["text"])
+        self.assertIn("**Sí.**", res["text"])
 
-    def test_failure_invalid_input(self) -> None:
-        result = evaluate_text("Hola, ¿cómo estás?")
-        self.assertFalse(result.get("ok", True))
-        self.assertIn("Faltan", result["text"])
-        self.assertIn("verificar en ANSES", result["text"])
+    def test_input_cambiado_actualiza_el_perfil_del_mismo_remitente(self):
+        r1 = run(agent.handle_user_query(EXAMPLE, sender="agent1qchg", track_usage=False))
+        self.assertIn("unos 2,5 año(s) de aportes", r1)
+        r2 = run(agent.handle_user_query("¿Y si ahora tengo 64 años?", sender="agent1qchg", track_usage=False))
+        self.assertIn("mujer, 64 años, 27 años de aportes, 2 hijo(s)", r2)
+        self.assertIn("unos 1 año(s) de aportes", r2)  # 64 años: +2 de compensación (27+2=29 de 30)
+        r3 = run(agent.handle_user_query("Soy varón, 66 años y 10 años de aportes", sender="agent1qchg", track_usage=False))
+        self.assertIn("varón, 66 años, 10 años de aportes", r3)
+        self.assertNotIn("hijo(s)", r3)  # un caso nuevo completo reemplaza el perfil anterior
 
-    def test_alternate_path_not_eligible(self) -> None:
-        result = evaluate_text(
-            "Tengo 63 años, soy mujer y tengo 27 años de aportes, ¿me puedo jubilar?"
-        )
-        self.assertFalse(result["eligible"])
-        self.assertIn("Alternativas", result["text"])
-        alts = result["structured"]["alternates"]
-        ids = {a["id"] for a in alts}
-        self.assertIn("seguir_aportando", ids)
+    def test_input_invalido(self):
+        for text in ("tengo 250 años", "Soy mujer, tengo 40 años y 45 años de aportes"):
+            reply = run(agent.handle_user_query(text, sender="agent1qbad", track_usage=False))
+            self.assertIn("status: invalid_input", reply)
+            self.assertIn("Ejemplo:", reply)
+        res = analyze_text("hola")
+        self.assertEqual(res["status"], "needs_info")
+        self.assertIn("edad", res["text"])
+        self.assertIn("$ 453.796,70", res["text"])  # igual devuelve montos y ejemplo
 
-    def test_agent_handler_and_telemetry_hash(self) -> None:
-        sender = "agent1qtestjubilate01"
-        reply = asyncio.run(
-            agent.handle_user_query(
-                "Tengo 63 años, soy mujer y tengo 27 años de aportes, ¿me puedo jubilar?",
-                sender=sender,
-                sla_seconds=5.0,
-            )
-        )
-        self.assertIn("Dr Anselmo", reply)
-        self.assertIn("status:", reply)
-        self.assertEqual(len(self.mock.ingest_calls), 1)
-        ping = self.mock.ingest_calls[0]
-        self.assertNotIn(sender, ping["raw"])
-        digest = hmac.digest(
-            b"test-ingest-key",
-            b"proj_jubilate_smoke:fetch:" + sender.encode(),
-            "sha256",
-        ).hex()
-        expected_id = f"u_{digest[:24]}"
-        self.assertEqual(ping["body"]["channel"], "fetch")
-        self.assertEqual(ping["body"]["hashed_person_id"], expected_id)
+    def test_camino_alternativo_puam_y_cuidado(self):
+        puam = analyze_text("Varón de 66 años con 10 años de aportes, sigo trabajando")
+        ids = {s["id"] for s in puam["strategies"]}
+        self.assertTrue({"puam", "moratoria_24476", "seguir_aportando"} <= ids)
+        self.assertIn("incompatible con seguir trabajando", puam["text"])
+        cuidado = analyze_text("Mujer, 62 años, 20 años de aportes y 3 hijos")
+        self.assertIn("tareas_de_cuidado", {s["id"] for s in cuidado["strategies"]})
+        doc = analyze_text("Soy docente de 61 años en PBA, mujer, 25 años de aportes")
+        self.assertIn("Régimen docente", doc["text"])
+        self.assertIn("caja provincial", doc["text"])
 
-    def test_sla_timeout_guard(self) -> None:
-        async def slow_worker(_: str) -> dict:
-            await asyncio.sleep(2.0)
-            return {"text": "tarde", "model": "slow", "latency_ms": 2000}
+    def test_sla_guard_devuelve_resultado_rapido(self):
+        async def slow_worker(_text):
+            await asyncio.sleep(5)
+            return {"text": "nunca llega"}
 
-        started = time.perf_counter()
-        reply = asyncio.run(
-            agent.handle_user_query(
-                "Tengo 60 años, soy mujer y 30 aportes",
-                sla_seconds=0.15,
-                worker=slow_worker,
-                track_usage=False,
-            )
-        )
-        self.assertLess(time.perf_counter() - started, 0.8)
-        self.assertIn("fallback_timeout", reply)
+        started = asyncio.get_event_loop_policy().new_event_loop().time()
+        t0 = __import__("time").perf_counter()
+        reply = run(agent.handle_user_query(EXAMPLE, sender="agent1qsla", sla_seconds=0.2, worker=slow_worker, track_usage=False))
+        self.assertLess(__import__("time").perf_counter() - t0, 2.0)
+        self.assertIn("status: fallback_timeout", reply)
+        self.assertIn("1. ¿Te podés jubilar?", reply)  # el motor determinístico responde igual
+        del started
 
-    def test_session_control_empty_text(self) -> None:
-        frames = [
-            SimpleNamespace(type="start-session"),
-            SimpleNamespace(type="text", text="   "),
-        ]
-        self.assertEqual(agent.extract_user_text(frames), "")
-        self.assertEqual(asyncio.run(agent.handle_user_query("   ", track_usage=False)), "")
+    def test_error_del_worker_no_cuelga(self):
+        async def boom(_text):
+            raise RuntimeError("x")
 
-    def test_local_test_cli(self) -> None:
-        output = io.StringIO()
-        with (
-            patch("sys.argv", ["agent.py", "--local-test", "Tengo 62 años, mujer, 30 aportes"]),
-            redirect_stdout(output),
+        reply = run(agent.handle_user_query(EXAMPLE, worker=boom, track_usage=False))
+        self.assertIn("status: fallback_error", reply)
+
+    def test_privacidad_y_derivacion(self):
+        reply = run(agent.handle_user_query("Mi CUIL es 27-12345678-4. Mujer de 61 años con 27 años de aportes, docente", sender="agent1qpriv", track_usage=False))
+        self.assertIn("Aviso de privacidad", reply)
+        self.assertIn("130", reply)
+        self.assertNotIn("27-12345678-4", reply)
+        self.assertNotIn("27-12345678-4", json.dumps(agent._SESSIONS, default=str))
+
+    def test_texto_vacio_y_local_test_no_trackean(self):
+        with mock.patch.object(agent, "track_shipmas_user") as track:
+            self.assertEqual(run(agent.handle_user_query("   ", sender="x", track_usage=True)), "")
+            track.assert_not_called()
+            run(agent.handle_user_query(EXAMPLE, sender="x", track_usage=False))
+            track.assert_not_called()
+            run(agent.handle_user_query(EXAMPLE, sender="x", track_usage=True))
+            track.assert_called_once_with("x")
+
+
+class LlmEnrichmentTests(unittest.TestCase):
+    def setUp(self):
+        agent.reset_history()
+
+    def test_resumen_llm_se_agrega_si_no_inventa_numeros(self):
+        fake = {"ok": True, "text": "Tenés la edad pero te faltan unos 2,5 años de aportes; mirá la moratoria.", "provider": "groq", "model": "m", "error": ""}
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}), mock.patch.object(agent, "complete_sync", return_value=fake):
+            res = run(agent.run_specialist_task(EXAMPLE))
+        self.assertIn("En palabras simples", res["text"])
+        self.assertIn("groq/m", res["model"])
+
+    def test_resumen_con_numeros_inventados_se_descarta(self):
+        fake = {"ok": True, "text": "Cobrarías $ 999.999 por mes.", "provider": "groq", "model": "m", "error": ""}
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}), mock.patch.object(agent, "complete_sync", return_value=fake):
+            res = run(agent.run_specialist_task(EXAMPLE))
+        self.assertNotIn("En palabras simples", res["text"])
+        self.assertFalse(numbers_are_grounded(fake["text"], "tenés 61 años"))
+
+    def test_llm_lento_no_rompe_el_sla(self):
+        import time
+
+        def slow(*_a, **_k):
+            time.sleep(3)
+            return {"ok": True, "text": "tarde", "provider": "groq", "model": "m", "error": ""}
+
+        env = {"GROQ_API_KEY": "test-key", "AGENT_SLA_SECONDS": "4", "LLM_TIMEOUT_SECONDS": "2.2"}
+        with mock.patch.dict(os.environ, env), mock.patch.object(agent, "complete_sync", side_effect=slow):
+            t0 = time.perf_counter()
+            reply = run(agent.handle_user_query(EXAMPLE, sender="agent1qslowllm", track_usage=False))
+        self.assertLess(time.perf_counter() - t0, 4.0)
+        self.assertIn("1. ¿Te podés jubilar?", reply)
+        self.assertNotIn("En palabras simples", reply)
+
+
+@unittest.skipIf(chat_mod is None, "uagents-core no está instalado")
+class ChatProtocolTests(unittest.TestCase):
+    def setUp(self):
+        agent.reset_history()
+
+    def _run_handler(self, content):
+        from uuid import uuid4
+        from datetime import datetime, timezone
+
+        sent = []
+
+        class Ctx:
+            logger = mock.Mock()
+
+            async def send(self, to, message):
+                sent.append((to, message))
+
+        msg = chat_mod.ChatMessage(timestamp=datetime.now(timezone.utc), msg_id=uuid4(), content=content)
+        run(agent.process_chat_message(Ctx(), "agent1qjudge", msg))
+        return msg, sent
+
+    def test_ack_inmediato_y_luego_respuesta(self):
+        with mock.patch.object(agent, "track_shipmas_user") as track:
+            msg, sent = self._run_handler([chat_mod.TextContent(type="text", text=EXAMPLE)])
+        self.assertIsInstance(sent[0][1], chat_mod.ChatAcknowledgement)
+        self.assertEqual(sent[0][1].acknowledged_msg_id, msg.msg_id)
+        self.assertIsInstance(sent[1][1], chat_mod.ChatMessage)
+        self.assertIn("1. ¿Te podés jubilar?", sent[1][1].content[0].text)
+        track.assert_called_once_with("agent1qjudge")
+
+    def test_frame_de_sesion_solo_recibe_ack_y_no_trackea(self):
+        with mock.patch.object(agent, "track_shipmas_user") as track:
+            _, sent = self._run_handler([chat_mod.StartSessionContent(type="start-session")])
+        self.assertEqual(len(sent), 1)
+        self.assertIsInstance(sent[0][1], chat_mod.ChatAcknowledgement)
+        track.assert_not_called()
+
+    def test_perfil_se_persiste_y_se_recupera_desde_ctx_storage(self):
+        store = {}
+
+        class Ctx:
+            logger = mock.Mock()
+            storage = mock.Mock(get=lambda k: store.get(k), set=lambda k, v: store.__setitem__(k, v))
+
+            async def send(self, to, message):
+                pass
+
+        from uuid import uuid4
+        from datetime import datetime, timezone
+
+        msg = chat_mod.ChatMessage(timestamp=datetime.now(timezone.utc), msg_id=uuid4(), content=[chat_mod.TextContent(type="text", text="Tengo 63 años, mujer, 27 años de aportes")])
+        with mock.patch.object(agent, "track_shipmas_user", side_effect=RuntimeError("boom")):
+            run(agent.process_chat_message(Ctx(), "agent1qhosted", msg))  # la telemetría rota no frena la respuesta
+        self.assertIn("sess:agent1qhosted", store)
+        agent.reset_history()  # simula un Hosted que reinició los globales
+        agent._restore_session(Ctx(), "agent1qhosted")
+        self.assertTrue(agent._get_session("agent1qhosted")[0])
+
+    def test_create_uagent_registra_el_chat_protocol(self):
+        with mock.patch.dict(os.environ, {"AGENT_SEED": "unit-test-seed-not-a-secret-1234567890", "AGENT_MAILBOX": "false"}):
+            a = agent.create_uagent()
+        self.assertTrue(str(a.address).startswith("agent1"))
+        self.assertTrue(a.protocols)
+
+
+class TelemetryAndSecretsTests(unittest.TestCase):
+    def test_ping_hash_y_canal(self):
+        captured = {}
+
+        class Resp:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        def fake_urlopen(req, timeout=0):
+            captured["body"] = json.loads(req.data.decode())
+            captured["key_header"] = req.get_header("X-ms-ingest-key")
+            return Resp()
+
+        env = {"MS_PROJECT_ID": "proj_test", "MS_INGEST_KEY": "key_test"}
+        with mock.patch.dict(os.environ, env), mock.patch.object(fetch_users_ping.urllib.request, "urlopen", fake_urlopen):
+            fetch_users_ping._post_ping("agent1qjudge")
+        self.assertEqual(captured["body"]["channel"], "fetch")
+        self.assertEqual(captured["body"]["project_id"], "proj_test")
+        self.assertRegex(captured["body"]["hashed_person_id"], r"^u_[0-9a-f]{24}$")
+        self.assertNotIn("agent1qjudge", json.dumps(captured["body"]))
+        self.assertEqual(captured["key_header"], "key_test")
+
+    def test_ping_sin_credenciales_o_con_red_caida_no_falla(self):
+        fetch_users_ping._post_ping("agent1q")  # sin MS_* : no-op
+        with mock.patch.dict(os.environ, {"MS_PROJECT_ID": "p", "MS_INGEST_KEY": "k"}), mock.patch.object(
+            fetch_users_ping.urllib.request, "urlopen", side_effect=OSError("down")
         ):
-            agent.main()
-        self.assertIn("status:", output.getvalue())
-        self.assertEqual(self.mock.ingest_calls, [])
+            fetch_users_ping.track_shipmas_user("agent1q")
 
-    def test_structured_fields_parser(self) -> None:
-        case, err = parse_user_fields(age_years=65, gender="hombre", contribution_years=29)
-        self.assertIsNone(err)
-        assert case is not None
-        result = evaluate_text(
-            f"Tengo {case.age_years} años, soy hombre y tengo {case.contribution_years} años de aportes"
-        )
-        self.assertFalse(result["eligible"])
-
-
-    def test_first_agent_reply_includes_disclaimer(self) -> None:
-        reply = asyncio.run(
-            agent.handle_user_query(
-                "Tengo 63 años, soy mujer y tengo 27 años de aportes, ¿me puedo jubilar?",
-                track_usage=False,
-            )
-        )
-        self.assertIn(disclaimer.SAMPLE_DATA_LABEL, reply)
-        self.assertIn("No es asesoramiento legal ni previsional", reply)
-        self.assertIn("anses.gob.ar", reply)
-        self.assertIn("clave de la Seguridad Social", reply)
-        self.assertEqual(reply.count(disclaimer.SAMPLE_DATA_LABEL), 1)
-
-    def test_agent_fallback_replies_include_disclaimer(self) -> None:
-        invalid = asyncio.run(
-            agent.handle_user_query(
-                "Tengo 200 años, soy mujer y tengo 30 años de aportes, ¿me puedo jubilar?",
-                track_usage=False,
-            )
-        )
-        self.assertIn("status: invalid_input", invalid)
-        self.assertIn(disclaimer.SAMPLE_DATA_LABEL, invalid)
-
-        async def slow_worker(_: str) -> dict:
-            await asyncio.sleep(1.0)
-            return {"text": "tarde"}
-
-        timeout = asyncio.run(
-            agent.handle_user_query(
-                "Tengo 60 años, soy mujer y 30 aportes",
-                sla_seconds=0.1,
-                worker=slow_worker,
-                track_usage=False,
-            )
-        )
-        self.assertIn("fallback_timeout", timeout)
-        self.assertIn(disclaimer.SAMPLE_DATA_LABEL, timeout)
-
-        async def broken_worker(_: str) -> dict:
-            raise RuntimeError("falla simulada")
-
-        error = asyncio.run(
-            agent.handle_user_query(
-                "Tengo 60 años, soy mujer y 30 aportes",
-                worker=broken_worker,
-                track_usage=False,
-            )
-        )
-        self.assertIn("fallback_error", error)
-        self.assertIn(disclaimer.SAMPLE_DATA_LABEL, error)
-
-    def test_agent_never_asks_for_sensitive_data(self) -> None:
-        prompts = [
-            "Hola, ¿cómo estás?",
-            "Tengo 63 años, soy mujer y tengo 27 años de aportes, ¿me puedo jubilar?",
-            "Tengo 62 años, soy mujer y tengo 32 años de aportes, ¿me puedo jubilar?",
-        ]
-        replies = [asyncio.run(agent.handle_user_query(p, track_usage=False)) for p in prompts]
-        replies.append(evaluate_text("Tengo 63 años")["text"])
-        # Frases con las que el agente podría pedir un dato sensible.
-        asks = [
-            r"(pasame|decime|indicá|indicame|ingresá|escribí|necesito|mandame)\s+(tu|el|la)\s+(clave|cuil|dni)",
-            r"(clave|cuil|dni)\s*:",
-            r"foto\s+(del|de tu)\s+dni",
-        ]
-        for reply in replies:
-            body = reply.replace(disclaimer.PRIVACY_NOTE, "")
-            for pat in asks:
-                self.assertIsNone(re.search(pat, body, re.IGNORECASE), (pat, body))
-
-    def test_demo_page_and_api_show_disclaimer(self) -> None:
-        self.assertIn(disclaimer.SAMPLE_DATA_LABEL, demo_server.HTML)
-        self.assertIn(disclaimer.DISCLAIMER_SHORT, demo_server.HTML)
-        self.assertIn(disclaimer.PRIVACY_NOTE, demo_server.HTML)
-        server = HTTPServer(("127.0.0.1", 0), demo_server.Handler)
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
-        thread.start()
-        base = f"http://127.0.0.1:{server.server_address[1]}"
-        try:
-            with urllib.request.urlopen(base + "/", timeout=5) as resp:
-                page = resp.read().decode("utf-8")
-            self.assertIn(disclaimer.SAMPLE_DATA_LABEL, page)
-            for payload in (
-                {"prompt": "Tengo 63 años, soy mujer y tengo 27 años de aportes"},
-                {"prompt": "hola"},
-                {"age": "63", "gender": "mujer", "contributions": "27"},
-                {"age": "x"},
-            ):
-                req = urllib.request.Request(
-                    base + "/api/evaluate",
-                    data=json.dumps(payload).encode("utf-8"),
-                    headers={"Content-Type": "application/json"},
-                    method="POST",
-                )
-                with urllib.request.urlopen(req, timeout=5) as resp:
-                    out = json.loads(resp.read().decode("utf-8"))
-                self.assertIn(disclaimer.SAMPLE_DATA_LABEL, out["text"], payload)
-        finally:
-            server.shutdown()
-            server.server_close()
-REPO_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO_ROOT / "scripts"))
-import build_index  # noqa: E402
-
-
-def _alt_ids(result: dict) -> set[str]:
-    return {a["id"] for a in result["structured"].get("alternates", [])}
-
-
-class ReglasVerificadasTests(unittest.TestCase):
-    """Casos borde contra Ley 24.241 art. 19, Ley 27.260 y moratorias (ver knowledge/)."""
-
-    def test_mujer_justo_60_con_30(self) -> None:
-        self.assertTrue(evaluate_text("Tengo 60 años, soy mujer y tengo 30 años de aportes")["eligible"])
-
-    def test_mujer_59_con_30_le_falta_edad(self) -> None:
-        r = evaluate_text("Tengo 59 años, soy mujer y tengo 30 años de aportes")
-        self.assertFalse(r["eligible"])
-        self.assertEqual(r["structured"]["gaps"]["missing_age_years"], 1)
-
-    def test_varon_justo_65_con_30(self) -> None:
-        self.assertTrue(evaluate_text("Tengo 65 años, soy hombre y tengo 30 años de aportes")["eligible"])
-
-    def test_varon_64_con_30_no(self) -> None:
-        self.assertFalse(evaluate_text("Tengo 64 años, soy hombre y tengo 30 años de aportes")["eligible"])
-
-    def test_mujer_vs_varon_misma_edad(self) -> None:
-        mujer = evaluate_text("Tengo 62 años, soy mujer y tengo 30 años de aportes")
-        varon = evaluate_text("Tengo 62 años, soy hombre y tengo 30 años de aportes")
-        self.assertTrue(mujer["eligible"])
-        self.assertFalse(varon["eligible"])
-
-    def test_un_anio_de_aportes_de_menos_sin_exceso_de_edad(self) -> None:
-        r = evaluate_text("Tengo 60 años, soy mujer y tengo 29 años de aportes")
-        self.assertFalse(r["eligible"])
-        self.assertEqual(r["structured"]["gaps"]["missing_contribution_years"], 1)
-
-    def test_compensacion_ejemplo_oficial_mujer_62_con_29(self) -> None:
-        # argentina.gob.ar: «si una mujer se jubila con 62 años [...] podrá jubilarse con 29 años de aportes»
-        r = evaluate_text("Tengo 62 años, soy mujer y tengo 29 años de aportes")
-        self.assertTrue(r["eligible"])
-        self.assertIn("Compensación por edad", r["text"])
-        self.assertEqual(r["structured"]["age_excess_compensation_years"], 1)
-
-    def test_compensacion_varon_69_con_28_si_68_no(self) -> None:
-        self.assertTrue(evaluate_text("Tengo 69 años, soy hombre y tengo 28 años de aportes")["eligible"])
-        r = evaluate_text("Tengo 68 años, soy hombre y tengo 28 años de aportes")
-        self.assertFalse(r["eligible"])
-        self.assertAlmostEqual(r["structured"]["gaps"]["missing_contribution_years"], 0.5)
-
-    def test_compensacion_no_cubre_edad(self) -> None:
-        r = evaluate_text("Tengo 58 años, soy mujer y tengo 40 años de aportes")
-        self.assertFalse(r["eligible"])
-        self.assertEqual(r["structured"]["age_excess_compensation_years"], 0)
-
-    def test_puam_desde_65_con_monto(self) -> None:
-        r = evaluate_text("Tengo 66 años, soy hombre y tengo 20 años de aportes")
-        self.assertIn("puam", _alt_ids(r))
-        self.assertIn("363.037,36", r["text"])
-
-    def test_puam_no_antes_de_65(self) -> None:
-        r = evaluate_text("Tengo 64 años, soy mujer y tengo 20 años de aportes")
-        self.assertNotIn("puam", _alt_ids(r))
-
-    def test_moratoria_27705_nunca_se_ofrece(self) -> None:
-        r = evaluate_text("Tengo 63 años, soy mujer y tengo 20 años de aportes")
-        ids = _alt_ids(r)
-        self.assertNotIn("moratoria_27705", ids)
-        self.assertNotIn("moratoria", ids)
-        self.assertIn("moratoria_24476", ids)
-        self.assertIn("23/03/2025", r["text"])
-
-    def test_moratoria_24476_solo_con_edad(self) -> None:
-        r = evaluate_text("Tengo 58 años, soy mujer y tengo 20 años de aportes")
-        self.assertNotIn("moratoria_24476", _alt_ids(r))
-
-    def test_tareas_de_cuidado_solo_mujeres_60(self) -> None:
-        mujer = evaluate_text("Tengo 61 años, soy mujer y tengo 25 años de aportes")
-        varon = evaluate_text("Tengo 66 años, soy hombre y tengo 25 años de aportes")
-        self.assertIn("tareas_de_cuidado", _alt_ids(mujer))
-        self.assertNotIn("tareas_de_cuidado", _alt_ids(varon))
-
-    def test_dice_lo_que_queda_a_confirmar(self) -> None:
-        r = evaluate_text("Tengo 63 años, soy mujer y tengo 27 años de aportes")
-        self.assertIn("regimenes_especiales", r["structured"]["unverified_rules"])
-        self.assertIn("a confirmar", r["text"])
-
-
-class DatosYCorpusTests(unittest.TestCase):
-    def setUp(self) -> None:
-        self.rules = load_rules()
-
-    def test_cada_regla_tiene_fuente_y_fecha(self) -> None:
-        self.assertTrue(self.rules["verificacion"])
-        for regla in self.rules["verificacion"]:
-            with self.subTest(regla=regla["id"]):
-                self.assertTrue(regla["fuente_url"].startswith("https://"))
-                self.assertRegex(regla["verificado_el"], r"^\d{4}-\d{2}-\d{2}$")
-                self.assertTrue(regla["verificado_por"])
-                self.assertIn(regla["estado"], {"verificado", "a_confirmar"})
-        for alt in self.rules["alternates_when_not_eligible"]:
-            self.assertTrue(alt["source_url"].startswith("https://"), alt["id"])
-
-    def test_etiqueta_de_ejemplo_mientras_haya_reglas_sin_confirmar(self) -> None:
-        if unverified_rules(self.rules):
-            self.assertIn("datos de ejemplo", self.rules["disclaimer"])
-
-    def test_haber_minimo_y_puam_coinciden_80_por_ciento(self) -> None:
-        a = self.rules["amounts"]
-        self.assertAlmostEqual(round(a["haber_minimo"] * 0.8, 2), a["puam"], places=2)
-
-    def test_fuentes_del_json_estan_en_el_inventario(self) -> None:
-        inventario = (REPO_ROOT / "knowledge" / "fuentes.md").read_text(encoding="utf-8")
-        urls = {r["fuente_url"] for r in self.rules["verificacion"]}
-        urls |= {s["url"] for s in self.rules["sources"]}
-        for url in urls:
-            self.assertIn(url, inventario)
-
-    def test_indice_del_corpus_valido_y_con_10_paginas(self) -> None:
-        pages, errors = build_index.build(REPO_ROOT / "knowledge")
-        self.assertEqual(errors, [])
-        self.assertGreaterEqual(len(pages), 10)
-
-    def test_indice_falla_sin_fuente_url(self) -> None:
+    def test_seed_placeholder_y_env_example_en_blanco(self):
+        for s in ("", "replace-with-a-unique-random-seed-phrase", "shipmas-dev-seed-change-me"):
+            self.assertTrue(agent.is_placeholder_seed(s))
+        self.assertFalse(agent.is_placeholder_seed("a" * 48))
+        env = {}
+        for line in (HERE / ".env.example").read_text(encoding="utf-8").splitlines():
+            if "=" in line and not line.startswith("#"):
+                k, _, v = line.partition("=")
+                env[k.strip()] = v.strip()
+        for key in ("AGENT_SEED", "MS_PROJECT_ID", "MS_INGEST_KEY", "GROQ_API_KEY", "NEBIUS_API_KEY", "NEXT_PUBLIC_FETCH_HANDLE"):
+            self.assertEqual(env.get(key), "", key)
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "a.md").write_text(
-                '---\ntype: "norma"\ntitulo: "x"\narticulos:\n  - "1"\nverificado_el: "2026-12-12"\n'
-                'verificado_por: "test"\nvigente: "sí"\n---\n\nSin fuente.\n',
-                encoding="utf-8",
-            )
-            pages, errors = build_index.build(root)
-            self.assertTrue(any("fuente_url" in e for e in errors))
-            self.assertEqual(build_index.main(["--root", tmp, "--check"]), 1)
+            seed_file = Path(tmp) / ".agent_seed"
+            with mock.patch.dict(os.environ, {"AGENT_SEED": "", "AGENT_SEED_FILE": str(seed_file)}):
+                os.environ.pop("ALLOW_DEV_SEED", None)
+                first = agent._resolve_seed()
+                self.assertFalse(agent.is_placeholder_seed(first))
+                self.assertEqual(first, seed_file.read_text(encoding="utf-8").strip())
+                self.assertEqual(agent._resolve_seed(), first)  # estable entre arranques
 
-    def test_indice_falla_con_wikilink_roto(self) -> None:
+    def test_no_hay_secretos_en_fetch_agent(self):
+        pat = re.compile(r"(gsk_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AGENT_SEED=[0-9a-f]{32,})")
+        for path in list(HERE.glob("*.py")) + list(HERE.glob("data/*.json")) + [HERE / ".env.example", HERE / "README.md"]:
+            if path.exists():
+                self.assertIsNone(pat.search(path.read_text(encoding="utf-8")), f"posible secreto en {path.name}")
+
+
+class HostedBundleTests(unittest.TestCase):
+    def test_bundle_de_un_solo_archivo_corre_sin_data_ni_uagents(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "a.md").write_text(
-                '---\ntype: "norma"\ntitulo: "x"\nfuente_url: "https://example.gob.ar"\narticulos:\n  - "1"\n'
-                'verificado_el: "2026-12-12"\nverificado_por: "test"\nvigente: "sí"\n---\n\nVer [[no-existe]].\n',
-                encoding="utf-8",
-            )
-            _, errors = build_index.build(root)
-            self.assertTrue(any("wikilink roto" in e for e in errors))
+            out = Path(tmp) / "hosted_agent.py"
+            subprocess.run([sys.executable, str(HERE / "tools" / "bundle_hosted.py"), str(out)], check=True, capture_output=True, cwd=HERE)
+            env = {k: v for k, v in os.environ.items() if k not in ("GROQ_API_KEY", "MS_PROJECT_ID", "MS_INGEST_KEY")}
+            proc = subprocess.run([sys.executable, str(out), "--local-test", EXAMPLE], capture_output=True, text=True, cwd=tmp, env=env, timeout=30)
+        self.assertEqual(proc.returncode, 0, proc.stderr[-500:])
+        self.assertIn("1. ¿Te podés jubilar?", proc.stdout)
+        self.assertIn("Res. ANSES 327/2026", proc.stdout)
 
 
 if __name__ == "__main__":
