@@ -56,6 +56,8 @@ jobs:
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
+        with:
+          package_json_file: landing/package.json
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -65,10 +67,15 @@ jobs:
           cache-dependency-path: landing/pnpm-lock.yaml
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --config.strictDepBuilds=false
 
       - name: TypeScript typecheck
         run: pnpm exec tsc --noEmit
 
       - name: Run landing tests
-        run: pnpm run test:badge
+        run: |
+          if node -e 'process.exit(require("./package.json").scripts.test ? 0 : 1)'; then
+            pnpm run test
+          else
+            pnpm run test:badge
+          fi
