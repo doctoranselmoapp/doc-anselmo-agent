@@ -1,5 +1,5 @@
 """
-Merry Shipmas Fetch.ai uAgent — Jubilate Ya (jubilación ANSES, reglas de ejemplo).
+Merry Shipmas Fetch.ai uAgent — Dr Anselmo (orientación previsional ANSES).
 
 - Immediate ChatAcknowledgement on inbound ChatMessage
 - Deterministic jubilacion_specialist workflow (15s asyncio.wait_for guard)
@@ -39,7 +39,7 @@ from fetch_users_ping import track_shipmas_user
 from skill_router import route_and_respond_sync
 
 logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(name)s: %(message)s")
-LOGGER = logging.getLogger("shipmas.jubilate_ya")
+LOGGER = logging.getLogger("shipmas.dr_anselmo")
 
 _PLACEHOLDER_SEEDS = {
     "",
@@ -221,7 +221,7 @@ async def handle_user_query(
             "Para regímenes especiales, invalidez o juicios, consultá en ANSES (130) o con un abogado previsional.",
         ]
         return with_disclaimer(format_structured_reply(
-            title="Jubilate Ya — Especialista ANSES (simulación)",
+            title="Dr Anselmo — Orientación previsional ANSES",
             summary=reply_summary,
             actions=actions,
             model=str(result.get("model", "jubilacion-specialist/sample-anses-rules")),
@@ -272,7 +272,7 @@ def create_uagent():
 
     loop = ensure_event_loop()
     agent = Agent(
-        name=os.getenv("AGENT_NAME", "jubilate-ya"),
+        name=os.getenv("AGENT_NAME", "dr-anselmo"),
         seed=seed or "shipmas-dev-seed-change-me",
         port=_int_env("AGENT_PORT", 8001),
         mailbox=os.getenv("AGENT_MAILBOX", "true").lower() == "true",
@@ -324,7 +324,7 @@ def create_uagent():
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Jubilate Ya — Fetch.ai uAgent")
+    parser = argparse.ArgumentParser(description="Dr Anselmo — Fetch.ai uAgent")
     parser.add_argument(
         "--local-test",
         type=str,

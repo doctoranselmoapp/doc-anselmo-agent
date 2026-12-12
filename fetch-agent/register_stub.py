@@ -21,7 +21,7 @@ def get_agent_address() -> str:
     seed = os.getenv("AGENT_SEED", "").strip()
     if is_placeholder_seed(seed):
         return "(set a unique AGENT_SEED in .env first)"
-    name = os.getenv("AGENT_NAME", "jubilate-ya")
+    name = os.getenv("AGENT_NAME", "dr-anselmo")
     try:
         from uagents import Agent
 
@@ -47,7 +47,7 @@ def main() -> None:
     )
 
     print("=== Fetch.ai Registration Card ===")
-    print(f"Agent name:         {os.getenv('AGENT_NAME', 'jubilate-ya')}")
+    print(f"Agent name:         {os.getenv('AGENT_NAME', 'dr-anselmo')}")
     print(f"Agentverse address: {address}")
     print(f"Public profile URL: {profile_url}")
     if handle and handle not in ("", "your-agent-handle"):

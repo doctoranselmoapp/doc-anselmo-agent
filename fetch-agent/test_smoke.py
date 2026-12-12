@@ -1,4 +1,4 @@
-"""Offline tests for Jubilate Ya (specialist + agent handler + telemetry)."""
+"""Offline tests for Dr Anselmo (specialist + agent handler + telemetry)."""
 
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ class _MockServer:
         self._server.server_close()
 
 
-class JubilateYaTests(unittest.TestCase):
+class DrAnselmoTests(unittest.TestCase):
     def setUp(self) -> None:
         agent.reset_history()
         self.mock = _MockServer()
@@ -123,7 +123,7 @@ class JubilateYaTests(unittest.TestCase):
                 sla_seconds=5.0,
             )
         )
-        self.assertIn("Jubilate Ya", reply)
+        self.assertIn("Dr Anselmo", reply)
         self.assertIn("status:", reply)
         self.assertEqual(len(self.mock.ingest_calls), 1)
         ping = self.mock.ingest_calls[0]

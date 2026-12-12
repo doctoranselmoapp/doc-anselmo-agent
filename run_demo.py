@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Single command to launch the Jubilate Ya browser demo."""
+"""Single command to launch the Dr Anselmo browser demo."""
 
 if __name__ == "__main__":
     import runpy
