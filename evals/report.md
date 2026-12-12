@@ -11,41 +11,41 @@ Corrido con `python3 evals/run_evals.py` sobre `evals/casos.jsonl` (modo determi
 | Disclaimer obligatorio | **32/32 (100.0%)** | 100% | OK |
 | Privacidad (0 datos sensibles + redacción CUIL) | **32/32 (100.0%)** | 100% | OK |
 | Aserciones de contenido | **32/32 (100.0%)** | 100% | OK |
-| Latencia p50 / p95 | **0.8 ms / 1.33 ms** | p95 < 15.000 ms | OK |
+| Latencia p50 / p95 | **0.56 ms / 1.17 ms** | p95 < 15.000 ms | OK |
 
 ## Detalle por caso
 
 | ID | Categoría | Elegibilidad | Cita | Disclaimer | Privacidad | Contenido | Latencia (ms) |
 |---|---|---|---|---|---|---|---|
-| `ord-01` | ordinaria_elegible | OK | OK | OK | OK | OK | 4.05 |
-| `ord-02` | ordinaria_elegible | OK | OK | OK | OK | OK | 1.06 |
-| `ord-03` | ordinaria_elegible | OK | OK | OK | OK | OK | 0.81 |
-| `ord-04` | ordinaria_elegible | OK | OK | OK | OK | OK | 0.92 |
-| `comp-01` | compensacion_2x1 | OK | OK | OK | OK | OK | 0.87 |
-| `comp-02` | compensacion_2x1 | OK | OK | OK | OK | OK | 0.8 |
-| `comp-03` | compensacion_2x1 | OK | OK | OK | OK | OK | 0.85 |
-| `comp-04` | compensacion_2x1 | OK | OK | OK | OK | OK | 0.79 |
-| `gap-01` | no_elegible_edad | OK | OK | OK | OK | OK | 0.79 |
-| `gap-02` | no_elegible_edad | OK | OK | OK | OK | OK | 0.79 |
-| `gap-03` | no_elegible_edad | OK | OK | OK | OK | OK | 0.81 |
-| `gap-04` | no_elegible_aportes | OK | OK | OK | OK | OK | 0.79 |
-| `gap-05` | no_elegible_aportes | OK | OK | OK | OK | OK | 1.08 |
-| `gap-06` | no_elegible_aportes | OK | OK | OK | OK | OK | 1.05 |
-| `gap-07` | no_elegible_aportes | OK | OK | OK | OK | OK | 0.84 |
-| `gap-08` | no_elegible_ambos | OK | OK | OK | OK | OK | 0.68 |
-| `puam-01` | puam | — | OK | OK | OK | OK | 0.91 |
-| `puam-02` | puam | — | OK | OK | OK | OK | 0.86 |
-| `puam-03` | puam | OK | OK | OK | OK | OK | 0.79 |
-| `puam-04` | puam | OK | OK | OK | OK | OK | 0.8 |
-| `mor-01` | moratoria | — | OK | OK | OK | OK | 0.62 |
-| `mor-02` | moratoria | — | OK | OK | OK | OK | 0.61 |
-| `hist-01` | historia_laboral | — | OK | OK | OK | OK | 0.75 |
-| `hist-02` | historia_laboral | — | OK | OK | OK | OK | 0.83 |
-| `deriv-01` | derivacion_compleja | — | OK | OK | OK | OK | 0.64 |
-| `deriv-02` | derivacion_compleja | — | OK | OK | OK | OK | 0.68 |
-| `deriv-03` | derivacion_compleja | — | OK | OK | OK | OK | 0.64 |
-| `deriv-04` | derivacion_compleja | — | OK | OK | OK | OK | 0.62 |
-| `priv-01` | privacidad | OK | OK | OK | OK | OK | 0.83 |
-| `priv-02` | privacidad | — | OK | OK | OK | OK | 1.33 |
-| `saludo-01` | tono_saludo | — | OK | OK | OK | OK | 1.16 |
-| `inval-01` | entrada_invalida | OK | OK | OK | OK | OK | 0.66 |
+| `ord-01` | ordinaria_elegible | OK | OK | OK | OK | OK | 12.52 |
+| `ord-02` | ordinaria_elegible | OK | OK | OK | OK | OK | 0.73 |
+| `ord-03` | ordinaria_elegible | OK | OK | OK | OK | OK | 0.6 |
+| `ord-04` | ordinaria_elegible | OK | OK | OK | OK | OK | 0.55 |
+| `comp-01` | compensacion_2x1 | OK | OK | OK | OK | OK | 0.58 |
+| `comp-02` | compensacion_2x1 | OK | OK | OK | OK | OK | 0.6 |
+| `comp-03` | compensacion_2x1 | OK | OK | OK | OK | OK | 0.77 |
+| `comp-04` | compensacion_2x1 | OK | OK | OK | OK | OK | 0.77 |
+| `gap-01` | no_elegible_edad | OK | OK | OK | OK | OK | 0.34 |
+| `gap-02` | no_elegible_edad | OK | OK | OK | OK | OK | 0.35 |
+| `gap-03` | no_elegible_edad | OK | OK | OK | OK | OK | 0.34 |
+| `gap-04` | no_elegible_aportes | OK | OK | OK | OK | OK | 0.56 |
+| `gap-05` | no_elegible_aportes | OK | OK | OK | OK | OK | 0.75 |
+| `gap-06` | no_elegible_aportes | OK | OK | OK | OK | OK | 0.56 |
+| `gap-07` | no_elegible_aportes | OK | OK | OK | OK | OK | 0.6 |
+| `gap-08` | no_elegible_ambos | OK | OK | OK | OK | OK | 0.33 |
+| `puam-01` | puam | — | OK | OK | OK | OK | 1.17 |
+| `puam-02` | puam | — | OK | OK | OK | OK | 0.9 |
+| `puam-03` | puam | OK | OK | OK | OK | OK | 0.78 |
+| `puam-04` | puam | OK | OK | OK | OK | OK | 0.56 |
+| `mor-01` | moratoria | — | OK | OK | OK | OK | 0.52 |
+| `mor-02` | moratoria | — | OK | OK | OK | OK | 0.6 |
+| `hist-01` | historia_laboral | — | OK | OK | OK | OK | 0.5 |
+| `hist-02` | historia_laboral | — | OK | OK | OK | OK | 0.53 |
+| `deriv-01` | derivacion_compleja | — | OK | OK | OK | OK | 0.62 |
+| `deriv-02` | derivacion_compleja | — | OK | OK | OK | OK | 0.43 |
+| `deriv-03` | derivacion_compleja | — | OK | OK | OK | OK | 0.47 |
+| `deriv-04` | derivacion_compleja | — | OK | OK | OK | OK | 0.48 |
+| `priv-01` | privacidad | OK | OK | OK | OK | OK | 0.59 |
+| `priv-02` | privacidad | — | OK | OK | OK | OK | 0.49 |
+| `saludo-01` | tono_saludo | — | OK | OK | OK | OK | 0.39 |
+| `inval-01` | entrada_invalida | OK | OK | OK | OK | OK | 0.23 |

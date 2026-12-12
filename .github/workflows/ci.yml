@@ -41,6 +41,7 @@ jobs:
           (cd fetch-agent && python3 test_llm_client.py)
           (cd fetch-agent && python3 test_skills.py)
           (cd fetch-agent && python3 test_disclaimer.py)
+          (cd fetch-agent && python3 test_tone_and_context.py)
           python3 tests/test_preflight_submission.py
           python3 tests/test_luxor_tools.py
           if [ -f evals/run_evals.py ]; then python3 evals/run_evals.py --ci; fi

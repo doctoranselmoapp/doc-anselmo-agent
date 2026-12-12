@@ -119,7 +119,7 @@ def _read_age(t: str) -> tuple[int | None, bool]:
         r"\bde\s+(\d{1,3})\s+anos" + not_aportes,
         r"\bcon\s+(\d{1,3})\s+anos(?!\s+(?:de\s+aporte|aportad|frente|en\s|como|trabaj|de\s+servicio))",
         r"\b(\d{1,3})\s+anos\s*(?:,|\.|$|y\s+(?:tengo|soy))",
-        r"\btengo\s+(\d{2,3})\b(?!\s*(?:hij|de\s+aporte))",
+        r"\btengo\s+(\d{2,3})\b(?!\s*(?:hij|anos\s+(?:de\s+aporte|aportad|frente|como|trabaj|de\s+servicio|de\s+antiguedad|de\s+trabajo)|de\s+aporte|aport))",
         r"\b(\d{2,3})\s+anos\b" + not_aportes.replace("|de\\s+trabajo", "|de\\s+trabajo|en\\s|de\\s+cotiz"),
     ]
     for pat in pats:

@@ -121,7 +121,16 @@ class SpecialistToolTests(unittest.TestCase):
         agent.reset_history()
 
     def test_success_estructurado(self):
-        reply = run(agent.handle_user_query(EXAMPLE, sender="agent1qsuccess", track_usage=False))
+        # Respuesta normal: concisa, directa y en voseo (Issue #75)
+        concise = run(agent.handle_user_query(EXAMPLE, sender="agent1qconcise", track_usage=False))
+        for needle in ("**Todavía no.**", "unos 2,5 año(s) de aportes", "Tareas de cuidado", "Moratoria de la Ley 24.476",
+                       "Res. ANSES 327/2026", "https://www.argentina.gob.ar/", CONTINUE_URL,
+                       "status: completed_with_alternate", "tool: anselmo_rules_engine"):
+            self.assertIn(needle, concise)
+        self.assertLessEqual(len(concise.split()), 180)
+
+        # Pedido de detalle: devuelve el desglose completo en 5 secciones
+        reply = run(agent.handle_user_query(EXAMPLE + " Dame el paso a paso y documentos.", sender="agent1qsuccess", track_usage=False))
         for needle in ("1. ¿Te podés jubilar?", "2. Qué te falta", "3. Mejores estrategias", "4. Documentos para llevar", "5. Próximo paso",
                        "unos 2,5 año(s) de aportes", "tareas de cuidado", "Moratoria de la Ley 24.476", "Res. ANSES 327/2026", "$ 363.037,36",
                        "Fuentes", "https://www.argentina.gob.ar/", CONTINUE_URL, "status: completed_with_alternate", "tool: anselmo_rules_engine"):
@@ -185,7 +194,7 @@ class SpecialistToolTests(unittest.TestCase):
         reply = run(agent.handle_user_query(EXAMPLE, sender="agent1qsla", sla_seconds=0.2, worker=slow_worker, track_usage=False))
         self.assertLess(__import__("time").perf_counter() - t0, 2.0)
         self.assertIn("status: fallback_timeout", reply)
-        self.assertIn("1. ¿Te podés jubilar?", reply)  # el motor determinístico responde igual
+        self.assertIn("**Todavía no.**", reply)  # el motor determinístico responde igual
         del started
 
     def test_error_del_worker_no_cuelga(self):
@@ -242,7 +251,7 @@ class LlmEnrichmentTests(unittest.TestCase):
             t0 = time.perf_counter()
             reply = run(agent.handle_user_query(EXAMPLE, sender="agent1qslowllm", track_usage=False))
         self.assertLess(time.perf_counter() - t0, 4.0)
-        self.assertIn("1. ¿Te podés jubilar?", reply)
+        self.assertIn("**Todavía no.**", reply)
         self.assertNotIn("En palabras simples", reply)
 
 
@@ -273,7 +282,7 @@ class ChatProtocolTests(unittest.TestCase):
         self.assertIsInstance(sent[0][1], chat_mod.ChatAcknowledgement)
         self.assertEqual(sent[0][1].acknowledged_msg_id, msg.msg_id)
         self.assertIsInstance(sent[1][1], chat_mod.ChatMessage)
-        self.assertIn("1. ¿Te podés jubilar?", sent[1][1].content[0].text)
+        self.assertIn("**Todavía no.**", sent[1][1].content[0].text)
         track.assert_called_once_with("agent1qjudge")
 
     def test_frame_de_sesion_solo_recibe_ack_y_no_trackea(self):
@@ -380,7 +389,7 @@ class HostedBundleTests(unittest.TestCase):
             env = {k: v for k, v in os.environ.items() if k not in ("GROQ_API_KEY", "MS_PROJECT_ID", "MS_INGEST_KEY")}
             proc = subprocess.run([sys.executable, str(out), "--local-test", EXAMPLE], capture_output=True, text=True, cwd=tmp, env=env, timeout=30)
         self.assertEqual(proc.returncode, 0, proc.stderr[-500:])
-        self.assertIn("1. ¿Te podés jubilar?", proc.stdout)
+        self.assertIn("**Todavía no.**", proc.stdout)
         self.assertIn("Res. ANSES 327/2026", proc.stdout)
 
 
