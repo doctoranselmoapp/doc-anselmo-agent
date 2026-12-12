@@ -1,77 +1,63 @@
-"""Disclaimer, privacy guardrails, and complex-case referrals for Dr Anselmo.
+"""Aviso legal y de privacidad de Dr Anselmo, en un solo lugar.
 
-Single source of truth for user-facing legal/privacy notices across the uAgent,
-Agentverse profile, browser demo, landing, and automated tests (Issue #11).
+Todas las respuestas del agente pasan por `with_disclaimer()` en `agent.py`.
+La demo del navegador y el README usan los mismos textos. Si cambia el aviso,
+se cambia acá.
 """
 
 from __future__ import annotations
 
-import re
+# Etiqueta visible mientras las reglas sean simuladas o no estén verificadas contra ANSES.
+SAMPLE_DATA_LABEL = "Datos de ejemplo (simulados, sin verificar contra ANSES)"
 
-SHORT_DISCLAIMER = (
+# Texto corto para el agente y para el pie de cada respuesta.
+DISCLAIMER_SHORT = (
     "Dr Anselmo te da una orientación inicial sobre jubilación en Argentina. "
-    "No es asesoramiento legal ni reemplaza a ANSES ni a un abogado previsional. "
-    "Los requisitos y montos pueden cambiar: confirmalos siempre en anses.gob.ar."
+    "No es asesoramiento legal ni previsional, y no reemplaza a ANSES ni a un abogado previsional. "
+    "Los requisitos y montos pueden cambiar: confirmalos siempre en https://www.anses.gob.ar."
 )
 
-SAMPLE_DATA_BADGE = "Simulado / datos de ejemplo — verificar en ANSES"
-
-PRIVACY_NOTICE = (
-    "Privacidad: nunca te voy a pedir tu Clave de la Seguridad Social, "
-    "tu CUIL completo ni fotos de tu DNI. Solo necesito tu edad, sexo registrado, "
-    "años de aportes aproximados y situación general."
+# Privacidad: qué pide y qué no pide el agente.
+PRIVACY_NOTE = (
+    "Privacidad: Dr Anselmo nunca te va a pedir la clave de la Seguridad Social, tu CUIL completo "
+    "ni fotos del DNI. Solo necesita tu edad, tu sexo registrado, tus años de aportes aproximados "
+    "y tu situación."
 )
 
-COMPLEX_CASE_REFERRAL = (
-    "Para casos complejos (regímenes especiales como docentes o tareas insalubres, "
-    "retiro por invalidez, pensiones o juicios previsionales), consultá directamente "
-    "en ANSES (línea gratuita 130 o anses.gob.ar) o con un abogado previsional."
+# Derivación para casos complejos.
+REFERRAL_NOTE = (
+    "Si tu caso es complejo (régimen especial, invalidez o un juicio), consultá a ANSES "
+    "llamando al 130 o a un abogado previsional."
 )
 
-SENSITIVE_INPUT_WARNING = (
-    "Por tu seguridad, no hace falta que compartas tu CUIL completo, "
-    "Clave de la Seguridad Social ni fotos de tu DNI. "
-    "Con tu edad, sexo registrado y años aproximados de aportes alcanza para orientarte."
+# Bloque que se agrega al final de cada respuesta del agente.
+AGENT_FOOTER = "\n".join(
+    [
+        "---",
+        f"**{SAMPLE_DATA_LABEL}.** {DISCLAIMER_SHORT}",
+        f"_{PRIVACY_NOTE}_",
+        f"_{REFERRAL_NOTE}_",
+    ]
 )
 
-AGENTVERSE_PROFILE_DISCLAIMER = f"""## Aviso importante y privacidad
-- **Orientación inicial:** {SHORT_DISCLAIMER}
-- **Estado de los datos:** Mientras queden reglas o montos sin confirmación final, cada respuesta lleva la etiqueta visible **«datos de ejemplo»**.
-- **{PRIVACY_NOTICE}**
-- **Casos complejos:** {COMPLEX_CASE_REFERRAL}
+# Texto largo para la landing, la demo y el README (Markdown).
+DISCLAIMER_LONG = f"""**Aviso importante**
+
+{DISCLAIMER_SHORT}
+
+- **{SAMPLE_DATA_LABEL}:** mientras las reglas no estén verificadas contra ANSES, cada respuesta lleva la etiqueta «{SAMPLE_DATA_LABEL}». Tomalas como una simulación, no como un cálculo oficial.
+- {PRIVACY_NOTE}
+- **Qué guardamos:** el agente mantiene en memoria, solo mientras corre, los últimos mensajes de cada conversación (hasta 4 idas y vueltas, durante 30 minutos como máximo) para seguir el hilo. No los escribe en disco.
+- **Qué compartimos:** si la telemetría de Merry Shipmas está configurada, se envía un identificador anónimo de quien escribe (un hash de la dirección del agente que pregunta). No se envía el texto de la conversación.
+- {REFERRAL_NOTE}
 """
 
-_CUIL_REGEX = re.compile(r"\b(?:20|23|24|27|30|33|34)[-\s]?\d{8}[-\s]?\d\b")
-_SENSITIVE_KEYWORDS_REGEX = re.compile(
-    r"\b(clave\s+de\s+la\s+seguridad\s+social|clave\s+fiscal|mi\s+cuil\s+es|foto\s+del?\s+dni|contrase[nñ]a\s+de\s+anses)\b",
-    re.IGNORECASE,
-)
-
-_COMPLEX_CASE_REGEX = re.compile(
-    r"\b("
-    r"docente|docentes|insalubre|insalubres|diferencial|diferenciales|"
-    r"r[eé]gimen\s+especial|reg[ií]menes\s+especiales|"
-    r"invalidez|discapacidad|retiro\s+por\s+invalidez|"
-    r"juicio|juicios|reajuste|demanda|amparo|"
-    r"pensi[oó]n\s+por\s+fallecimiento|viudez|"
-    r"servicio\s+dom[eé]stico|casas\s+particulares|"
-    r"fuerzas\s+armadas|polic[ií]a|magistrado|investigador|rural|agrario|construcci[oó]n"
-    r")\b",
-    re.IGNORECASE,
-)
+_MARKER = SAMPLE_DATA_LABEL
 
 
-def contains_sensitive_data(text: str) -> bool:
-    """Detect if user input looks like it includes a CUIL or sensitive credential."""
-    raw = text or ""
-    return bool(_CUIL_REGEX.search(raw) or _SENSITIVE_KEYWORDS_REGEX.search(raw))
-
-
-def redact_sensitive_data(text: str) -> str:
-    """Mask CUIL-like numbers before storing conversation turns in memory."""
-    return _CUIL_REGEX.sub("[CUIL-OMITIDO]", text or "")
-
-
-def needs_complex_referral(text: str) -> bool:
-    """Detect complex retirement cases that should be referred to ANSES 130 or a lawyer."""
-    return bool(_COMPLEX_CASE_REGEX.search(text or ""))
+def with_disclaimer(reply: str) -> str:
+    """Agrega el aviso al final de una respuesta del agente, una sola vez."""
+    text = (reply or "").rstrip()
+    if not text or _MARKER in text:
+        return text
+    return f"{text}\n\n{AGENT_FOOTER}"

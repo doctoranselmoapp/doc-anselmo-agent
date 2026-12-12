@@ -12,38 +12,36 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from disclaimer import COMPLEX_CASE_REFERRAL, PRIVACY_NOTICE, SAMPLE_DATA_BADGE, SHORT_DISCLAIMER
+from disclaimer import (
+    DISCLAIMER_SHORT,
+    PRIVACY_NOTE,
+    REFERRAL_NOTE,
+    SAMPLE_DATA_LABEL,
+    with_disclaimer,
+)
 from jubilacion_specialist import evaluate_case, parse_user_fields, parse_user_text
 
 DEFAULT_PORT = 8765
 
-HTML = f"""<!DOCTYPE html>
+HTML_TEMPLATE = """<!DOCTYPE html>
 <html lang="es-AR">
 <head>
   <meta charset="utf-8" />
   <title>Dr Anselmo — Simulación ANSES</title>
   <style>
-    body {{ font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }}
-    h1 {{ font-size: 1.5rem; margin-bottom: 0.25rem; }}
-    label {{ display: block; margin-top: 0.75rem; font-weight: 600; }}
-    input, select, textarea {{ width: 100%; padding: 0.5rem; margin-top: 0.25rem; box-sizing: border-box; }}
-    button {{ margin-top: 1rem; padding: 0.6rem 1.2rem; font-size: 1rem; cursor: pointer; }}
-    #out {{ margin-top: 1.5rem; padding: 1rem; background: #f4f4f5; border-radius: 8px; white-space: pre-wrap; }}
-    .notice {{ background: #fef3c7; color: #78350f; padding: 0.85rem 1rem; border-radius: 8px; font-size: 0.92rem; margin: 1rem 0; }}
-    .privacy {{ background: #eff6ff; color: #1e3a8a; padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.9rem; margin: 0.75rem 0; }}
-    .badge {{ display: inline-block; background: #fde68a; color: #78350f; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.8rem; }}
-    footer {{ margin-top: 2rem; font-size: 0.85rem; color: #4b5563; }}
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.4rem; }
+    label { display: block; margin-top: 0.75rem; font-weight: 600; }
+    input, select, textarea { width: 100%; padding: 0.5rem; margin-top: 0.25rem; box-sizing: border-box; }
+    button { margin-top: 1rem; padding: 0.6rem 1.2rem; font-size: 1rem; cursor: pointer; }
+    #out { margin-top: 1.5rem; padding: 1rem; background: #f4f4f5; border-radius: 8px; white-space: pre-wrap; }
+    .warn { color: #92400e; font-size: 0.9rem; }
+    .aviso { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e4e4e7; color: #52525b; font-size: 0.85rem; }
   </style>
 </head>
 <body>
-  <h1>Dr Anselmo</h1>
-  <span class="badge">{SAMPLE_DATA_BADGE}</span>
-  <div class="notice">
-    <strong>Aviso importante:</strong> {SHORT_DISCLAIMER}
-  </div>
-  <div class="privacy">
-    {PRIVACY_NOTICE}
-  </div>
+  <h1>Jubilate Ya</h1>
+  <p class="warn"><strong>__SAMPLE_LABEL__.</strong> __DISCLAIMER_SHORT__</p>
   <form id="f">
     <label>Edad (años)</label>
     <input name="age" type="number" value="63" min="18" max="110" />
@@ -59,8 +57,10 @@ HTML = f"""<!DOCTYPE html>
     <button type="submit">Simular</button>
   </form>
   <div id="out">Hacé clic en Simular para ver el resultado.</div>
-  <footer>
-    <p>{COMPLEX_CASE_REFERRAL}</p>
+  <footer class="aviso">
+    <p>__PRIVACY__</p>
+    <p>__REFERRAL__</p>
+    <p>Qué guardamos: esta demo local no guarda tus datos; se procesan en tu computadora para armar la respuesta.</p>
   </footer>
   <script>
     document.getElementById('f').addEventListener('submit', async (e) => {{
@@ -80,6 +80,20 @@ HTML = f"""<!DOCTYPE html>
 </body>
 </html>
 """
+
+
+HTML = (
+    HTML_TEMPLATE.replace("__SAMPLE_LABEL__", SAMPLE_DATA_LABEL)
+    .replace("__DISCLAIMER_SHORT__", DISCLAIMER_SHORT)
+    .replace("__PRIVACY__", PRIVACY_NOTE)
+    .replace("__REFERRAL__", REFERRAL_NOTE)
+)
+
+
+def _with_footer(result: dict) -> dict:
+    out = dict(result)
+    out["text"] = with_disclaimer(str(out.get("text", "")))
+    return out
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -111,10 +125,10 @@ class Handler(BaseHTTPRequestHandler):
         if prompt:
             case, err = parse_user_text(prompt)
             if err:
-                out = {"text": err, "ok": False}
+                out = {"text": with_disclaimer(err), "ok": False}
             else:
                 assert case is not None
-                out = evaluate_case(case)
+                out = _with_footer(evaluate_case(case))
         else:
             try:
                 age = int(payload["age"])
@@ -122,7 +136,7 @@ class Handler(BaseHTTPRequestHandler):
                 contrib = float(payload["contributions"])
             except (KeyError, TypeError, ValueError):
                 out = {
-                    "text": "Datos inválidos. Completá edad, género y aportes.",
+                    "text": with_disclaimer("Datos inválidos. Completá edad, género y aportes."),
                     "ok": False,
                 }
             else:
@@ -132,10 +146,10 @@ class Handler(BaseHTTPRequestHandler):
                     contribution_years=contrib,
                 )
                 if err:
-                    out = {"text": err, "ok": False}
+                    out = {"text": with_disclaimer(err), "ok": False}
                 else:
                     assert case is not None
-                    out = evaluate_case(case)
+                    out = _with_footer(evaluate_case(case))
 
         body = json.dumps(out, ensure_ascii=False).encode("utf-8")
         self.send_response(200)
