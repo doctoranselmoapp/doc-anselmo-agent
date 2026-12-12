@@ -1,4 +1,4 @@
-"""Browser demo for Jubilate Ya (stdlib HTTP server, no login)."""
+"""Browser demo for Dr Anselmo (stdlib HTTP server, no login)."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   </style>
 </head>
 <body>
-  <h1>Jubilate Ya</h1>
+  <h1>Dr Anselmo</h1>
   <p class="warn"><strong>__SAMPLE_LABEL__.</strong> __DISCLAIMER_SHORT__</p>
   <form id="f">
     <label>Edad (años)</label>
@@ -164,7 +164,7 @@ def main() -> None:
     if len(sys.argv) > 1:
         port = int(sys.argv[1])
     server = HTTPServer(("127.0.0.1", port), Handler)
-    print(f"Jubilate Ya demo: http://127.0.0.1:{port}/")
+    print(f"Dr Anselmo demo: http://127.0.0.1:{port}/")
     server.serve_forever()
 
 

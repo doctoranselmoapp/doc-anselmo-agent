@@ -43,7 +43,7 @@ def main() -> None:
     live = address.startswith("agent1")
     profile_url = f"https://agentverse.ai/agents/details/{address}/profile" if live else "(derived once AGENT_SEED is set and requirements.txt is installed)"
 
-    print("=== Dr Anselmo: Fetch.ai Registration Card ===")
+    print("=== Fetch.ai Registration Card ===")
     print(f"Agent name:         {os.getenv('AGENT_NAME', 'dr-anselmo')}")
     print(f"Agentverse address: {address}")
     print(f"Public profile URL: {profile_url}")
