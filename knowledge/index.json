@@ -1,0 +1,230 @@
+{
+  "schema_version": "1.0",
+  "page_count": 12,
+  "pages": [
+    {
+      "slug": "haber-minimo",
+      "path": "montos/haber-minimo.md",
+      "type": "monto",
+      "titulo": "Haber mínimo, PUAM, PBU y tope máximo — Diciembre 2026 (Res. ANSES 327/2026)",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-327-2026-432767/texto",
+      "articulos": "Resolución ANSES 327/2026, Arts. 1, 2, 3, 4, 5",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Luigi (@luigimdpdev)",
+      "vigente": "sí",
+      "wikilinks": [
+        "decreto-274-2024-movilidad",
+        "jubilacion-ordinaria",
+        "ley-27260-puam",
+        "ley-27705"
+      ],
+      "summary": "Según la **Resolución ANSES 327/2026** (publicada en Boletín Oficial el 01/12/2026), los valores previsionales se actualizaron un **2,17%** (variación del IPC INDEC de octubre de 2026, conforme decreto-274-2024-movilidad)."
+    },
+    {
+      "slug": "decreto-274-2024-movilidad",
+      "path": "normas/decreto-274-2024-movilidad.md",
+      "type": "norma",
+      "titulo": "Decreto 274/2024 — Fórmula de movilidad jubilatoria mensual por IPC",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/decreto-274-2024-397542/texto",
+      "articulos": "Decreto 274/2024, Arts. 1, 2, 4; Ley 24.241, Art. 32",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Luigi (@luigimdpdev)",
+      "vigente": "sí",
+      "wikilinks": [
+        "haber-minimo",
+        "ley-24241",
+        "ley-27260-puam"
+      ],
+      "summary": "El **Decreto 274/2024** (publicado en el Boletín Oficial el 25/03/2024) cambió el artículo 32 de la ley-24241 para definir cómo aumentan las jubilaciones y pensiones de ANSES."
+    },
+    {
+      "slug": "decreto-475-2021-tareas-cuidado",
+      "path": "normas/decreto-475-2021-tareas-cuidado.md",
+      "type": "norma",
+      "titulo": "Decreto 475/2021 — Reconocimiento de Aportes por Tareas de Cuidado",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/decreto-475-2021-352052/texto",
+      "articulos": "Decreto 475/2021, Art. 1 (incorpora Art. 22 bis a la Ley 24.241)",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Luigi (@luigimdpdev)",
+      "vigente": "sí",
+      "wikilinks": [
+        "alternativas-sin-aportes",
+        "iniciar-jubilacion",
+        "jubilacion-ordinaria",
+        "ley-24241",
+        "ley-27705"
+      ],
+      "summary": "El **Decreto 475/2021** incorporó el artículo 22 bis a la ley-24241 para reconocer años de servicio a mujeres y personas gestantes con edad jubilatoria (60 años o más) que tuvieron hijas o hijos y les faltan años para llegar a los 30 de la jubilacion-ordinaria."
+    },
+    {
+      "slug": "ley-24016-docentes",
+      "path": "normas/ley-24016-docentes.md",
+      "type": "norma",
+      "titulo": "Ley 24.016 — Régimen jubilatorio especial docente nacional",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-24016-411/texto",
+      "articulos": "Ley 24.016, Arts. 1, 3, 4; Decreto 137/2005",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Luigi (@luigimdpdev)",
+      "vigente": "sí",
+      "wikilinks": [
+        "iniciar-jubilacion",
+        "ley-24241",
+        "retiro-por-invalidez"
+      ],
+      "summary": "El personal docente de nivel inicial, primario, medio, técnico y superior no universitario que aporta al sistema nacional (ANSES) tiene un **régimen especial** distinto al régimen común de la ley-24241."
+    },
+    {
+      "slug": "ley-24241",
+      "path": "normas/ley-24241.md",
+      "type": "norma",
+      "titulo": "Ley 24.241 — Sistema Integrado de Jubilaciones y Pensiones (SIJP / SIPA)",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+      "articulos": "Arts. 17, 19, 32, 34, 48, 49, 95",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Luigi (@luigimdpdev)",
+      "vigente": "sí",
+      "wikilinks": [
+        "alternativas-sin-aportes",
+        "decreto-274-2024-movilidad",
+        "haber-minimo",
+        "iniciar-jubilacion",
+        "jubilacion-ordinaria",
+        "retiro-por-invalidez"
+      ],
+      "summary": "La **Ley 24.241** es la norma principal que fija las reglas de la jubilación común (el régimen general) en ANSES."
+    },
+    {
+      "slug": "ley-27260-puam",
+      "path": "normas/ley-27260-puam.md",
+      "type": "norma",
+      "titulo": "Ley 27.260 — Pensión Universal para el Adulto Mayor (PUAM)",
+      "fuente_url": "https://www.argentina.gob.ar/servicio/tramitar-la-pension-universal-para-adulto-mayor-puam",
+      "articulos": "Ley 27.260, Arts. 13, 14, 15, 16",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Luigi (@luigimdpdev)",
+      "vigente": "sí",
+      "wikilinks": [
+        "alternativas-sin-aportes",
+        "decreto-274-2024-movilidad",
+        "haber-minimo",
+        "jubilacion-ordinaria",
+        "ley-24241",
+        "ley-27705"
+      ],
+      "summary": "La **PUAM** (creada por la Ley 27.260, Art. 13) es una prestación vitalicia para personas mayores que no llegan a reunir los 30 años de aportes para una jubilacion-ordinaria."
+    },
+    {
+      "slug": "ley-27705",
+      "path": "normas/ley-27705.md",
+      "type": "norma",
+      "titulo": "Ley 27.705 — Plan de Pago de Deuda Previsional (UPDP y UCAP)",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-27705-380615/texto",
+      "articulos": "Arts. 1, 2, 3, 4, 5, 6, 8, 9, 15, 16, 17, 18",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Luigi (@luigimdpdev)",
+      "vigente": "sí",
+      "wikilinks": [
+        "alternativas-sin-aportes",
+        "decreto-475-2021-tareas-cuidado",
+        "haber-minimo",
+        "historia-laboral",
+        "ley-24241",
+        "ley-27260-puam"
+      ],
+      "summary": "Mucha gente pregunta si «la moratoria terminó o sigue». La respuesta corta es que la **Ley 27.705 creó dos planes distintos** (Art. 2°), y hoy tienen distinta vigencia:"
+    },
+    {
+      "slug": "alternativas-sin-aportes",
+      "path": "reglas/alternativas-sin-aportes.md",
+      "type": "regla",
+      "titulo": "Alternativas cuando faltan años de aportes",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-27705-380615/texto",
+      "articulos": "Ley 24.241 (Art. 19); Ley 27.260 (Art. 13); Ley 27.705 (Arts. 4, 15-17); Decreto 475/2021",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Luigi (@luigimdpdev)",
+      "vigente": "sí",
+      "wikilinks": [
+        "decreto-475-2021-tareas-cuidado",
+        "haber-minimo",
+        "jubilacion-ordinaria",
+        "ley-24241",
+        "ley-27260-puam",
+        "ley-27705"
+      ],
+      "summary": "Si hoy no alcanzás los requisitos de la jubilacion-ordinaria, las alternativas reales y vigentes a diciembre de 2026 dependen de tu edad y situación:"
+    },
+    {
+      "slug": "jubilacion-ordinaria",
+      "path": "reglas/jubilacion-ordinaria.md",
+      "type": "regla",
+      "titulo": "Regla determinista — Jubilación ordinaria (régimen general Ley 24.241)",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+      "articulos": "Ley 24.241, Art. 19",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Luigi (@luigimdpdev)",
+      "vigente": "sí",
+      "wikilinks": [
+        "alternativas-sin-aportes",
+        "haber-minimo",
+        "iniciar-jubilacion",
+        "ley-24016-docentes",
+        "ley-24241",
+        "retiro-por-invalidez"
+      ],
+      "summary": "Esta es la regla determinista que usa el motor de **Dr Anselmo** para orientar sobre jubilación ordinaria en el régimen general (SIPA — relación de dependencia, autónomos y monotributistas)."
+    },
+    {
+      "slug": "historia-laboral",
+      "path": "tramites/historia-laboral.md",
+      "type": "tramite",
+      "titulo": "Consultar tu historia laboral y aportes en Mi ANSES",
+      "fuente_url": "https://www.argentina.gob.ar/servicio/consultar-tu-historia-laboral",
+      "articulos": "Ley 24.241, Art. 19 (acreditación de servicios con aportes)",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Luigi (@luigimdpdev)",
+      "vigente": "sí",
+      "wikilinks": [
+        "alternativas-sin-aportes",
+        "iniciar-jubilacion",
+        "jubilacion-ordinaria",
+        "ley-27705"
+      ],
+      "summary": "Antes de pedir turno para jubilarte, conviene revisar cuántos años de aportes tiene registrados ANSES a tu nombre."
+    },
+    {
+      "slug": "iniciar-jubilacion",
+      "path": "tramites/iniciar-jubilacion.md",
+      "type": "tramite",
+      "titulo": "Cómo iniciar el trámite de jubilación en ANSES",
+      "fuente_url": "https://www.argentina.gob.ar/servicio/tramitar-la-jubilacion-como-trabajador-en-relacion-de-dependencia",
+      "articulos": "Ley 24.241, Art. 19; Formulario PS 6.18",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Luigi (@luigimdpdev)",
+      "vigente": "sí",
+      "wikilinks": [
+        "decreto-475-2021-tareas-cuidado",
+        "historia-laboral",
+        "jubilacion-ordinaria",
+        "ley-24241"
+      ],
+      "summary": "Si ya cumplís los requisitos de la jubilacion-ordinaria, el trámite ante ANSES es **gratuito** y no necesita gestores."
+    },
+    {
+      "slug": "retiro-por-invalidez",
+      "path": "tramites/retiro-por-invalidez.md",
+      "type": "tramite",
+      "titulo": "Retiro por invalidez (Ley 24.241, Arts. 48 y 49)",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+      "articulos": "Ley 24.241, Arts. 48, 49, 50, 95; Decreto 460/1999",
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Luigi (@luigimdpdev)",
+      "vigente": "sí",
+      "wikilinks": [
+        "iniciar-jubilacion",
+        "ley-24016-docentes",
+        "ley-24241"
+      ],
+      "summary": "El **retiro por invalidez** protege a trabajadores (en relación de dependencia, autónomos o monotributistas) que sufren una incapacidad laboral grave antes de llegar a la edad jubilatoria."
+    }
+  ]
+}
