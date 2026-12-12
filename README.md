@@ -4,7 +4,7 @@
 
 Especialista **Fetch.ai / ASI:One** (Merry Shipmas) que simula si podés jubilarte en Argentina bajo reglas de **ejemplo** del régimen general (Ley 24.241): edad mínima (mujer 60 / hombre 65 en esta muestra) y **30 años de aportes**. Si no calificás, sugiere alternativas de muestra (seguir aportando, PUAM, moratoria).
 
-**Simulado / datos de ejemplo, verificar en ANSES.** No incluye montos de haber mínimo ni garantiza vigencia de moratorias.
+**Simulado / datos de ejemplo, verificar en ANSES.** Las reglas del régimen general, la PUAM, las moratorias y los montos de diciembre de 2026 ya están contrastados con fuentes oficiales (ver [Fuentes y base de conocimiento](#fuentes-y-base-de-conocimiento)), pero falta revisión humana y quedan puntos a confirmar, así que la etiqueta sigue.
 
 ## Aviso legal y privacidad
 
@@ -129,3 +129,12 @@ Cubren: elegible, entrada distinta, input inválido, alternativa si no elegible,
 ## Licencia
 
 Proyecto de hackathon / demo educativa.
+
+## Fuentes y base de conocimiento
+
+- [`knowledge/fuentes.md`](knowledge/fuentes.md): inventario de fuentes oficiales (ANSES, argentina.gob.ar, InfoLEG, Boletín Oficial) con URL, fecha de consulta y qué dato sale de cada una.
+- [`knowledge/`](knowledge/): una página corta por tema, con frontmatter (`fuente_url`, `articulos`, `verificado_el`, `vigente`) y `[[wikilinks]]`. Es lo que consulta el agente. No hay fine-tuning.
+- `python3 scripts/build_index.py`: arma `knowledge/index.json` y falla si falta una fuente o hay un wikilink roto (también corre dentro de `fetch-agent/test_smoke.py`).
+- `python3 scripts/check_sources.py`: vuelve a chequear que las URLs carguen (necesita red).
+- GBrain: `gbrain import knowledge --no-embed`.
+- `fetch-agent/data/sample_anses_rules.json` trae una planilla `verificacion` regla por regla (valor anterior, valor oficial, fuente, artículo, fecha, estado). El nombre no cambia a `anses_rules.json` hasta que todo esté verificado.

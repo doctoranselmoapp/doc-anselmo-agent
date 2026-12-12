@@ -1,0 +1,336 @@
+{
+  "pages": [
+    {
+      "slug": "fuentes",
+      "path": "fuentes.md",
+      "type": "inventario",
+      "titulo": "Inventario de fuentes oficiales de Dr Anselmo",
+      "fuente_url": "https://www.argentina.gob.ar/normativa",
+      "articulos": [
+        "ver tabla"
+      ],
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "vigente": "sí",
+      "fuentes_extra": [],
+      "links": [
+        "montos/bono-extraordinario",
+        "montos/haber-minimo",
+        "normas/ley-24241",
+        "normas/ley-24476-moratoria",
+        "normas/ley-27260-puam",
+        "normas/ley-27705",
+        "regimenes/actividades-especiales",
+        "reglas/jubilacion-ordinaria",
+        "tramites/historia-laboral",
+        "tramites/iniciar-jubilacion",
+        "tramites/retiro-por-invalidez",
+        "tramites/tareas-de-cuidado"
+      ]
+    },
+    {
+      "slug": "montos/bono-extraordinario",
+      "path": "montos/bono-extraordinario.md",
+      "type": "monto",
+      "titulo": "Bono Extraordinario Previsional: diciembre de 2026",
+      "fuente_url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/351018/20261130",
+      "articulos": [
+        "Decreto 1432/2026 arts. 1 a 5"
+      ],
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "vigente": "sí",
+      "fuentes_extra": [],
+      "links": [
+        "montos/haber-minimo"
+      ]
+    },
+    {
+      "slug": "montos/haber-minimo",
+      "path": "montos/haber-minimo.md",
+      "type": "monto",
+      "titulo": "Haber mínimo, máximo, PBU y PUAM: diciembre de 2026",
+      "fuente_url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201",
+      "articulos": [
+        "Res. ANSES 327/2026 arts. 1 a 5"
+      ],
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "vigente": "sí",
+      "fuentes_extra": [
+        "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-327-2026-432767"
+      ],
+      "links": [
+        "montos/bono-extraordinario",
+        "montos/movilidad",
+        "normas/ley-27260-puam"
+      ]
+    },
+    {
+      "slug": "montos/movilidad",
+      "path": "montos/movilidad.md",
+      "type": "monto",
+      "titulo": "Movilidad jubilatoria (DNU 274/2024)",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+      "articulos": [
+        "Ley 24.241 art. 32 y Anexo (texto según DNU 274/2024)"
+      ],
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "vigente": "sí",
+      "fuentes_extra": [
+        "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201"
+      ],
+      "links": [
+        "montos/haber-minimo",
+        "normas/ley-24241"
+      ]
+    },
+    {
+      "slug": "normas/ley-24241",
+      "path": "normas/ley-24241.md",
+      "type": "norma",
+      "titulo": "Ley 24.241: Sistema Integrado de Jubilaciones y Pensiones (régimen general)",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+      "articulos": [
+        "art. 19",
+        "art. 22 bis",
+        "art. 32",
+        "art. 125"
+      ],
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "vigente": "sí",
+      "fuentes_extra": [
+        "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm"
+      ],
+      "links": [
+        "montos/haber-minimo",
+        "montos/movilidad",
+        "normas/ley-24476-moratoria",
+        "normas/ley-27705",
+        "regimenes/actividades-especiales",
+        "reglas/jubilacion-ordinaria",
+        "tramites/iniciar-jubilacion",
+        "tramites/tareas-de-cuidado"
+      ]
+    },
+    {
+      "slug": "normas/ley-24476-moratoria",
+      "path": "normas/ley-24476-moratoria.md",
+      "type": "norma",
+      "titulo": "Ley 24.476: moratoria para aportes hasta septiembre de 1993",
+      "fuente_url": "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales",
+      "articulos": [
+        "Ley 24.476 art. 5",
+        "art. 6",
+        "Ley 27.260 art. 21"
+      ],
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "vigente": "sí",
+      "fuentes_extra": [
+        "https://www.argentina.gob.ar/normativa/nacional/ley-24476-30341/actualizacion",
+        "https://www.argentina.gob.ar/normativa/nacional/ley-27260-263691/actualizacion"
+      ],
+      "links": [
+        "normas/ley-27705",
+        "reglas/moratorias-vigentes",
+        "tramites/tareas-de-cuidado"
+      ]
+    },
+    {
+      "slug": "normas/ley-27260-puam",
+      "path": "normas/ley-27260-puam.md",
+      "type": "norma",
+      "titulo": "Ley 27.260: Pensión Universal para el Adulto Mayor (PUAM)",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-27260-263691/actualizacion",
+      "articulos": [
+        "art. 13",
+        "art. 14",
+        "art. 15",
+        "art. 16 (texto según Ley 27.467)"
+      ],
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "vigente": "sí",
+      "fuentes_extra": [
+        "https://servicios.infoleg.gob.ar/infolegInternet/anexos/260000-264999/263691/norma.htm",
+        "https://www.argentina.gob.ar/servicio/tramitar-la-pension-universal-para-adulto-mayor-puam",
+        "https://www.argentina.gob.ar/justicia/derechofacil/leysimple/pension-universal-para-el-adulto-mayor",
+        "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201"
+      ],
+      "links": [
+        "montos/bono-extraordinario",
+        "montos/haber-minimo",
+        "reglas/jubilacion-ordinaria"
+      ]
+    },
+    {
+      "slug": "normas/ley-27705",
+      "path": "normas/ley-27705.md",
+      "type": "norma",
+      "titulo": "Ley 27.705: Plan de Pago de Deuda Previsional (moratoria 2023)",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-27705-380615/texto",
+      "articulos": [
+        "art. 3",
+        "art. 4",
+        "art. 5",
+        "art. 6",
+        "art. 12",
+        "art. 16",
+        "Res. ANSES 76/2023 Anexo punto 8"
+      ],
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "vigente": "no",
+      "fuentes_extra": [
+        "https://www.boletinoficial.gob.ar/detalleAviso/primera/282567/20230314",
+        "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-76-2023-381881/texto",
+        "https://www.argentina.gob.ar/normativa/nacional/ley-27705-380615/normas-modifican",
+        "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales"
+      ],
+      "links": [
+        "normas/ley-24476-moratoria",
+        "reglas/moratorias-vigentes"
+      ]
+    },
+    {
+      "slug": "regimenes/actividades-especiales",
+      "path": "regimenes/actividades-especiales.md",
+      "type": "regimen",
+      "titulo": "Regímenes especiales: docentes, construcción, rurales y otros",
+      "fuente_url": "https://www.argentina.gob.ar/servicio/obtener-una-jubilacion-por-actividades-especiales",
+      "articulos": [
+        "-"
+      ],
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "vigente": "sí",
+      "fuentes_extra": [],
+      "links": [
+        "reglas/jubilacion-ordinaria"
+      ]
+    },
+    {
+      "slug": "reglas/jubilacion-ordinaria",
+      "path": "reglas/jubilacion-ordinaria.md",
+      "type": "regla",
+      "titulo": "Regla: jubilación ordinaria (régimen general)",
+      "fuente_url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+      "articulos": [
+        "Ley 24.241 art. 19"
+      ],
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "vigente": "sí",
+      "fuentes_extra": [
+        "https://www.argentina.gob.ar/servicio/tramitar-la-jubilacion-como-trabajador-en-relacion-de-dependencia",
+        "https://www.anses.gob.ar/jubilaciones-y-pensiones/como-iniciar-mi-jubilacion"
+      ],
+      "links": [
+        "normas/ley-24241",
+        "reglas/moratorias-vigentes",
+        "tramites/tareas-de-cuidado"
+      ]
+    },
+    {
+      "slug": "reglas/moratorias-vigentes",
+      "path": "reglas/moratorias-vigentes.md",
+      "type": "regla",
+      "titulo": "Regla: qué moratorias ofrece el agente",
+      "fuente_url": "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales",
+      "articulos": [
+        "Ley 24.476",
+        "Ley 27.705 art. 4",
+        "Res. ANSES 76/2023 Anexo punto 8"
+      ],
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "vigente": "sí",
+      "fuentes_extra": [
+        "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-76-2023-381881/texto"
+      ],
+      "links": [
+        "normas/ley-24476-moratoria",
+        "normas/ley-27705",
+        "tramites/tareas-de-cuidado"
+      ]
+    },
+    {
+      "slug": "tramites/historia-laboral",
+      "path": "tramites/historia-laboral.md",
+      "type": "tramite",
+      "titulo": "Trámite: consultar tu historia laboral",
+      "fuente_url": "https://www.argentina.gob.ar/servicio/consultar-tu-historia-laboral",
+      "articulos": [
+        "-"
+      ],
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "vigente": "sí",
+      "fuentes_extra": [],
+      "links": [
+        "reglas/jubilacion-ordinaria",
+        "tramites/iniciar-jubilacion"
+      ]
+    },
+    {
+      "slug": "tramites/iniciar-jubilacion",
+      "path": "tramites/iniciar-jubilacion.md",
+      "type": "tramite",
+      "titulo": "Trámite: cómo iniciar la jubilación en ANSES",
+      "fuente_url": "https://www.anses.gob.ar/jubilaciones-y-pensiones/como-iniciar-mi-jubilacion",
+      "articulos": [
+        "Ley 24.241 art. 19"
+      ],
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "vigente": "sí",
+      "fuentes_extra": [
+        "https://www.argentina.gob.ar/servicio/tramitar-la-jubilacion-como-trabajador-en-relacion-de-dependencia",
+        "https://www.anses.gob.ar/mi-anses"
+      ],
+      "links": [
+        "regimenes/actividades-especiales",
+        "tramites/historia-laboral",
+        "tramites/tareas-de-cuidado"
+      ]
+    },
+    {
+      "slug": "tramites/retiro-por-invalidez",
+      "path": "tramites/retiro-por-invalidez.md",
+      "type": "tramite",
+      "titulo": "Retiro por invalidez",
+      "fuente_url": "https://www.argentina.gob.ar/servicio/obtener-el-retiro-por-invalidez",
+      "articulos": [
+        "-"
+      ],
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "vigente": "sí",
+      "fuentes_extra": [],
+      "links": []
+    },
+    {
+      "slug": "tramites/tareas-de-cuidado",
+      "path": "tramites/tareas-de-cuidado.md",
+      "type": "tramite",
+      "titulo": "Reconocimiento de aportes por tareas de cuidado (mujeres con hijos)",
+      "fuente_url": "https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado",
+      "articulos": [
+        "Ley 24.241 art. 22 bis (Decreto 475/2021)"
+      ],
+      "verificado_el": "2026-12-12",
+      "verificado_por": "Grok Bot (lectura de la fuente oficial; falta revisión humana)",
+      "vigente": "sí",
+      "fuentes_extra": [
+        "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion"
+      ],
+      "links": [
+        "normas/ley-24476-moratoria",
+        "reglas/jubilacion-ordinaria"
+      ]
+    }
+  ]
+}
