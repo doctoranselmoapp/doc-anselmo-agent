@@ -1,14 +1,19 @@
-# AGENTS.md — Dr Anselmo
+# AGENTS.md — cómo trabajamos en Dr Anselmo
 
-Guía de trabajo para agentes y colaboradores de **Dr Anselmo** (`doctoranselmoapp/doc-anselmo-agent`).
+Dr Anselmo es un agente especialista en jubilación en Argentina (ANSES), hecho con uAgents de Fetch.ai para Merry Shipmas. Equipo: Luigi y Leandro, más agentes de código (Antigravity, Cursor, agentes en la nube). El plan vive en el epic #45 y en los issues del repo.
 
-## Regla principal (P Stack)
+Para trabajo no trivial, usá `/poteto-mode` (plugin **pstack** de poteto). Cómo instalarlo y cómo se mapea a nuestros issues: [docs/pstack.md](docs/pstack.md).
 
-> **Para trabajo no trivial usar `/poteto-mode`.**
+Si tu herramienta no tiene pstack ni comandos con `/`, seguí igual las reglas de este archivo. Los playbooks son archivos Markdown públicos: <https://github.com/cursor/plugins/tree/main/pstack/skills/poteto-mode/playbooks>.
 
-Cada issue del plan se abre con `/poteto-mode` + el link al issue en GitHub.
+## Antes de empezar
 
-### Mapa de playbooks y skills de P Stack
+1. Leé el issue completo, sus criterios de aceptación y el epic #45.
+2. Elegí el playbook de la tabla de abajo.
+3. Creá una rama propia desde `main`: `feat/<tema>`, `fix/<tema>` o `docs/<tema>`.
+4. Si el issue tiene la etiqueta `asignado:Luigi` o `asignado:Lean`, respetala salvo que acuerden otra cosa.
+
+## Playbooks por tipo de tarea
 
 | Tarea | Playbook / skill de pstack |
 |---|---|

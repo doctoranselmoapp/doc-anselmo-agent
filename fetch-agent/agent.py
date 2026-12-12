@@ -198,27 +198,27 @@ async def handle_user_query(
             model=str(result.get("model", "jubilacion-specialist/sample-anses-rules")),
             latency_ms=int(result.get("latency_ms", 0)),
             status=status,
-        )
+        ))
     except asyncio.TimeoutError:
         elapsed_ms = int((time.perf_counter() - started) * 1000)
         LOGGER.warning("SLA timeout after %d ms", elapsed_ms)
-        return format_structured_reply(
+        return with_disclaimer(format_structured_reply(
             title="Respuesta rápida (límite de tiempo)",
             summary="La simulación tardó demasiado; probá de nuevo con edad, género y años de aportes.",
             actions=["Ejemplo: Tengo 63 años, soy mujer y tengo 27 años de aportes, ¿me puedo jubilar?"],
             latency_ms=elapsed_ms,
             status="fallback_timeout",
-        )
+        ))
     except Exception as exc:
         elapsed_ms = int((time.perf_counter() - started) * 1000)
         LOGGER.error("Specialist failed: %s: %s", type(exc).__name__, exc)
-        return format_structured_reply(
+        return with_disclaimer(format_structured_reply(
             title="Error temporal",
             summary=f"No pude completar la consulta ({type(exc).__name__}).",
             actions=["Reintentá con los tres datos: edad, mujer/hombre, años de aportes."],
             latency_ms=elapsed_ms,
             status="fallback_error",
-        )
+        ))
 
 
 def create_uagent():
