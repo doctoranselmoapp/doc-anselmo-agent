@@ -1,0 +1,74 @@
+{
+  "version": "2025-12-12-sample",
+  "disclaimer": "Simulado / datos de ejemplo, verificar en ANSES",
+  "law_reference": "Ley 24.241 — régimen general (muestra educativa)",
+  "sources": [
+    {
+      "name": "ANSES — Jubilación",
+      "url": "https://www.anses.gob.ar/jubilacion",
+      "needs_verification": true
+    },
+    {
+      "name": "ANSES — PUAM",
+      "url": "https://www.anses.gob.ar/prestacion-universal-para-adultos-mayores",
+      "needs_verification": true
+    },
+    {
+      "name": "ANSES — Moratoria previsional",
+      "url": "https://www.anses.gob.ar/",
+      "needs_verification": true,
+      "note": "La vigencia y requisitos de moratorias cambian; confirmar en Mi ANSES."
+    }
+  ],
+  "regimes": {
+    "general": {
+      "id": "general",
+      "label": "Régimen general (Ley 24.241)",
+      "minimum_contribution_years": 30,
+      "minimum_age_by_gender": {
+        "mujer": 60,
+        "hombre": 65
+      },
+      "document_checklist": [
+        "DNI (original y copia)",
+        "Constancia de CUIL",
+        "Certificación de servicios / aportes (ANSES o empleadores)",
+        "Últimos recibos de sueldo si seguís en actividad",
+        "CBU para el cobro",
+        "Formularios PS y solicitud de beneficio (según ANSES)"
+      ],
+      "anses_next_steps": [
+        "Ingresá a Mi ANSES con Clave Fiscal o mi ANSES social",
+        "Consultá tu historial de aportes y simulador oficial",
+        "Sacá turno en la sucursal o vía Mi ANSES para iniciar el trámite",
+        "Presentá la documentación que te indique el sistema"
+      ]
+    }
+  },
+  "alternates_when_not_eligible": [
+    {
+      "id": "seguir_aportando",
+      "title": "Seguir aportando hasta completar requisitos",
+      "description_sample": "Si ya tenés la edad mínima pero te faltan años de aportes, podés seguir en relación de dependencia o monotributo hasta completar los 30 años (según este modelo de ejemplo).",
+      "needs_verification": false
+    },
+    {
+      "id": "puam",
+      "title": "Prestación Universal para el Adulto Mayor (PUAM)",
+      "description_sample": "Si no alcanzás la jubilación por aportes, a los 65 años podés consultar la PUAM (sujeta a requisitos de residencia e ingresos). No equivale a una jubilación contributiva.",
+      "minimum_age": 65,
+      "needs_verification": true,
+      "source_url": "https://www.anses.gob.ar/prestacion-universal-para-adultos-mayores"
+    },
+    {
+      "id": "moratoria",
+      "title": "Moratoria previsional",
+      "description_sample": "Puede existir moratoria para regularizar aportes faltantes; la disponibilidad y montos cambian. Verificá en ANSES si hay normativa vigente aplicable a tu caso.",
+      "needs_verification": true,
+      "source_url": "https://www.anses.gob.ar/"
+    }
+  ],
+  "conflict_rules_sample": {
+    "already_receiving_benefit": "Si ya cobrás otra prestación nacional, el alta simultánea puede estar restringida. Consultá en ANSES (dato de ejemplo)."
+  }
+}

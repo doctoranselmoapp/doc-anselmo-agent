@@ -1,1 +1,105 @@
 # doc-anselmo-agent
+
+**Dr Anselmo**: agente especialista en jubilación para el track Fetch.ai / ASI:One de Merry Shipmas. El código se desarrolló con el nombre de trabajo "Jubilate Ya".
+
+Especialista **Fetch.ai / ASI:One** (Merry Shipmas) que simula si podés jubilarte en Argentina bajo reglas de **ejemplo** del régimen general (Ley 24.241): edad mínima (mujer 60 / hombre 65 en esta muestra) y **30 años de aportes**. Si no calificás, sugiere alternativas de muestra (seguir aportando, PUAM, moratoria).
+
+**Simulado / datos de ejemplo, verificar en ANSES.** No incluye montos de haber mínimo ni garantiza vigencia de moratorias.
+
+## Supuestos
+
+- Régimen único simulado: **general** (`data/sample_anses_rules.json`, versionado).
+- Entrada en **español (Argentina, voseo)** o campos numéricos en el demo.
+- Motor determinista en `jubilacion_specialist.py` (reemplazable sin tocar `agent.py`).
+- Adaptador uAgents compatible con el [starter Fetch.ai](https://github.com/nerdconf/shipmas-starter/tree/main/fetch-agent).
+
+## Ejemplo en una línea (ASI:One / jueces)
+
+```text
+Tengo 63 años, soy mujer y tengo 27 años de aportes, ¿me puedo jubilar?
+```
+
+## Demo en el navegador (un comando)
+
+Desde la raíz del repo:
+
+```bash
+python3 run_demo.py
+```
+
+Abrí `http://127.0.0.1:8765/`, editá el ejemplo y pulsá **Simular**.
+
+## Agente Fetch.ai (`fetch-agent/`)
+
+```bash
+cd fetch-agent
+cp .env.example .env
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# Generá AGENT_SEED único y pegalo en .env
+python3 -c "import secrets; print(secrets.token_hex(24))"
+
+python3 register_stub.py
+python3 agent.py --local-test "Tengo 63 años, soy mujer y tengo 27 años de aportes, ¿me puedo jubilar?"
+python3 test_smoke.py
+python3 agent.py   # AGENT_MAILBOX=true, publish_manifest=True
+```
+
+### Registro Agentverse (completá vos)
+
+| Campo | Valor |
+|--------|--------|
+| **Dirección agente** (`agent1q...`) | `_PEGAR_DIRECCION_` |
+| **Perfil Agentverse** | `https://agentverse.ai/agents/details/_PEGAR_DIRECCION_/profile` |
+| **ASI:One directo** | `https://asi1.ai/ai/_TU_HANDLE_` |
+| **Handle** | `@_TU_HANDLE_` |
+
+Conectá **Mailbox** en el Agent Inspector con Chat Protocol habilitado. Esperá **ChatAcknowledgement** inmediato y respuesta estructurada en **< 20 s** (guard interno **15 s**).
+
+### Telemetría Merry Shipmas (`fetch_users_ping.py`)
+
+En el handler de `ChatMessage`, después de texto de usuario:
+
+```python
+from fetch_users_ping import track_shipmas_user
+track_shipmas_user(sender)
+```
+
+Canal `fetch`, `hashed_person_id` = `u_<24 hex>` (HMAC-SHA256 server-side). Copiá `MS_PROJECT_ID` y `MS_INGEST_KEY` desde [app.merryshipmas.com/ms/build](https://app.merryshipmas.com/ms/build) a `.env`.
+
+## Tests
+
+```bash
+cd fetch-agent
+python3 -m py_compile agent.py jubilacion_specialist.py fetch_users_ping.py register_stub.py test_smoke.py
+python3 test_smoke.py
+```
+
+Cubren: elegible, entrada distinta, input inválido, alternativa si no elegible, handler del agente, telemetría y SLA.
+
+## Walkthrough 30 s (juez)
+
+1. Abrí `python3 run_demo.py` → `http://127.0.0.1:8765/`.
+2. Dejá el prompt de ejemplo (mujer 63, 27 aportes) → **Simular**.
+3. Verificá el aviso **Simulado / datos de ejemplo**, resultado **no elegible**, qué falta y **alternativas** (seguir aportando / PUAM / moratoria con “verificar en ANSES”).
+4. (Opcional live) Abrí `https://asi1.ai/ai/_TU_HANDLE_`, pegá el mismo prompt, confirmá ack + tarjeta en < 20 s.
+
+## Qué queda sin verificar
+
+- Requisitos reales y actualizados en ANSES (edad, aportes, moratorias, PUAM, compatibilidad de prestaciones).
+- Montos de haber mínimo y simulador oficial.
+- Registro en Agentverse, mailbox en producción y telemetría con claves reales.
+- Integración **Merry Shipmas MCP** (`ms_next_step`) — pendiente de conexión del usuario.
+
+## Qué tenés que hacer vos
+
+1. `AGENT_SEED` único en `.env` y correr `register_stub.py`.
+2. Publicar agente en Agentverse + Mailbox + README de perfil.
+3. Probar ASI:One con el prompt de una línea.
+4. Pegar perfil en Merry Shipmas Build y configurar `MS_*`.
+5. Reemplazar `data/sample_anses_rules.json` cuando actualices reglas (mantener `needs_verification` donde corresponda).
+
+## Licencia
+
+Proyecto de hackathon / demo educativa.
