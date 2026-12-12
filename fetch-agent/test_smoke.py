@@ -78,7 +78,8 @@ class JubilateYaTests(unittest.TestCase):
         result = evaluate_text(prompt)
         self.assertTrue(result["eligible"])
         self.assertIn("podés iniciar", result["text"].lower())
-        self.assertIn("Simulado / datos de ejemplo", result["text"])
+        self.assertIn("Ley 24.241", result["text"])
+        self.assertIn("anses.gob.ar", result["text"].lower())
 
     def test_changed_input_different_age(self) -> None:
         young = evaluate_text(
@@ -95,7 +96,7 @@ class JubilateYaTests(unittest.TestCase):
         result = evaluate_text("Hola, ¿cómo estás?")
         self.assertFalse(result.get("ok", True))
         self.assertIn("Faltan", result["text"])
-        self.assertIn("verificar en ANSES", result["text"])
+        self.assertIn("ANSES", result["text"])
 
     def test_alternate_path_not_eligible(self) -> None:
         result = evaluate_text(

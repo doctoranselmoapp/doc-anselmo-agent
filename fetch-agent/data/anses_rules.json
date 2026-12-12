@@ -1,0 +1,188 @@
+{
+  "version": "2026-12-12-verified-anses",
+  "verified_at": "2026-12-12",
+  "verified_by": "Luigi (@luigimdpdev)",
+  "all_rules_verified": false,
+  "has_sample_rules": false,
+  "disclaimer": "Orientación inicial basada en normativa ANSES verificada al 12/12/2026 (con ítems marcados «a confirmar»). No es asesoramiento legal: confirmá siempre en anses.gob.ar.",
+  "law_reference": "Ley 24.241 (Art. 19), Ley 27.260 (Art. 13), Ley 27.705 (Arts. 4, 15-17), Decreto 274/2024, Decreto 475/2021 y Res. ANSES 327/2026",
+  "pending_confirmation": [
+    "Permalink directo en Boletín Oficial del bono extraordinario previsional de diciembre 2026 (Decreto 1432/2026).",
+    "Revisión informal con abogado previsional o referente de ANSES."
+  ],
+  "sources": [
+    {
+      "id": "ley_24241",
+      "name": "Ley 24.241 — SIJP / SIPA (texto actualizado)",
+      "article": "Arts. 19, 32, 34, 48",
+      "url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+      "verified_at": "2026-12-12",
+      "status": "verified"
+    },
+    {
+      "id": "res_anses_327_2026",
+      "name": "Resolución ANSES 327/2026 — Haberes mínimos, máximos, PBU, PUAM y bases imponibles (dic 2026)",
+      "article": "Arts. 1 a 5",
+      "url": "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-327-2026-432767/texto",
+      "verified_at": "2026-12-12",
+      "status": "verified"
+    },
+    {
+      "id": "ley_27705",
+      "name": "Ley 27.705 — Plan de Pago de Deuda Previsional (Cap. II UPDP vencido 23/03/2025; Cap. III UCAP vigente)",
+      "article": "Arts. 2, 3, 4, 15, 16, 17",
+      "url": "https://www.argentina.gob.ar/normativa/nacional/ley-27705-380615/texto",
+      "verified_at": "2026-12-12",
+      "status": "verified"
+    },
+    {
+      "id": "puam_tramite",
+      "name": "Argentina.gob.ar — Tramitar la PUAM (Ley 27.260)",
+      "article": "Ley 27.260, Art. 13",
+      "url": "https://www.argentina.gob.ar/servicio/tramitar-la-pension-universal-para-adulto-mayor-puam",
+      "verified_at": "2026-12-12",
+      "status": "verified"
+    },
+    {
+      "id": "decreto_274_2024",
+      "name": "Decreto 274/2024 — Movilidad jubilatoria mensual por IPC INDEC",
+      "article": "Arts. 1 y 2 (Art. 32 Ley 24.241)",
+      "url": "https://www.argentina.gob.ar/normativa/nacional/decreto-274-2024-397542/texto",
+      "verified_at": "2026-12-12",
+      "status": "verified"
+    },
+    {
+      "id": "decreto_475_2021",
+      "name": "Decreto 475/2021 — Reconocimiento de Aportes por Tareas de Cuidado",
+      "article": "Art. 1 (Art. 22 bis Ley 24.241)",
+      "url": "https://www.argentina.gob.ar/normativa/nacional/decreto-475-2021-352052/texto",
+      "verified_at": "2026-12-12",
+      "status": "verified"
+    },
+    {
+      "id": "tramite_dependencia",
+      "name": "Argentina.gob.ar — Tramitar la jubilación en relación de dependencia",
+      "article": "Formulario PS 6.18",
+      "url": "https://www.argentina.gob.ar/servicio/tramitar-la-jubilacion-como-trabajador-en-relacion-de-dependencia",
+      "verified_at": "2026-12-12",
+      "status": "verified"
+    }
+  ],
+  "amounts_ars": {
+    "effective_month": "2026-12",
+    "source_id": "res_anses_327_2026",
+    "source_url": "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-327-2026-432767/texto",
+    "verified_at": "2026-12-12",
+    "status": "verified",
+    "mobility_pct_from_ipc_oct_2026": 2.17,
+    "haber_minimo_garantizado": 453796.70,
+    "haber_maximo": 3053622.04,
+    "pbu": 207591.27,
+    "puam": 363037.36,
+    "puam_pct_of_minimum": 0.80,
+    "base_imponible_minima": 152838.61,
+    "base_imponible_maxima": 4967183.95,
+    "ucap_unit_reference_29pct": 44323.20,
+    "bono_extraordinario": {
+      "status": "a confirmar",
+      "note": "Decreto 1432/2026 (B.O. 30/11/2026) informó refuerzo no remunerativo de hasta $70.000 para haberes mínimos; permalink oficial directo a confirmar en boletinoficial.gob.ar."
+    }
+  },
+  "regimes": {
+    "general": {
+      "id": "general",
+      "label": "Régimen general (Ley 24.241, Art. 19)",
+      "source_url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+      "article": "Art. 19",
+      "verified_at": "2026-12-12",
+      "status": "verified",
+      "minimum_contribution_years": 30,
+      "minimum_age_by_gender": {
+        "mujer": 60,
+        "hombre": 65
+      },
+      "excess_age_compensation_ratio": 2.0,
+      "excess_age_note": "Cada 2 años de edad que superen el mínimo compensan 1 año de aportes faltantes (Ley 24.241, Art. 19).",
+      "document_checklist": [
+        "DNI original",
+        "Formulario PS 6.18 (Solicitud de prestaciones previsionales)",
+        "Certificaciones de servicios y remuneraciones o recibos de sueldo si faltan aportes en Mi ANSES",
+        "Partidas de nacimiento de hijas/os (si aplicás a Reconocimiento por Tareas de Cuidado)",
+        "Historial de pagos SICAM en ARCA (ex AFIP) si aportaste como autónomo o monotributista"
+      ],
+      "anses_next_steps": [
+        "Revisá tus aportes en Mi ANSES > Trabajo > Consultar Historia Laboral (nunca compartas tu Clave de la Seguridad Social acá)",
+        "Si faltan períodos trabajados, reuní certificaciones de servicios o recibos de sueldo",
+        "Sacá turno gratuito en anses.gob.ar o llamando al 130 para iniciar tu jubilación",
+        "Presentate el día del turno con tu DNI original y la documentación respaldatoria"
+      ]
+    }
+  },
+  "alternates_when_not_eligible": [
+    {
+      "id": "seguir_aportando",
+      "title": "Seguir aportando hasta completar los 30 años",
+      "description": "Podés continuar aportando en relación de dependencia, monotributo o autónomos. Además, las mujeres pueden optar por seguir trabajando hasta los 65 años y cada 2 años de edad de más compensan 1 año de aportes faltantes (Ley 24.241, Art. 19).",
+      "status": "verified",
+      "needs_verification": false,
+      "source_url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion",
+      "article": "Ley 24.241, Art. 19",
+      "verified_at": "2026-12-12"
+    },
+    {
+      "id": "tareas_de_cuidado",
+      "title": "Reconocimiento de Aportes por Tareas de Cuidado (mujeres con hijas/os)",
+      "description": "Suma 1 año de aportes por cada hijo/a nacido vivo, 2 años por adopción, +1 año por hijo/a con discapacidad y +2 años si cobraste AUH al menos 12 meses (Decreto 475/2021, Art. 22 bis Ley 24.241).",
+      "eligible_gender": "mujer",
+      "status": "verified",
+      "needs_verification": false,
+      "source_url": "https://www.argentina.gob.ar/normativa/nacional/decreto-475-2021-352052/texto",
+      "article": "Decreto 475/2021, Art. 1",
+      "verified_at": "2026-12-12"
+    },
+    {
+      "id": "ucap_en_actividad",
+      "title": "Plan de Pago para Trabajadores en Actividad — UCAP (Ley 27.705, Cap. III)",
+      "description": "Vigente para mujeres de 50 a 59 años y varones de 55 a 64 años. Permite comprar meses sin aportes anteriores al 31/03/2012 mediante VEP (29% de la base mínima imponible; referencia dic 2026: $44.323,20/mes). Requiere acreditar ingresos ante ANSES.",
+      "age_range_by_gender": {
+        "mujer": [50, 59],
+        "hombre": [55, 64]
+      },
+      "status": "verified",
+      "needs_verification": false,
+      "source_url": "https://www.argentina.gob.ar/normativa/nacional/ley-27705-380615/texto",
+      "article": "Ley 27.705, Arts. 3, 15, 16 y 17",
+      "verified_at": "2026-12-12"
+    },
+    {
+      "id": "puam",
+      "title": "Pensión Universal para el Adulto Mayor — PUAM (Ley 27.260)",
+      "description": "Para personas de 65 años o más sin otra jubilación, pensión ni seguro de desempleo. Paga el 80% del haber mínimo ($363.037,36 en dic 2026, Res. ANSES 327/2026) e incluye PAMI. Exige 10 años de residencia (argentinos/naturalizados) o 20 años (extranjeros) y no genera pensión por fallecimiento.",
+      "minimum_age": 65,
+      "incompatible_with_other_benefit": true,
+      "status": "verified",
+      "needs_verification": false,
+      "source_url": "https://www.argentina.gob.ar/servicio/tramitar-la-pension-universal-para-adulto-mayor-puam",
+      "article": "Ley 27.260, Art. 13",
+      "verified_at": "2026-12-12"
+    }
+  ],
+  "expired_programs": [
+    {
+      "id": "moratoria_updp_27705",
+      "title": "Moratoria Ley 27.705 — Capítulo II (UPDP para personas en edad jubilatoria)",
+      "expired_on": "2025-03-23",
+      "status": "expired",
+      "note": "El Art. 4° de la Ley 27.705 fijó una vigencia de 2 años y venció el 23/03/2025 sin prórroga. Hoy no se puede iniciar una jubilación nueva con esta moratoria si ya tenés 60/65 años.",
+      "source_url": "https://www.argentina.gob.ar/normativa/nacional/ley-27705-380615/texto",
+      "article": "Ley 27.705, Art. 4",
+      "verified_at": "2026-12-12"
+    }
+  ],
+  "conflict_rules": {
+    "already_receiving_benefit": "Si ya cobrás otra jubilación, pensión o seguro de desempleo, la PUAM es incompatible (Ley 27.260) y cualquier alta simultánea de prestaciones nacionales debe confirmarse directamente en ANSES (130).",
+    "status": "verified",
+    "source_url": "https://www.argentina.gob.ar/servicio/tramitar-la-pension-universal-para-adulto-mayor-puam",
+    "verified_at": "2026-12-12"
+  }
+}
