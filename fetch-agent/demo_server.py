@@ -27,7 +27,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <html lang="es-AR">
 <head>
   <meta charset="utf-8" />
-  <title>Jubilate Ya — Simulación ANSES</title>
+  <title>Dr Anselmo — Simulación ANSES</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
     h1 { font-size: 1.4rem; }
@@ -45,12 +45,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <form id="f">
     <label>Edad (años)</label>
     <input name="age" type="number" value="63" min="18" max="110" />
-    <label>Género (regla edad: mujer 60 / hombre 65 en esta muestra)</label>
+    <label>Sexo registrado (regla edad: mujer 60 / hombre 65)</label>
     <select name="gender">
       <option value="mujer" selected>Mujer</option>
       <option value="hombre">Hombre</option>
     </select>
-    <label>Años de aportes</label>
+    <label>Años de aportes aproximados</label>
     <input name="contributions" type="number" step="0.5" value="27" min="0" max="60" />
     <label>O escribí en español (voseo)</label>
     <textarea name="prompt" rows="3">Tengo 63 años, soy mujer y tengo 27 años de aportes, ¿me puedo jubilar?</textarea>
@@ -63,19 +63,19 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <p>Qué guardamos: esta demo local no guarda tus datos; se procesan en tu computadora para armar la respuesta.</p>
   </footer>
   <script>
-    document.getElementById('f').addEventListener('submit', async (e) => {
+    document.getElementById('f').addEventListener('submit', async (e) => {{
       e.preventDefault();
       const fd = new FormData(e.target);
-      const body = {
+      const body = {{
         age: fd.get('age'),
         gender: fd.get('gender'),
         contributions: fd.get('contributions'),
         prompt: fd.get('prompt')
-      };
-      const r = await fetch('/api/evaluate', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      }};
+      const r = await fetch('/api/evaluate', {{ method: 'POST', headers: {{'Content-Type':'application/json'}}, body: JSON.stringify(body) }});
       const j = await r.json();
       document.getElementById('out').textContent = j.text || JSON.stringify(j, null, 2);
-    });
+    }});
   </script>
 </body>
 </html>
