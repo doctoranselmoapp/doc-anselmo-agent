@@ -12,11 +12,18 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from disclaimer import (
+    DISCLAIMER_SHORT,
+    PRIVACY_NOTE,
+    REFERRAL_NOTE,
+    SAMPLE_DATA_LABEL,
+    with_disclaimer,
+)
 from jubilacion_specialist import evaluate_case, parse_user_fields, parse_user_text
 
 DEFAULT_PORT = 8765
 
-HTML = """<!DOCTYPE html>
+HTML_TEMPLATE = """<!DOCTYPE html>
 <html lang="es-AR">
 <head>
   <meta charset="utf-8" />
@@ -29,11 +36,12 @@ HTML = """<!DOCTYPE html>
     button { margin-top: 1rem; padding: 0.6rem 1.2rem; font-size: 1rem; cursor: pointer; }
     #out { margin-top: 1.5rem; padding: 1rem; background: #f4f4f5; border-radius: 8px; white-space: pre-wrap; }
     .warn { color: #92400e; font-size: 0.9rem; }
+    .aviso { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e4e4e7; color: #52525b; font-size: 0.85rem; }
   </style>
 </head>
 <body>
   <h1>Jubilate Ya</h1>
-  <p class="warn">Simulado / datos de ejemplo, verificar en ANSES. No es asesoramiento legal.</p>
+  <p class="warn"><strong>__SAMPLE_LABEL__.</strong> __DISCLAIMER_SHORT__</p>
   <form id="f">
     <label>Edad (años)</label>
     <input name="age" type="number" value="63" min="18" max="110" />
@@ -49,6 +57,11 @@ HTML = """<!DOCTYPE html>
     <button type="submit">Simular</button>
   </form>
   <div id="out">Hacé clic en Simular para ver el resultado.</div>
+  <footer class="aviso">
+    <p>__PRIVACY__</p>
+    <p>__REFERRAL__</p>
+    <p>Qué guardamos: esta demo local no guarda tus datos; se procesan en tu computadora para armar la respuesta.</p>
+  </footer>
   <script>
     document.getElementById('f').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -67,6 +80,20 @@ HTML = """<!DOCTYPE html>
 </body>
 </html>
 """
+
+
+HTML = (
+    HTML_TEMPLATE.replace("__SAMPLE_LABEL__", SAMPLE_DATA_LABEL)
+    .replace("__DISCLAIMER_SHORT__", DISCLAIMER_SHORT)
+    .replace("__PRIVACY__", PRIVACY_NOTE)
+    .replace("__REFERRAL__", REFERRAL_NOTE)
+)
+
+
+def _with_footer(result: dict) -> dict:
+    out = dict(result)
+    out["text"] = with_disclaimer(str(out.get("text", "")))
+    return out
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -98,10 +125,10 @@ class Handler(BaseHTTPRequestHandler):
         if prompt:
             case, err = parse_user_text(prompt)
             if err:
-                out = {"text": err, "ok": False}
+                out = {"text": with_disclaimer(err), "ok": False}
             else:
                 assert case is not None
-                out = evaluate_case(case)
+                out = _with_footer(evaluate_case(case))
         else:
             try:
                 age = int(payload["age"])
@@ -109,7 +136,7 @@ class Handler(BaseHTTPRequestHandler):
                 contrib = float(payload["contributions"])
             except (KeyError, TypeError, ValueError):
                 out = {
-                    "text": "Datos inválidos. Completá edad, género y aportes.",
+                    "text": with_disclaimer("Datos inválidos. Completá edad, género y aportes."),
                     "ok": False,
                 }
             else:
@@ -119,10 +146,10 @@ class Handler(BaseHTTPRequestHandler):
                     contribution_years=contrib,
                 )
                 if err:
-                    out = {"text": err, "ok": False}
+                    out = {"text": with_disclaimer(err), "ok": False}
                 else:
                     assert case is not None
-                    out = evaluate_case(case)
+                    out = _with_footer(evaluate_case(case))
 
         body = json.dumps(out, ensure_ascii=False).encode("utf-8")
         self.send_response(200)
