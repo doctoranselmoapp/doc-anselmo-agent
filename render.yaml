@@ -1,0 +1,28 @@
+services:
+  - type: worker
+    name: dr-anselmo-agent
+    runtime: docker
+    dockerfilePath: ./fetch-agent/Dockerfile
+    dockerContext: .
+    plan: starter
+    envVars:
+      - key: AGENT_NAME
+        value: dr-anselmo
+      - key: AGENT_MAILBOX
+        value: "true"
+      - key: AGENT_PORT
+        value: "8001"
+      - key: AGENT_SLA_SECONDS
+        value: "15"
+      - key: AGENT_SEED
+        sync: false
+      - key: NEXT_PUBLIC_FETCH_HANDLE
+        sync: false
+      - key: MS_PROJECT_ID
+        sync: false
+      - key: MS_INGEST_KEY
+        sync: false
+      - key: NEBIUS_API_KEY
+        sync: false
+      - key: NEBIUS_MODEL_ID
+        sync: false
