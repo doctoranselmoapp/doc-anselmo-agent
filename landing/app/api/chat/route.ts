@@ -19,6 +19,7 @@ import type { KnowledgeSource } from '@/lib/knowledge/types'
 import { getModelChain, resolveLlmStatus, type ResolvedModel } from '@/lib/llm/provider'
 import { computeTokensPerSec, type ModelTelemetry } from '@/lib/llm/telemetry'
 import { resolveChatAccess } from '@/lib/payments'
+import { SENSITIVE_INPUT_WARNING, sanitizeChatHistory } from '@/lib/privacy'
 import { sanitizePerfil } from '@/lib/profile'
 import { evaluarRequisitosGenerales } from '@/lib/rules/engine'
 
@@ -95,11 +96,12 @@ export async function POST(request: Request) {
   }
 
   const perfil = sanitizePerfil(body.perfil)
-  const history = body.messages
+  const rawHistory = body.messages
     .filter(m => m.role === 'user' || m.role === 'assistant')
     .map(m => ({ ...m, parts: m.parts.filter(p => p.type === 'text') }))
     .filter(m => m.parts.length > 0)
     .slice(-HISTORY_FOR_MODEL)
+  const { messages: history, flaggedSensitive } = sanitizeChatHistory(rawHistory)
   const userTexts = history.filter(m => m.role === 'user').map(textOf)
   const pregunta = userTexts.at(-1) ?? ''
   if (!pregunta) return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 })
@@ -111,11 +113,18 @@ export async function POST(request: Request) {
   const status = resolveLlmStatus()
   const chain = getModelChain()
   if (status.mode === 'demo' || chain.length === 0) {
-    return simulatedResponse(buildSimulatedReply(ctx), ctx.fuentes, status.mode === 'demo' ? status.reason : undefined)
+    const baseReply = buildSimulatedReply(ctx)
+    const reply = flaggedSensitive
+      ? `**Aviso de privacidad:** ${SENSITIVE_INPUT_WARNING}\n\n${baseReply}`
+      : baseReply
+    return simulatedResponse(reply, ctx.fuentes, status.mode === 'demo' ? status.reason : undefined)
   }
 
   const modelMessages = await convertToModelMessages(history)
-  const system = ANSELMO_SYSTEM_PROMPT + '\n\n---\nCONTEXTO DE ESTA CONSULTA\n' + ctx.texto
+  const privacyDirective = flaggedSensitive
+    ? `\n\n---\nAVISO DE PRIVACIDAD OBLIGATORIO: La persona compartió un dato sensible (ya redactado). Empezá tu respuesta con: "**Aviso de privacidad:** ${SENSITIVE_INPUT_WARNING}" y después respondé su consulta.`
+    : ''
+  const system = ANSELMO_SYSTEM_PROMPT + '\n\n---\nCONTEXTO DE ESTA CONSULTA\n' + ctx.texto + privacyDirective
 
   const usedSources: KnowledgeSource[] = [...ctx.fuentes]
   const tools = {
