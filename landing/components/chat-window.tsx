@@ -4,6 +4,8 @@ import Image from 'next/image'
 import { useChat } from '@ai-sdk/react'
 import { DefaultChatTransport, type UIMessage } from 'ai'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { NebiusModelBadge } from '@/components/NebiusModelBadge'
+import type { AnselmoUIMessage } from '@/app/api/chat/route'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -16,14 +18,21 @@ type ChatWindowProps = {
   trialAccess?: boolean
   /** true cuando no hay NEBIUS_API_KEY y el chat responde en modo demo simulado. */
   simulated?: boolean
+  /** true cuando hay NEBIUS_API_KEY pero falta NEBIUS_MODEL_ID. */
+  missingModel?: boolean
 }
 
-export function ChatWindow({ sessionId, trialAccess = false, simulated = false }: ChatWindowProps) {
+export function ChatWindow({
+  sessionId,
+  trialAccess = false,
+  simulated = false,
+  missingModel = false,
+}: ChatWindowProps) {
   const transport = useMemo(
     () => new DefaultChatTransport({ api: '/api/chat', body: { sessionId } }),
     [sessionId],
   )
-  const { messages, sendMessage, status, error } = useChat({ transport })
+  const { messages, sendMessage, status, error } = useChat<AnselmoUIMessage>({ transport })
   const [draft, setDraft] = useState('')
   const endRef = useRef<HTMLDivElement>(null)
   const isBusy = status === 'submitted' || status === 'streaming'
@@ -59,18 +68,19 @@ export function ChatWindow({ sessionId, trialAccess = false, simulated = false }
       <div role="log" aria-live="polite" className="flex flex-1 flex-col gap-2 overflow-y-auto px-4 py-4">
         <Bubble isOwn={false}>{GREETING}</Bubble>
         {messages.map(message => (
-          <Bubble key={message.id} isOwn={message.role === 'user'}>
-            {getMessageText(message)}
-          </Bubble>
+          <MessageRow key={message.id} message={message} simulated={simulated} />
         ))}
         <div ref={endRef} />
       </div>
 
-      {trialAccess || simulated ? (
+      {trialAccess || simulated || missingModel ? (
         <div className="flex flex-wrap justify-center gap-2 border-t border-border bg-card/60 px-4 py-2 text-xs text-muted-foreground">
           {trialAccess ? <span className="rounded-full bg-secondary px-2.5 py-1">Acceso de prueba gratis</span> : null}
           {simulated ? (
-            <span className="rounded-full bg-secondary px-2.5 py-1">Modo demo: respuestas simuladas (sin modelo conectado)</span>
+            <span className="rounded-full bg-secondary px-2.5 py-1">Modo demo: sin llamada a Nebius</span>
+          ) : null}
+          {missingModel ? (
+            <span className="rounded-full bg-secondary px-2.5 py-1">Falta configurar NEBIUS_MODEL_ID</span>
           ) : null}
         </div>
       ) : null}
@@ -93,6 +103,24 @@ export function ChatWindow({ sessionId, trialAccess = false, simulated = false }
           Enviar
         </Button>
       </form>
+    </div>
+  )
+}
+
+function MessageRow({ message, simulated }: { message: AnselmoUIMessage; simulated: boolean }) {
+  const isOwn = message.role === 'user'
+  const telemetry = message.metadata?.nebius
+  const isSimulatedReply = !isOwn && (simulated || message.metadata?.mode === 'simulated')
+  return (
+    <div className={isOwn ? 'flex flex-col items-end gap-1' : 'flex flex-col items-start gap-1'}>
+      <Bubble isOwn={isOwn}>{getMessageText(message)}</Bubble>
+      {/* Badge con telemetría real de Nebius; nunca se muestra en modo demo. */}
+      {!isOwn && telemetry && !isSimulatedReply ? (
+        <NebiusModelBadge telemetry={telemetry} className="ml-1 max-w-full break-all" />
+      ) : null}
+      {isSimulatedReply ? (
+        <span className="ml-1 text-[11px] text-muted-foreground">Modo demo: sin llamada a Nebius</span>
+      ) : null}
     </div>
   )
 }
