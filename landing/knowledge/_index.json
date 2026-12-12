@@ -19,6 +19,19 @@
       ]
     },
     {
+      "archivo": "cambios-normativos-2024-2026.md",
+      "id": "cambios-normativos-2024-2026",
+      "titulo": "Cambios previsionales 2024 a 2026 y estado de los regímenes especiales",
+      "ambito": "general",
+      "aplica_a": [
+        "todos"
+      ],
+      "provincias": [
+        "todas",
+        "entre-rios"
+      ]
+    },
+    {
       "archivo": "casas-particulares.md",
       "id": "casas-particulares",
       "titulo": "Trabajadoras y trabajadores de casas particulares",
@@ -45,6 +58,21 @@
       ]
     },
     {
+      "archivo": "docentes.md",
+      "id": "docentes",
+      "titulo": "Docentes: régimen especial de la Ley 24.016 (82% móvil), docentes de frontera y docentes universitarios (Ley 26.508)",
+      "ambito": "regimen-especial",
+      "aplica_a": [
+        "docentes",
+        "docentes-universitarios",
+        "docentes-de-frontera",
+        "docentes-privados"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
       "archivo": "invalidez-y-discapacidad.md",
       "id": "invalidez-y-discapacidad",
       "titulo": "Retiro por invalidez y jubilaciones por discapacidad o ceguera",
@@ -53,6 +81,23 @@
         "personas-con-discapacidad",
         "invalidez",
         "ceguera"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "investigadores-cientificos.md",
+      "id": "investigadores-cientificos",
+      "titulo": "Investigadores científicos y tecnológicos (Ley 22.929): 85% del cargo",
+      "ambito": "regimen-especial",
+      "aplica_a": [
+        "investigadores",
+        "conicet",
+        "inta",
+        "inti",
+        "cnea",
+        "docentes-investigadores"
       ],
       "provincias": [
         "todas"
@@ -104,6 +149,22 @@
       ]
     },
     {
+      "archivo": "otras-actividades-periodistas-artistas.md",
+      "id": "otras-actividades-periodistas-artistas",
+      "titulo": "Periodistas, músicos y artistas: qué régimen les toca",
+      "ambito": "regimen-especial",
+      "aplica_a": [
+        "periodistas",
+        "musicos",
+        "artistas",
+        "actores",
+        "bailarines"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
       "archivo": "pension-por-fallecimiento.md",
       "id": "pension-por-fallecimiento",
       "titulo": "Pensión por fallecimiento: quién la cobra, requisitos y porcentajes",
@@ -129,6 +190,21 @@
         "personas-con-discapacidad",
         "madres-de-7-hijos",
         "personas-sin-aportes"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "poder-judicial-y-servicio-exterior.md",
+      "id": "poder-judicial-y-servicio-exterior",
+      "titulo": "Magistrados y funcionarios judiciales (Ley 24.018) y Servicio Exterior (Ley 22.731) tras la Ley 27.546",
+      "ambito": "regimen-especial",
+      "aplica_a": [
+        "magistrados",
+        "funcionarios-judiciales",
+        "empleados-judiciales",
+        "diplomaticos"
       ],
       "provincias": [
         "todas"
@@ -170,6 +246,36 @@
       "aplica_a": [
         "mujeres",
         "madres"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "tareas-penosas-e-insalubres.md",
+      "id": "tareas-penosas-e-insalubres",
+      "titulo": "Regímenes diferenciales por tareas penosas, riesgosas o insalubres (Decreto 4257/68 y otros): mineros, aeronavegantes, marítimos, ferroviarios, choferes, petroleros, gráficos, Luz y Fuerza, etc.",
+      "ambito": "regimen-especial",
+      "aplica_a": [
+        "mineros",
+        "aeronavegantes",
+        "maritimos",
+        "personal-embarcado",
+        "estibadores",
+        "ferroviarios",
+        "choferes",
+        "camioneros",
+        "petroleros",
+        "graficos",
+        "luz-y-fuerza",
+        "electricos",
+        "metalurgicos",
+        "salud",
+        "frigorificos",
+        "recolectores",
+        "telefonicos",
+        "vidrieros",
+        "antartida"
       ],
       "provincias": [
         "todas"
