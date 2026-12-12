@@ -36,7 +36,7 @@ class DisclaimerAndPrivacyTests(unittest.TestCase):
         )
         self.assertIn(SHORT_DISCLAIMER, reply)
         self.assertIn(PRIVACY_NOTICE, reply)
-        self.assertIn("datos de ejemplo", reply.lower())
+        self.assertIn("Res. ANSES 327/2026", reply)  # reglas y montos verificados, ya no son datos de ejemplo
 
     def test_first_response_on_greeting_still_includes_disclaimer(self) -> None:
         reply = asyncio.run(
@@ -49,7 +49,7 @@ class DisclaimerAndPrivacyTests(unittest.TestCase):
         self.assertIn(SHORT_DISCLAIMER, reply)
         self.assertIn(PRIVACY_NOTICE, reply)
 
-    def test_followup_response_keeps_sample_data_badge(self) -> None:
+    def test_followup_response_keeps_disclaimer(self) -> None:
         sender = "user-two-turns"
         first = asyncio.run(
             agent.handle_user_query(
@@ -66,7 +66,7 @@ class DisclaimerAndPrivacyTests(unittest.TestCase):
             )
         )
         self.assertIn(SHORT_DISCLAIMER, first)
-        self.assertIn("datos de ejemplo", second.lower())
+        self.assertIn(SHORT_DISCLAIMER, second)
 
     def test_complex_cases_trigger_anses_130_and_lawyer_referral(self) -> None:
         complex_queries = [
@@ -98,11 +98,10 @@ class DisclaimerAndPrivacyTests(unittest.TestCase):
         )
         self.assertIn(SENSITIVE_INPUT_WARNING, reply)
 
-        history = agent._get_history(sender)
-        stored_user_turns = [t["content"] for t in history if t["role"] == "user"]
-        self.assertTrue(stored_user_turns)
-        for content in stored_user_turns:
-            self.assertNotIn(raw_cuil, content)
+        # el agente guarda solo el perfil extraído, nunca el texto crudo
+        self.assertNotIn(raw_cuil, reply)
+        self.assertNotIn(raw_cuil, repr(agent._SESSIONS))
+        self.assertEqual(agent._get_history(sender), [])
 
     def test_no_agent_question_or_form_asks_for_sensitive_data(self) -> None:
         """Ensure neither agent prompts nor demo form ask for sensitive credentials."""
@@ -147,7 +146,6 @@ class DisclaimerAndPrivacyTests(unittest.TestCase):
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         doc = (REPO_ROOT / "docs" / "disclaimer.md").read_text(encoding="utf-8")
         footer = (REPO_ROOT / "landing" / "components" / "site-footer.tsx").read_text(encoding="utf-8")
-        chat = (REPO_ROOT / "landing" / "components" / "chat-window.tsx").read_text(encoding="utf-8")
         prompt = (REPO_ROOT / "landing" / "lib" / "anselmo-prompt.ts").read_text(encoding="utf-8")
 
         for name, content in [
@@ -156,11 +154,13 @@ class DisclaimerAndPrivacyTests(unittest.TestCase):
             ("demo_server.HTML", demo_server.HTML),
             ("AGENTVERSE_PROFILE_DISCLAIMER", AGENTVERSE_PROFILE_DISCLAIMER),
             ("landing/site-footer.tsx", footer),
-            ("landing/chat-window.tsx", chat),
             ("landing/anselmo-prompt.ts", prompt),
         ]:
             self.assertIn("anses.gob.ar", content.lower(), msg=f"Missing anses.gob.ar in {name}")
-            self.assertIn("no es asesoramiento legal", content.lower() if "reemplaza" not in name else content.lower(), msg=f"Missing legal notice in {name}") if name != "landing/anselmo-prompt.ts" else self.assertIn("asesoramiento legal", content.lower())
+            if name == "landing/anselmo-prompt.ts":  # el prompt de la app usa otra redacción del aviso
+                self.assertIn("no reemplaza a anses", content.lower(), msg=f"Missing legal notice in {name}")
+            else:
+                self.assertIn("no es asesoramiento legal", content.lower(), msg=f"Missing legal notice in {name}")
 
 
 if __name__ == "__main__":

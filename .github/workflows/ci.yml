@@ -24,9 +24,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install agent requirements (uagents, for the Chat Protocol ack tests)
+        run: pip install -r fetch-agent/requirements.txt
+
       - name: Compile check
         run: |
-          python3 -m py_compile fetch-agent/*.py scripts/*.py
+          python3 -m py_compile fetch-agent/*.py fetch-agent/tools/*.py scripts/*.py
 
       - name: Validate Markdown corpus index
         run: |
@@ -35,6 +38,7 @@ jobs:
       - name: Run agent and preflight unit tests
         run: |
           (cd fetch-agent && python3 test_smoke.py)
+          (cd fetch-agent && python3 test_llm_client.py)
           (cd fetch-agent && python3 test_skills.py)
           (cd fetch-agent && python3 test_disclaimer.py)
           python3 tests/test_preflight_submission.py

@@ -1,0 +1,143 @@
+{
+  "_generado_desde": "landing/lib/rules/data.ts",
+  "_nota": "No editar a mano: regenerar con tools/export_rules.mjs cuando cambie data.ts.",
+  "fuentes": {
+    "ley24241": {
+      "titulo": "Ley 24.241, art. 19 (texto actualizado)",
+      "url": "https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion"
+    },
+    "tramiteDependencia": {
+      "titulo": "Tramitar la jubilación como trabajador en relación de dependencia (argentina.gob.ar)",
+      "url": "https://www.argentina.gob.ar/servicio/tramitar-la-jubilacion-como-trabajador-en-relacion-de-dependencia"
+    },
+    "comoIniciar": {
+      "titulo": "ANSES: cómo iniciar mi jubilación",
+      "url": "https://www.anses.gob.ar/jubilaciones-y-pensiones/como-iniciar-mi-jubilacion"
+    },
+    "puam": {
+      "titulo": "Ley 27.260: PUAM (texto actualizado)",
+      "url": "https://www.argentina.gob.ar/normativa/nacional/ley-27260-263691/actualizacion"
+    },
+    "puamTramite": {
+      "titulo": "Tramitar la PUAM (argentina.gob.ar)",
+      "url": "https://www.argentina.gob.ar/servicio/tramitar-la-pension-universal-para-adulto-mayor-puam"
+    },
+    "moratorias": {
+      "titulo": "ANSES: moratorias previsionales",
+      "url": "https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales"
+    },
+    "res76": {
+      "titulo": "Res. ANSES 76/2023 (cierre de la moratoria Ley 27.705)",
+      "url": "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-76-2023-381881/texto"
+    },
+    "tareasCuidado": {
+      "titulo": "Reconocimiento de aportes por tareas de cuidado (argentina.gob.ar)",
+      "url": "https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado"
+    },
+    "actividadesEspeciales": {
+      "titulo": "Jubilación por actividades especiales (argentina.gob.ar)",
+      "url": "https://www.argentina.gob.ar/servicio/obtener-una-jubilacion-por-actividades-especiales"
+    },
+    "montos": {
+      "titulo": "Res. ANSES 327/2026 (Boletín Oficial, 01/12/2026)",
+      "url": "https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201"
+    }
+  },
+  "regimen_general": {
+    "edadMinima": {
+      "mujer": 60,
+      "varon": 65
+    },
+    "aniosAportes": 30,
+    "compensacionEdadPorAporte": 2
+  },
+  "puam": {
+    "edad": 65,
+    "porcentajeHaberMinimo": 80
+  },
+  "montos": {
+    "vigencia": "diciembre de 2026",
+    "norma": "Res. ANSES 327/2026",
+    "haberMinimo": 453796.7,
+    "haberMaximo": 3053622.04,
+    "pbu": 207591.27,
+    "puam": 363037.36
+  },
+  "moratorias": {
+    "ley24476": {
+      "vigente": true,
+      "periodos": "de 1955 a septiembre de 1993"
+    },
+    "ley27705": {
+      "vigente": false,
+      "cierre": "23/03/2025"
+    }
+  },
+  "regimenes_especiales": [
+    {
+      "id": "docente",
+      "nombre": "Régimen docente",
+      "edad": {
+        "mujer": 57,
+        "varon": 60
+      },
+      "servicios": "30 años de servicios (25 si 10 fueron al frente de alumnos)",
+      "aniosServicios": 30,
+      "actividades": [
+        "docente"
+      ]
+    },
+    {
+      "id": "rural",
+      "nombre": "Trabajadores agrarios",
+      "edad": {
+        "mujer": 57,
+        "varon": 57
+      },
+      "servicios": "25 años con aportes en la actividad",
+      "aniosServicios": 25,
+      "actividades": [
+        "trabajador_rural"
+      ]
+    },
+    {
+      "id": "casas_particulares",
+      "nombre": "Personal de casas particulares",
+      "edad": {
+        "mujer": 60,
+        "varon": 65
+      },
+      "servicios": "30 años de aportes",
+      "aniosServicios": 30,
+      "actividades": [
+        "casas_particulares"
+      ]
+    },
+    {
+      "id": "investigador",
+      "nombre": "Investigadores científicos",
+      "edad": {
+        "mujer": 60,
+        "varon": 65
+      },
+      "servicios": "30 años (15 continuos o 20 discontinuos en la actividad)",
+      "aniosServicios": 30,
+      "actividades": [
+        "investigador"
+      ]
+    },
+    {
+      "id": "fuerzas",
+      "nombre": "Policía, militares, Prefectura, Gendarmería",
+      "edad": {
+        "mujer": 60,
+        "varon": 65
+      },
+      "servicios": "30 años de servicios",
+      "aniosServicios": 30,
+      "actividades": [
+        "fuerzas_seguridad"
+      ]
+    }
+  ]
+}
