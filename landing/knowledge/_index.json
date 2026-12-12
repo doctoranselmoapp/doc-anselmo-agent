@@ -19,6 +19,63 @@
       ]
     },
     {
+      "archivo": "cajas-profesionales.md",
+      "id": "cajas-profesionales",
+      "titulo": "Cajas de profesionales (abogados, escribanos, médicos, ingenieros, contadores, odontólogos, farmacéuticos, psicólogos, bioquímicos, etc.) y su relación con ANSES",
+      "ambito": "caja-profesional",
+      "aplica_a": [
+        "abogados",
+        "escribanos",
+        "medicos",
+        "ingenieros",
+        "arquitectos",
+        "agrimensores",
+        "tecnicos",
+        "contadores",
+        "odontologos",
+        "farmaceuticos",
+        "psicologos",
+        "bioquimicos",
+        "kinesiologos",
+        "veterinarios",
+        "profesionales-independientes"
+      ],
+      "provincias": [
+        "buenos-aires",
+        "caba",
+        "cordoba",
+        "santa-fe"
+      ]
+    },
+    {
+      "archivo": "cajas-provinciales.md",
+      "id": "cajas-provinciales",
+      "titulo": "Cajas provinciales de empleados públicos: qué provincias tienen caja propia y requisitos de cada una",
+      "ambito": "provincial",
+      "aplica_a": [
+        "empleados-publicos-provinciales",
+        "empleados-municipales",
+        "docentes-provinciales",
+        "policias-provinciales"
+      ],
+      "provincias": [
+        "buenos-aires",
+        "cordoba",
+        "santa-fe",
+        "entre-rios",
+        "la-pampa",
+        "chubut",
+        "neuquen",
+        "tierra-del-fuego",
+        "santa-cruz",
+        "chaco",
+        "formosa",
+        "corrientes",
+        "misiones",
+        "caba"
+      ]
+    },
+    {
       "archivo": "cambios-normativos-2024-2026.md",
       "id": "cambios-normativos-2024-2026",
       "titulo": "Cambios previsionales 2024 a 2026 y estado de los regímenes especiales",
@@ -218,6 +275,21 @@
       "aplica_a": [
         "mayores-de-65",
         "personas-sin-aportes"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "reciprocidad-y-computo-de-servicios.md",
+      "id": "reciprocidad-y-computo-de-servicios",
+      "titulo": "Reciprocidad jubilatoria: cómo sumar años en ANSES, cajas provinciales y cajas profesionales",
+      "ambito": "general",
+      "aplica_a": [
+        "todos",
+        "empleados-publicos-provinciales",
+        "profesionales-independientes",
+        "docentes"
       ],
       "provincias": [
         "todas"
