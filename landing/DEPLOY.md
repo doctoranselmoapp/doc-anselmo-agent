@@ -1,45 +1,27 @@
-# Deploy en Vercel
+# Publicar la app
 
-## Proyecto
+La app es un proyecto Next.js autocontenido en `landing/`. Se puede publicar desde un zip de esta carpeta (sin `node_modules`, `.next` ni `.env*`).
 
-| Ajuste | Valor |
+| Paso | Comando |
 | --- | --- |
-| Repositorio | `doctoranselmoapp/doc-anselmo-agent` |
-| Root Directory | `landing` |
-| Framework Preset | Next.js |
-| Install Command | `pnpm install --frozen-lockfile` |
-| Build Command | `pnpm build` (corre `tsx scripts/build-knowledge-index.ts && next build`) |
-| Output Directory | default (`.next`) |
-| Node.js | 22.x |
+| Instalar | `pnpm install --frozen-lockfile` (pnpm@12.3.4, Node 22) |
+| Build | `pnpm build` (genera el índice de `knowledge/` y corre `next build`) |
+| Start | `pnpm start` (usa `PORT` si está definido) |
 
-pnpm se toma de `packageManager` en `package.json` (`pnpm@12.3.4`). El índice de la base de conocimiento se genera en cada build desde `landing/knowledge/_index.json`, así que un cambio en `landing/knowledge/` solo necesita un redeploy.
-
-## Variables de entorno (Production y Preview)
-
-Mínimo para tener el chat con IA:
+## Variables de entorno
 
 | Variable | Valor |
 | --- | --- |
-| `GROQ_API_KEY` | clave de Groq (secreta) |
+| `GROQ_API_KEY` | clave de Groq (secreta). Sin clave la app queda en modo demo, con respuestas rotuladas como simuladas. |
+| `GROQ_MODEL_ID` | opcional, default `openai/gpt-oss-120b` |
+| `GROQ_FALLBACK_MODEL_ID` | opcional, default `openai/gpt-oss-20b` |
+| `LLM_PROVIDER` | opcional: `groq`, `nebius` o `demo` |
+| `PAYMENTS_PROVIDER` | opcional, default `none` (beta gratuita) |
 
-Opcionales:
+Nebius: `LLM_PROVIDER=nebius`, `NEBIUS_API_KEY`, `NEBIUS_MODEL_ID`. Stripe: `PAYMENTS_PROVIDER=stripe`, `STRIPE_SECRET_KEY`, `ACCESS_PRICE_CENTS`, `ACCESS_PRICE_CURRENCY`.
 
-| Variable | Valor sugerido |
-| --- | --- |
-| `LLM_PROVIDER` | sin definir (auto) o `groq` |
-| `GROQ_MODEL_ID` | `openai/gpt-oss-120b` (default) |
-| `GROQ_FALLBACK_MODEL_ID` | `openai/gpt-oss-20b` (default) |
-| `GROQ_BASE_URL` | `https://api.groq.com/openai/v1` (default) |
-| `PAYMENTS_PROVIDER` | `none` (default, beta gratuita) |
+## Prueba después de publicar
 
-Para usar Nebius en lugar de Groq: `LLM_PROVIDER=nebius`, `NEBIUS_API_KEY`, `NEBIUS_MODEL_ID` (y `NEBIUS_BASE_URL` si no es Token Factory).
-
-Para cobrar con Stripe: `PAYMENTS_PROVIDER=stripe`, `STRIPE_SECRET_KEY`, `ACCESS_PRICE_CENTS` y `ACCESS_PRICE_CURRENCY`.
-
-Sin `GROQ_API_KEY` ni Nebius, la app funciona igual en **modo demo**: respuestas armadas con el motor de reglas, rotuladas como simuladas.
-
-## Después del deploy
-
-1. Abrí `/`, tocá **Contratar a Anselmo**, completá edad y sexo en `/contratar/perfil` y hacé una pregunta en `/consulta`.
-2. Debajo de la respuesta tiene que aparecer el badge `Groq | openai/gpt-oss-120b | … ms | … tok/s` y la lista de fuentes.
-3. La ruta `/api/chat` tiene `maxDuration = 60` segundos.
+1. Abrí `/` y tocá **Contratar a Anselmo**.
+2. Completá edad y sexo en `/contratar/perfil`.
+3. Preguntá algo en `/consulta`. Debajo de la respuesta tienen que aparecer el badge `Groq | openai/gpt-oss-120b | … ms | … tok/s` y las fuentes.

@@ -60,7 +60,7 @@ El camino Nebius sigue intacto: `LLM_PROVIDER=nebius` + `NEBIUS_API_KEY` + `NEBI
 | `PAYMENTS_PROVIDER` | `none` | `none` o `stripe`. |
 | `STRIPE_SECRET_KEY`, `ACCESS_PRICE_CENTS`, `ACCESS_PRICE_CURRENCY` | (vacías) | Solo con Stripe. |
 
-Nunca subas `.env.local` ni claves reales al repo. Deploy: ver [DEPLOY.md](./DEPLOY.md).
+Nunca subas `.env.local` ni claves reales al repo. Publicación: ver [DEPLOY.md](./DEPLOY.md).
 
 ## Límites conocidos
 
