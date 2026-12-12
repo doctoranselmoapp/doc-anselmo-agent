@@ -1,23 +1,59 @@
-import { Button } from '@/components/ui/button'
-import { DrAnselmoMark } from '@/components/dr-anselmo-mark'
+'use client'
+import Link from 'next/link'
+import { MessageCircle } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { usePathname } from 'next/navigation'
+import { leer, guardar } from '@/lib/storage'
+import { DrAnselmoMark } from './dr-anselmo-mark'
 
-export function SiteHeader({ cta = { href: '/contratar', label: 'Contratar a Anselmo' } }: { cta?: { href: string; label: string } | null }) {
+export function SiteHeader() {
+  const [large, setLarge] = useState(false)
+  const path = usePathname()
+  function aplicar(value: boolean) {
+    document.documentElement.classList.toggle('grande', value)
+    setLarge(value)
+  }
+  useEffect(() => {
+    aplicar(leer('anselmo:letra') === 'grande')
+  }, [])
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md print:hidden">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5">
-        <a
-          href="/"
-          className="flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          <DrAnselmoMark />
-          <span className="text-base font-semibold tracking-tight">Dr Anselmo</span>
-        </a>
-
-        {cta ? (
-          <Button size="sm" className="h-10 px-4 text-sm" nativeButton={false} render={<a href={cta.href} />}>
-            {cta.label}
-          </Button>
-        ) : null}
+    <header>
+      <div className="wrap topbar">
+        <Link className="brand" href="/">
+          <DrAnselmoMark /> Dr Anselmo
+        </Link>
+        <nav aria-label="Principal">
+          {path === '/' ? (
+            <>
+              <a className="desktop" href="#como">
+                Cómo funciona
+              </a>
+              <a className="desktop" href="#preguntas">
+                Preguntas frecuentes
+              </a>
+            </>
+          ) : (
+            <span className="tag">Beta gratuita</span>
+          )}
+          <button
+            className="letter"
+            aria-label="Letra grande"
+            title="Letra grande"
+            aria-pressed={large}
+            onClick={() => {
+              aplicar(!large)
+              guardar('anselmo:letra', large ? 'normal' : 'grande')
+            }}
+          >
+            A<span>A</span>
+          </button>
+          {path !== '/consulta' && (
+            <Link href="/consulta#chat" aria-label="Hablar con Anselmo" className="btn outline compact">
+              <MessageCircle size={21} />
+              Hablar con Anselmo
+            </Link>
+          )}
+        </nav>
       </div>
     </header>
   )

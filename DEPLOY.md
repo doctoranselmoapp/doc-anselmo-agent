@@ -1,27 +1,40 @@
-# Publicar la app
+# Ejecución de producción
 
-La app es un proyecto Next.js autocontenido en `landing/`. Se puede publicar desde un zip de esta carpeta (sin `node_modules`, `.next` ni `.env*`).
+Serví la raíz como una sola aplicación Next.js con Node 24 y pnpm 12.3.4. Instalá también las dependencias de desarrollo para generar los índices y compilar.
 
-| Paso | Comando |
+```sh
+export COREPACK_HOME=$HOME/.corepack-home
+corepack pnpm install --frozen-lockfile
+corepack pnpm typecheck
+corepack pnpm test
+corepack pnpm build
+corepack pnpm start
+```
+
+Para una prueba local de producción sin proveedor, antes de arrancar configurá la firma efímera y el origen de prueba en la terminal.
+
+```sh
+export ANSELMO_BOOTSTRAP_SECRET="$(openssl rand -hex 32)"
+export ANSELMO_PUBLIC_URL=http://localhost:3000
+export LLM_PROVIDER=demo
+```
+
+En un entorno público usá HTTPS, secretos estables del servidor y un proxy que preserve las cookies, el origen y el stream. Limpiá cabeceras de IP no confiables en el proxy. El origen de producción permitido sigue siendo `https://dr-anselmo.apps.grok.bot`. No publiques secretos con prefijo NEXT_PUBLIC ni guardes cuerpos de consultas en logs.
+
+| Variable | Uso |
 | --- | --- |
-| Instalar | `pnpm install --frozen-lockfile` (pnpm@12.3.4, Node 22) |
-| Build | `pnpm build` (genera el índice de `knowledge/` y corre `next build`) |
-| Start | `pnpm start` (usa `PORT` si está definido) |
+| PORT | Puerto de Next.js, por defecto 3000 |
+| ANSELMO_BOOTSTRAP_SECRET | Secreto de al menos 32 caracteres, compartido por las instancias. Si falta en producción existe derivación a partir de GROQ_API_KEY de longitud suficiente. Sin firma disponible, bootstrap devuelve 503. |
+| ANSELMO_PUBLIC_URL | Origen adicional controlado por el operador, solo si se necesita |
+| LLM_PROVIDER | demo, groq o nebius. Por defecto se usa Groq si tiene clave, luego Nebius configurado y en última instancia demo. |
+| GROQ_API_KEY, GROQ_BASE_URL | Secreto del servidor y URL opcional compatible. Predeterminada https://api.groq.com/openai/v1 |
+| GROQ_MODEL_ID, GROQ_FALLBACK_MODEL_ID | openai/gpt-oss-120b y openai/gpt-oss-20b |
+| NEBIUS_API_KEY, NEBIUS_MODEL_ID, NEBIUS_BASE_URL | Clave, modelo y URL opcional de Nebius Token Factory |
 
-## Variables de entorno
+## Prueba funcional
 
-| Variable | Valor |
-| --- | --- |
-| `GROQ_API_KEY` | clave de Groq (secreta). Sin clave la app queda en modo demo, con respuestas rotuladas como simuladas. |
-| `GROQ_MODEL_ID` | opcional, default `openai/gpt-oss-120b` |
-| `GROQ_FALLBACK_MODEL_ID` | opcional, default `openai/gpt-oss-20b` |
-| `LLM_PROVIDER` | opcional: `groq`, `nebius` o `demo` |
-| `PAYMENTS_PROVIDER` | opcional, default `none` (beta gratuita) |
-
-Nebius: `LLM_PROVIDER=nebius`, `NEBIUS_API_KEY`, `NEBIUS_MODEL_ID`. Stripe: `PAYMENTS_PROVIDER=stripe`, `STRIPE_SECRET_KEY`, `ACCESS_PRICE_CENTS`, `ACCESS_PRICE_CURRENCY`.
-
-## Prueba después de publicar
-
-1. Abrí `/` y tocá **Contratar a Anselmo**.
-2. Completá edad y sexo en `/contratar/perfil`.
-3. Preguntá algo en `/consulta`. Debajo de la respuesta tienen que aparecer el badge `Groq | openai/gpt-oss-120b | … ms | … tok/s` y las fuentes.
+1. Verificá la portada, el formulario y un ejemplo en `/consulta`. Llegar a la carpeta no requiere IA.
+2. Al enviar una pregunta comprobá GET de sesión, GET de bootstrap y POST de chat. Revisá el aviso de simulación o la telemetría del proveedor real. No copies tokens ni cookies.
+3. Comprobá que los límites se mantengan. Por instancia hay 4 POST por minuto y 3 solicitudes por ruta de sesión o bootstrap cada 5 minutos por clave de límite. El cupo de IA es 6 por día por clave y 24 arranques globales por minuto. Los contadores en memoria se reinician al reiniciar el proceso.
+4. Revisá los encabezados de seguridad, el tratamiento de 403, 429 y 503 y la impresión A4. No desactives las guardas para probar.
+5. El adaptador Python es opcional e independiente. [Instrucciones y pasos externos pendientes](docs/FETCH.md).

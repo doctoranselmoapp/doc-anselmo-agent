@@ -33,7 +33,7 @@ notas_vigencia: "Relevamiento al 12/12/2026. Los proyectos de reforma previsiona
 
 ## Movilidad mensual por inflación (DNU 274/2024)
 - Desde julio de 2024 los haberes suben **todos los meses** según el IPC de INDEC de dos meses antes ([Ley 24.241, art. 32 según DNU 274/2024](https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion)).
-- Ejemplo: diciembre de 2026, **2,17%** por el IPC de octubre ([Res. ANSES 327/2026](https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201)).
+- Ejemplo simulado: diciembre de 2026, **2,17%** por el IPC de octubre ([Res. ANSES 327/2026](https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201)).
 
 ## Moratoria de la Ley 27.705: cerrada el 23/03/2025
 - Venció el 23/03/2025 ([Res. ANSES 76/2023](https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-76-2023-381881/texto)). Queda solo la Ley 24.476 ([ANSES](https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales)).

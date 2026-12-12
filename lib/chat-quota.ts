@@ -1,4 +1,4 @@
-/** Cupo diario de respuestas con LLM en modo gratuito (PAYMENTS_PROVIDER=none). */
+/** Cupo diario de respuestas con LLM en modo gratuito. */
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const MAX_LLM_PER_IP_PER_DAY = 6

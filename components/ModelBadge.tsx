@@ -18,7 +18,7 @@ export function ModelBadge({ telemetry, className }: { telemetry: ModelTelemetry
         border: '1px solid #d0d5dd',
         backgroundColor: '#f8fafc',
         color: '#111318',
-        fontSize: '12px',
+        fontSize: '1rem',
         fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
       }}
     >

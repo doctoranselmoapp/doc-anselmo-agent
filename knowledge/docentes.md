@@ -37,7 +37,7 @@ notas_vigencia: "Ley 24.016 vigente (restituida por Decreto 137/2005) y Ley 26.5
 
 ## Docentes con años mixtos
 - Si tenés años docentes y años en otras actividades, se hace un **prorrateo** de edad y años según cada tipo de servicio ([Ley 24.016, art. 3](https://www.argentina.gob.ar/normativa/nacional/ley-24016-415/texto)).
-- Ejemplo orientativo: una docente con 15 años docentes (10 al frente de alumnos) y 15 años en comercio: la edad exigida queda entre 57 y 60 y los años entre 25 y 30. El cálculo exacto lo hace ANSES.
+- Ejemplo simulado: una docente con 15 años docentes (10 al frente de alumnos) y 15 años en comercio: la edad exigida queda entre 57 y 60 y los años entre 25 y 30. El cálculo exacto lo hace ANSES.
 
 ## Docentes universitarios (Ley 26.508)
 - Docentes de universidades **públicas nacionales**: **25 años de servicios universitarios docentes**, de los cuales **10 al frente de alumnos**; **60 años las mujeres y 65 los varones**; y que el último cese sea en la docencia universitaria ([Ley 26.508, art. 1](https://servicios.infoleg.gob.ar/infolegInternet/anexos/155000-159999/157398/norma.htm)).

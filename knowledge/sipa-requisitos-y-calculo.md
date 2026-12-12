@@ -29,8 +29,8 @@ El Sistema Integrado Previsional Argentino (SIPA) es el sistema nacional que adm
 
 ## Compensación de edad por años de aportes
 - Si tenés más edad que la exigida, cada **2 años de edad de más** compensan **1 año de aportes que falta** ([Ley 24.241, art. 19](https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm)).
-- Ejemplo oficial: una mujer de 62 años se puede jubilar con 29 años de aportes ([argentina.gob.ar, relación de dependencia](https://www.argentina.gob.ar/servicio/tramitar-la-jubilacion-como-trabajador-en-relacion-de-dependencia)).
-- Ejemplo: un varón de 69 años compensa 2 años, así que necesita 28 años de aportes.
+- Ejemplo simulado: una mujer de 62 años se puede jubilar con 29 años de aportes ([argentina.gob.ar, relación de dependencia](https://www.argentina.gob.ar/servicio/tramitar-la-jubilacion-como-trabajador-en-relacion-de-dependencia)).
+- Ejemplo simulado: un varón de 69 años compensa 2 años, así que necesita 28 años de aportes.
 - Solo sirve para llegar al mínimo de años. No aumenta el haber.
 
 ## Cómo se calcula el haber
@@ -52,7 +52,7 @@ Es un monto fijo igual para todos los que se jubilan por el régimen general. En
 - Nadie cobra menos que el haber mínimo ($ 453.796,70) ni más que el máximo ($ 3.053.622,04) en diciembre de 2026 ([Res. ANSES 327/2026](https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201)).
 - Según [argentina.gob.ar](https://www.argentina.gob.ar/servicio/tramitar-la-jubilacion-como-trabajador-en-relacion-de-dependencia), con más de 30 años de aportes el haber sube 1% por cada año de más, hasta 45 años de aportes.
 
-### Ejemplo simplificado (orientativo)
+### Ejemplo simulado simplificado (orientativo)
 Varón de 65 con 35 años en relación de dependencia (10 antes de 1994 y 25 después), con un promedio actualizado de sueldos de $ 1.500.000:
 - PBU: $ 207.591,27
 - PC: 10 × 1,5% × 1.500.000 = $ 225.000

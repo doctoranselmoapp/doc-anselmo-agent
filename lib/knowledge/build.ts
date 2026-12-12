@@ -10,15 +10,15 @@ const MAX_CHUNK_CHARS = 1400
 export type MarkdownFile = { path: string; content: string }
 
 function asStringList(value: unknown): string[] {
-  return asRawList(value).filter(v => !/^(todas|todos|nacional)$/i.test(v))
+  return asRawList(value).filter((v) => !/^(todas|todos|nacional)$/i.test(v))
 }
 
 function asRawList(value: unknown): string[] {
   if (value == null) return []
-  if (Array.isArray(value)) return value.map(v => String(v).trim()).filter(Boolean)
+  if (Array.isArray(value)) return value.map((v) => String(v).trim()).filter(Boolean)
   return String(value)
     .split(',')
-    .map(v => v.trim())
+    .map((v) => v.trim())
     .filter(Boolean)
 }
 
@@ -26,7 +26,7 @@ function asSources(fm: Record<string, unknown>): KnowledgeSource[] {
   const out: KnowledgeSource[] = []
   const push = (titulo: string, url: string) => {
     if (!url || !/^https?:\/\//.test(url)) return
-    if (out.some(s => s.url === url)) return
+    if (out.some((s) => s.url === url)) return
     out.push({ titulo: titulo || url, url })
   }
   const raw = fm.fuentes
@@ -81,7 +81,20 @@ function splitLong(text: string): string[] {
     }
   }
   if (current) parts.push(current)
-  return parts.flatMap(p => (p.length > MAX_CHUNK_CHARS * 1.5 ? [p.slice(0, MAX_CHUNK_CHARS * 1.5)] : [p]))
+  return parts.flatMap((part) => {
+    if (part.length <= MAX_CHUNK_CHARS * 1.5) return [part]
+    const result: string[] = []
+    let block = ''
+    for (const line of part.split('\n')) {
+      if (block && block.length + line.length > MAX_CHUNK_CHARS) {
+        result.push(block)
+        block = ''
+      }
+      block += (block ? '\n' : '') + line
+    }
+    if (block) result.push(block)
+    return result
+  })
 }
 
 export function chunkMarkdownFile(file: MarkdownFile): KnowledgeChunk[] {
@@ -98,15 +111,17 @@ export function chunkMarkdownFile(file: MarkdownFile): KnowledgeChunk[] {
     fuentes: asSources(data),
     verificado: String(data.verificado ?? data.verificado_el ?? '').trim(),
     confianza: String(data.confianza ?? '').trim(),
+    notas_vigencia: String(data.notas_vigencia ?? ''),
     path: file.path,
   }
 
-  const sections: { seccion: string; text: string }[] = []
+  const sections: { seccion: string; padre: string; text: string }[] = []
+  let parent = ''
   let currentTitle = titulo
   let buffer: string[] = []
   const flush = () => {
     const text = cleanMarkdown(buffer.join('\n'))
-    if (text) sections.push({ seccion: currentTitle, text })
+    if (text) sections.push({ seccion: currentTitle, padre: parent, text })
     buffer = []
   }
   for (const line of body.split(/\r?\n/)) {
@@ -114,6 +129,7 @@ export function chunkMarkdownFile(file: MarkdownFile): KnowledgeChunk[] {
     if (heading) {
       flush()
       currentTitle = heading[2].trim()
+      if (heading[1] === '##') parent = currentTitle
       continue
     }
     if (/^#\s+/.test(line)) continue
@@ -121,10 +137,26 @@ export function chunkMarkdownFile(file: MarkdownFile): KnowledgeChunk[] {
   }
   flush()
 
+  function enlaces(text: string) {
+    const found = new Map<string, KnowledgeSource>()
+    for (const m of text.matchAll(/(?:\[([^\]\n]+)\]\()?(https?:\/\/[^\s)<>]+)/g)) {
+      const url = m[2].replace(/[.,;]+$/, '')
+      found.set(url, { titulo: m[1] || base.fuentes.find((f) => f.url === url)?.titulo || url, url })
+    }
+    return [...found.values()]
+  }
   const chunks: KnowledgeChunk[] = []
   for (const section of sections) {
     for (const part of splitLong(section.text)) {
-      chunks.push({ ...base, id: docId + '#' + chunks.length, seccion: section.seccion, text: part })
+      const nested = section.padre && section.padre !== section.seccion
+      const jerarquia = nested ? section.padre + ' › ' + section.seccion : section.seccion
+      const seccion = nested && /^(Requisitos|Cómo se calcula)/i.test(section.seccion) ? jerarquia : section.seccion
+      let fuentes = enlaces(part)
+      if (!fuentes.length) fuentes = enlaces(section.text)
+      if (!fuentes.length && nested) fuentes = enlaces(sections.find((s) => s.seccion === section.padre)?.text ?? '')
+      if (!fuentes.length && (base.fuentes.length === 1 || (sections.length === 1 && base.fuentes.length <= 2)))
+        fuentes = base.fuentes
+      chunks.push({ ...base, fuentes, id: docId + '#' + chunks.length, seccion, jerarquia, text: part })
     }
   }
   return chunks
@@ -132,7 +164,7 @@ export function chunkMarkdownFile(file: MarkdownFile): KnowledgeChunk[] {
 
 export function buildKnowledgeIndex(files: MarkdownFile[], now = new Date()): KnowledgeIndexFile {
   const chunks = files
-    .filter(f => !/(^|\/)README\.md$/i.test(f.path))
+    .filter((f) => !/(^|\/)README\.md$/i.test(f.path))
     .sort((a, b) => a.path.localeCompare(b.path))
     .flatMap(chunkMarkdownFile)
   const mini = new MiniSearch<KnowledgeChunk>(MINISEARCH_OPTIONS)
@@ -140,7 +172,7 @@ export function buildKnowledgeIndex(files: MarkdownFile[], now = new Date()): Kn
   return {
     version: 1,
     generatedAt: now.toISOString(),
-    documentos: new Set(chunks.map(c => c.docId)).size,
+    documentos: new Set(chunks.map((c) => c.docId)).size,
     chunks,
     miniSearch: mini.toJSON(),
   }

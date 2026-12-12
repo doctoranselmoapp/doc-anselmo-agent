@@ -1,51 +1,36 @@
-// Respuesta del modo demo (sin clave de IA): se arma con el motor de reglas y la
-// base de conocimiento, sin llamar a ningún modelo, y queda rotulada como simulada.
-import type { ContextoConsulta } from '@/lib/consulta'
-import { formatPesos } from '@/lib/rules/engine'
-
-export const SIMULATED_LABEL = '[Respuesta simulada: modo demo, sin llamada a un modelo de IA]'
-
-/** Cuando el modelo no devolvió texto (error, filtro o stream vacío). */
-export function buildEmptyStreamFallback(ctx: ContextoConsulta): string {
-  const base = buildSimulatedReply(ctx)
-  return (
-    '**Resumen**\n' +
-    ctx.reglas.resumen.slice(0, 280) +
-    (ctx.reglas.resumen.length > 280 ? '…' : '') +
-    '\n\n' +
-    base.replace(SIMULATED_LABEL + '\n\n', '') +
-    '\n\n_[Respuesta de respaldo: el modelo no entregó texto; orientación basada en reglas y base de conocimiento.]_'
-  )
+import type { ContextoConsulta } from './consulta'
+import { preparar, etiqueta, limites } from './plan'
+import { sanitizePerfil } from './profile'
+import { desglose } from './rules/scenarios'
+export const SIMULATED_LABEL = 'Respuesta simulada · sin IA'
+export function buildEmptyStreamFallback(ctx: ContextoConsulta) {
+  return '**Resumen**\n\n' + respuestaLocal(ctx) + '\n\n_Respuesta de respaldo del motor local._'
 }
-
-export function buildSimulatedReply(ctx: ContextoConsulta): string {
+export function buildSimulatedReply(ctx: ContextoConsulta) {
+  return SIMULATED_LABEL + '\n\n' + respuestaLocal(ctx)
+}
+export function respuestaLocal(ctx: ContextoConsulta) {
+  const p = sanitizePerfil(ctx.entrada)
+  const plan = preparar(p)
+  const q = ctx.pregunta ?? ''
+  if (ctx.aclaracion) return etiqueta(p) + ctx.aclaracion
   const r = ctx.reglas
-  const lines: string[] = [SIMULATED_LABEL, '']
-  if (r.estado === 'datos_insuficientes') {
-    lines.push('Para orientarte bien necesito un par de datos más:')
-    r.datosFaltantes.slice(0, 2).forEach((d, i) => lines.push(i + 1 + '. ¿Me decís tu ' + d + '?'))
-    lines.push('', 'Con eso te armo el plan de acción.')
-  } else {
-    lines.push('**Tu situación**', r.resumen, '')
-    const opciones = [
-      ...r.regimenesEspeciales.map(e => '- **' + e.nombre + '**: ' + e.requisitos + ' ' + e.nota),
-      ...r.alternativas.map(a => '- **' + a.titulo + '**: ' + a.detalle),
-    ]
-    if (opciones.length) lines.push('**Tus opciones**', ...opciones, '')
+  const lines = [etiqueta(p) + '**Régimen general**']
+  if (!ctx.seguimiento || /cu[aá]nt|falta|calcul|a[nñ]os/i.test(q)) lines.push(r.resumen, ...desglose(r))
+  if (/papel|document|certifica/i.test(q))
     lines.push(
-      '**Plan de acción**',
-      '1. Entrá a Mi ANSES con tu clave de la Seguridad Social y revisá tu Historia Laboral.',
-      '2. Si faltan años, juntá certificados de servicios y recibos de sueldo de esos períodos.',
-      '3. Sacá turno en ANSES para iniciar el trámite (es gratis).',
-      '',
-      '**Papeles para juntar**: DNI, Historia Laboral de Mi ANSES, certificaciones de servicios y, si aplica, partidas de nacimiento de tus hijos.',
+      '| Documentación | Estado |\n| --- | --- |\n' +
+        plan.documentos.map((d) => '| ' + d + ' | A revisar |').join('\n'),
     )
-    if (r.advertencias.length) lines.push('', '**Para tener en cuenta**', ...r.advertencias.map(w => '- ' + w))
-  }
-  if (ctx.hits.length) {
-    lines.push('', '**De la base de conocimiento**', ...ctx.hits.slice(0, 2).map(h => '- ' + h.titulo + ' › ' + h.seccion))
-  }
-  lines.push('', 'Haber mínimo vigente (' + r.montos.norma + '): ' + formatPesos(r.montos.haberMinimo) + '.')
-  lines.push('', '_Orientación general hecha por IA. No reemplaza a ANSES, a tu caja ni a un abogado previsionalista._')
-  return lines.join('\n')
+  else if (/caja|jurisdicci/i.test(q)) lines.push(...plan.preguntas, ...plan.acciones.slice(0, 1))
+  else if (/opci|hij|cuidad|moratoria|puam/i.test(q)) lines.push(...plan.opciones)
+  else lines.push(...plan.acciones.slice(0, 2))
+  if (r.datosFaltantes.length && !ctx.seguimiento)
+    lines.push('Si conocés los datos, ¿podés completar lo que falta de la persona evaluada?')
+  if (r.datosFaltantes.length) lines.push('Falta confirmar ' + r.datosFaltantes.join(', ') + '.')
+  lines.push(...r.advertencias)
+  if (!ctx.sinReferencia && ctx.hits[0]?.fuentes.length) lines.push('Ficha relacionada · ' + ctx.hits[0].jerarquia)
+  else lines.push('Sin fuente específica para la pregunta. Confirmá con el organismo.')
+  lines.push(limites)
+  return lines.join('\n\n')
 }

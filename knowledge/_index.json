@@ -1,7 +1,7 @@
 {
   "version": 1,
   "verificado": "2026-12-12",
-  "formato": "markdown con frontmatter YAML; chunking por encabezados H2",
+  "formato": "markdown con frontmatter YAML; chunking por encabezados H2/H3",
   "archivos": [
     {
       "archivo": "autonomos-y-monotributistas.md",

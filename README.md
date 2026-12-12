@@ -1,69 +1,43 @@
-# Dr Anselmo: la app
+# Dr Anselmo · Beta gratuita
 
-Producto web de **Dr Anselmo**, un agente de IA especialista en jubilaciones en Argentina. Vive en `landing/`, separado del agente Python de la raíz.
+![tag:innovationlab](https://img.shields.io/badge/innovationlab-3D8BD3)
+![tag:hackathon](https://img.shields.io/badge/hackathon-5F43F1)
 
-Recorrido: landing → **Contratar a Anselmo** (`/contratar`, beta gratuita) → datos del caso (`/contratar/perfil`) → chat especialista (`/consulta`).
+Orientación previsional independiente en Argentina. Dr Anselmo ayuda a organizar una historia laboral incompleta, separar aportes declarados de posibles reconocimientos y preparar una carpeta para consultar con ANSES, una caja o un profesional. No hace trámites, no accede a sistemas personales y no determina derechos.
 
-## Stack
+**Merry Shipmas 2026 · fetch-hired.** El agente se llama Dr Anselmo. La dirección pública, el registro en Agentverse y la prueba dentro de ASI:One están pendientes. Las etiquetas identifican la categoría del desafío. [Adaptador y requisitos oficiales](docs/FETCH.md) · [Guion](docs/DEMO.md) · [Revisión previsional](docs/REVISION-PREVISIONAL.md)
 
-- Next.js 16 (App Router) + React 19 + TypeScript, Tailwind CSS 4 + shadcn/ui (Base UI), Motion
-- AI SDK 7 (`ai`, `@ai-sdk/react`, `@ai-sdk/openai-compatible`) con tool calling
-- Modelo por defecto: **Groq** (free tier, open weight) `openai/gpt-oss-120b`, con fallback `openai/gpt-oss-20b`. Nebius Token Factory sigue disponible.
-- Búsqueda en la base de conocimiento con **MiniSearch** (léxica, sin embeddings, con normalización de acentos)
-- Motor de reglas determinístico en TypeScript (`lib/rules/`)
-- Pagos enchufables (`lib/payments/`), apagados por defecto
-- pnpm (`packageManager: pnpm@12.3.4`)
+## Probar desde la raíz
 
-## Correr en local
+Usá [Node.js](https://nodejs.org/) 24, Corepack y [pnpm](https://pnpm.io/) 12.3.4. El modo local no requiere credenciales.
 
-```bash
-cd landing
-pnpm install --frozen-lockfile
-cp .env.example .env.local   # completá GROQ_API_KEY (o dejala vacía para el modo demo)
-pnpm dev                     # http://localhost:3000
+```sh
+export COREPACK_HOME=$HOME/.corepack-home
+corepack pnpm install --frozen-lockfile
+corepack pnpm dev
 ```
 
-Producción local: `pnpm build && pnpm start`. Otros comandos: `pnpm test` (motor de reglas, búsqueda y badge), `pnpm typecheck`, `pnpm knowledge:index`.
+Abrí [la portada local](http://localhost:3000). Podés elegir un ejemplo simulado, ir directo a `/contratar/perfil` o preguntar sin perfil en `/consulta#chat`. La ruta histórica `/contratar` redirige al formulario. Todo el recorrido web corre en el mismo Next.js.
 
-## Cómo responde Anselmo
+```sh
+corepack pnpm typecheck
+corepack pnpm test
+corepack pnpm build
+```
 
-1. **Perfil**: lo que la persona carga en `/contratar/perfil` (edad, sexo registrado, provincia, aportes, actividades, hijos, objetivos) se guarda solo en `localStorage` y viaja con cada consulta. No hay base de datos.
-2. **Motor de reglas** (`lib/rules/engine.ts`): régimen general de la Ley 24.241 (60 mujeres / 65 varones, 30 años de aportes, 2 años de edad excedente compensan 1 de aportes), tareas de cuidado, moratoria vigente (solo Ley 24.476; la 27.705 cerró el 23/03/2025), PUAM y regímenes especiales. Montos de la Res. ANSES 327/2026 (diciembre de 2026). Avisa cuando rige una caja provincial o profesional.
-3. **Base de conocimiento** (`knowledge/*.md`, frontmatter `id, titulo, ambito, aplica_a, provincias, fuentes, verificado, confianza`): `scripts/build-knowledge-index.ts` lee `knowledge/_index.json` (lista de archivos), parte cada archivo por H2/H3 y genera `lib/knowledge/generated/knowledge-index.json` (gitignored, se regenera en cada `pnpm build`). Funciona con cero archivos.
-4. **Chat** (`app/api/chat/route.ts`): inyecta del lado del servidor el perfil, el resultado del motor y los fragmentos más relevantes (así funciona aunque el modelo no use herramientas). Además expone las herramientas `evaluarRequisitosGenerales` y `buscarConocimiento`. Si el modelo falla antes de responder, reintenta sin herramientas y después con el modelo de fallback. Ante un 429 muestra un aviso amable.
-5. **Respuesta**: plan de acción numerado, opciones, papeles, errores comunes y cuándo ver a un abogado previsionalista, con las fuentes como links debajo de cada respuesta. Se puede copiar o imprimir.
+Los tres comandos regeneran el índice y el catálogo de fuentes. Las pruebas de chat usan respuestas locales y transporte simulado. Para arrancar el build con firma de sesión, leé [DEPLOY.md](DEPLOY.md).
 
-Sin clave de IA (modo demo), la respuesta se arma con el motor de reglas y la base de conocimiento, rotulada **"Respuesta simulada (modo demo)"**, sin badge ni números de telemetría.
+## Cómo se prepara la carpeta
 
-## Badge de modelo en vivo
+- Next.js App Router, TypeScript estricto, React y Tailwind. Tipografía local, retrato WebP, navegación por teclado, aumento de letra y estilos A4.
+- `lib/profile.ts` normaliza al titular y separa el rol de quien consulta. `lib/rules/` calcula la diferencia inicial, la compensación por edad y los escenarios condicionales. `lib/plan.ts` prepara pasos, documentación, preguntas, referencias y texto para imprimir o copiar. Funciona en el navegador sin esperar al chat.
+- `knowledge/` contiene fichas Markdown. MiniSearch usa los encabezados y las fuentes de cada sección. Las fechas de las fichas no representan una validación en vivo. [Criterios de indexación](knowledge/README.md).
+- `app/api/chat/route.ts` usa AI SDK, las herramientas de cálculo y búsqueda, y el contexto normalizado. Se valida el texto del modelo antes de liberar los fragmentos del stream. Esto demora el primer texto visible. Las cantidades se componen desde código. Si hay cifras en la prosa o el modelo falla, se ofrece el respaldo determinístico. El modo sin proveedor rotula las respuestas como simuladas.
+- La telemetría de respuestas del proveedor muestra modelo, latencia y rendimiento según los tokens informados. Se conserva la integración Nebius derivada de [shipmas-starter](https://github.com/nerdconf/shipmas-starter) con su [licencia](lib/nebius-open/LICENSE-shipmas-starter).
+- El adaptador independiente en `agent/` comparte el motor y el buscador mediante entrada y salida JSON, sin abrir el chat web a otros orígenes.
 
-Debajo de cada respuesta real: `Groq | openai/gpt-oss-120b | 2593 ms | 473.6 tok/s` (o `Nebius Token Factory | ...` con `<NebiusModelBadge>`). Latencia = inicio del request → fin. tok/s = `usage.outputTokens` devueltos por el proveedor / tiempo desde el primer token. El modelo es el que devuelve la respuesta. Componentes: `components/ModelBadge.tsx`, `lib/llm/telemetry.ts`.
+## Datos y límites
 
-## Desafío Nebius ("Run it on open models")
+El perfil real usa `anselmo:perfil:v1` en el navegador. Si no se puede escribir, la app intenta conservarlo en memoria durante la navegación interna. Copiá la carpeta antes de salir. El chat, el estado de las casillas, el borrador y los cambios de simulación son temporales. El ejemplo no sobrescribe el perfil guardado. Nueva conversación conserva el perfil. Empezar otro caso o borrar datos pide confirmación y descarta el caso anterior. La cookie de seguridad sigue su propio ciclo de vida.
 
-El camino Nebius sigue intacto: `LLM_PROVIDER=nebius` + `NEBIUS_API_KEY` + `NEBIUS_MODEL_ID` (base `https://api.tokenfactory.nebius.com/v1`, `lib/nebius-open/nebius.ts`). El badge usa `components/NebiusModelBadge.tsx` y `lib/nebius-open/badge-helper.ts`, adaptados de [nerdconf/shipmas-starter](https://github.com/nerdconf/shipmas-starter) `nebius-open/ts` (MIT, ver `lib/nebius-open/LICENSE-shipmas-starter`). Smoke test: `NEBIUS_API_KEY=... NEBIUS_MODEL_ID=... pnpm smoke:nebius`.
-
-## Pagos
-
-`PAYMENTS_PROVIDER=none` (default): beta gratuita, sin precio. `PAYMENTS_PROVIDER=stripe`: Stripe Checkout con `STRIPE_SECRET_KEY`, `ACCESS_PRICE_CENTS` y `ACCESS_PRICE_CURRENCY` (sin precio configurado no se cobra ni se muestra nada). Para sumar otro proveedor, implementá `PaymentsProvider` en `lib/payments/index.ts`.
-
-## Variables de entorno
-
-| Variable | Default | Para qué |
-| --- | --- | --- |
-| `LLM_PROVIDER` | auto | `groq`, `nebius` o `demo`. Auto: groq si hay `GROQ_API_KEY`, nebius si hay clave + modelo, si no demo. |
-| `GROQ_API_KEY` | (vacía) | Clave de Groq (free tier). |
-| `GROQ_BASE_URL` | `https://api.groq.com/openai/v1` | URL base compatible con OpenAI. |
-| `GROQ_MODEL_ID` | `openai/gpt-oss-120b` | Modelo principal. |
-| `GROQ_FALLBACK_MODEL_ID` | `openai/gpt-oss-20b` | Fallback (vacío = sin fallback). |
-| `NEBIUS_API_KEY` / `NEBIUS_BASE_URL` / `NEBIUS_MODEL_ID` | vacía / Token Factory / vacía | Camino Nebius. |
-| `PAYMENTS_PROVIDER` | `none` | `none` o `stripe`. |
-| `STRIPE_SECRET_KEY`, `ACCESS_PRICE_CENTS`, `ACCESS_PRICE_CURRENCY` | (vacías) | Solo con Stripe. |
-
-Nunca subas `.env.local` ni claves reales al repo. Publicación: ver [DEPLOY.md](./DEPLOY.md).
-
-## Límites conocidos
-
-- Free tier de Groq para `openai/gpt-oss-120b`: 30 pedidos/min, 1.000/día, **8.000 tokens/min**. Cada consulta usa unos 4.000 a 6.000 tokens, así que con más de una consulta por minuto entra el fallback `openai/gpt-oss-20b` (tiene su propio cupo) y, si también se agota, el chat pide esperar un minuto.
-- El motor solo calcula el régimen general de ANSES; los regímenes especiales y las cajas provinciales y profesionales se explican con la base de conocimiento y se derivan a la caja.
-- Las reglas y la base de conocimiento fueron verificadas por agentes contra fuentes oficiales, no por un abogado previsionalista.
+Solo al enviar al chat se procesan el perfil disponible y los mensajes en el servidor y, si se usa IA, en el proveedor configurado. No escribas identificadores ni datos sensibles. La aplicación no guarda expedientes en una base central. Las copias, los PDF y los datos ya enviados a terceros quedan fuera del borrado local.

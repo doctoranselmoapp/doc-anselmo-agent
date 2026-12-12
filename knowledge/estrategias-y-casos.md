@@ -35,15 +35,15 @@ notas_vigencia: "Orientación general, no es asesoramiento legal. Montos y requi
 3. Ver si alguna actividad tiene **régimen especial** (docente, construcción, rural, tareas insalubres, etc.).
 4. Si trabajaste en una provincia o como profesional con caja, sumar por **reciprocidad**.
 
-## Mujer de 60 años con 20 años de aportes
+## Caso simulado · Mujer de 60 años con 20 años de aportes
 - Le faltan 10 años para los 30 del régimen general ([Ley 24.241, art. 19](https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm)).
 - Si tuvo hijos: el **reconocimiento por tareas de cuidado** suma 1 año por hijo, 2 por hijo adoptado, 1 más por hijo con discapacidad y 2 más por hijo si cobró la AUH al menos 12 meses ([ANSES](https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado)).
-- Con exceso de edad: cada 2 años de edad de más compensan 1 año de aportes que falta ([Ley 24.241, art. 19](https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm)). Ejemplo: a los 68 compensa 4 años.
+- Con exceso de edad: cada 2 años de edad de más compensan 1 año de aportes que falta ([Ley 24.241, art. 19](https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm)). Ejemplo simulado: a los 68 compensa 4 años.
 - Si aún le faltan años: la moratoria vigente ([Ley 24.476](https://www.argentina.gob.ar/normativa/nacional/ley-24476-30341/actualizacion)) cubre solo períodos hasta septiembre de 1993 y con condiciones ([ANSES](https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales)).
 - Si a los 65 no llega: **PUAM** ([ANSES](https://www.argentina.gob.ar/servicio/tramitar-la-pension-universal-para-adulto-mayor-puam)).
 - Otra opción: seguir trabajando con aportes hasta completar los años.
 
-## Varón de 65 años sin aportes (o con muy pocos)
+## Caso simulado · Varón de 65 años sin aportes (o con muy pocos)
 - La moratoria amplia (Ley 27.705) **cerró el 23/03/2025** ([Res. ANSES 76/2023](https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-76-2023-381881/texto)).
 - Opción principal: **PUAM** a partir de los 65 años, si no cobra otra jubilación o pensión ([ANSES](https://www.argentina.gob.ar/servicio/tramitar-la-pension-universal-para-adulto-mayor-puam)).
 - Monto PUAM: ver montos-vigentes.

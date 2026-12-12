@@ -24,7 +24,7 @@ notas_vigencia: "Ley 26.727 art. 78 vigente al 12/12/2026 según texto en argent
 Según [ANSES](https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-trabajador-agrario), entre otras: manipulación y almacenamiento de granos y otros productos agrarios, ferias y remates de hacienda, empaque de frutos propios, cosecha y empaque de frutas, y tareas de actividades agrarias cíclicas, siempre que no sean procesos industriales.
 
 ## Si trabajaste en el campo y en otras cosas
-- Se hace un **prorrateo** de edad y años entre lo rural y lo otro ([Ley 26.727, art. 79](https://www.argentina.gob.ar/normativa/nacional/ley-26727-192152/texto)). Ejemplo orientativo: 15 años rurales y 15 en comercio dan una edad intermedia entre 57 y la del régimen general.
+- Se hace un **prorrateo** de edad y años entre lo rural y lo otro ([Ley 26.727, art. 79](https://www.argentina.gob.ar/normativa/nacional/ley-26727-192152/texto)). Ejemplo simulado: 15 años rurales y 15 en comercio dan una edad intermedia entre 57 y la del régimen general.
 
 ## Documentación
 - DNI. Si faltan aportes en Mi ANSES, certificaciones de servicios de los empleadores; si no hay, recibos, comprobantes de obra social o declaración jurada ([ANSES](https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-trabajador-agrario)).

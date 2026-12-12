@@ -4,6 +4,8 @@
 export type Fuente = { titulo: string; url: string }
 
 export const FUENTES = {
+  docente: { titulo: 'Ley 24.016, art. 3', url: 'https://www.argentina.gob.ar/normativa/nacional/ley-24016-415/texto' },
+  certificacion: { titulo: 'Obtener la certificación de servicios', url: 'https://www.argentina.gob.ar/servicio/obtener-la-certificacion-de-servicios' },
   ley24241: {
     titulo: 'Ley 24.241, art. 19 (texto actualizado)',
     url: 'https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion',
@@ -81,6 +83,8 @@ export type RegimenEspecial = {
 
 export const REGIMENES_ESPECIALES: RegimenEspecial[] = [
   {
+    // TODO REVISIÓN HUMANA. Ley 24.016 art. 3 (FUENTES.docente).
+    // 30/25 no se representa con un único número. Validar tiempo al frente y jurisdicción.
     id: 'docente',
     nombre: 'Régimen docente',
     edad: { mujer: 57, varon: 60 },

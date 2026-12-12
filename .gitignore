@@ -30,3 +30,7 @@ next-env.d.ts
 
 # Índice generado por scripts/build-knowledge-index.ts
 /lib/knowledge/generated/
+
+__pycache__/
+.venv/
+*.pyc

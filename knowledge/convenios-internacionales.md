@@ -15,7 +15,7 @@ notas_vigencia: "Lista de países de ANSES al 12/12/2026."
 
 ## Para qué sirven
 - Si trabajaste en Argentina y en otro país con convenio, podés **sumar los años** de los dos países para llegar al mínimo. Cada país paga la parte proporcional a lo que trabajaste allí ([ANSES](https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/como-obtener-mi-jubilacion/prestaciones-por-convenio-internacional)).
-- Ejemplo de ANSES: 15 años en Argentina y 15 en España → cada país paga su proporción ([ANSES](https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/como-obtener-mi-jubilacion/prestaciones-por-convenio-internacional)).
+- Ejemplo simulado: 15 años en Argentina y 15 en España → cada país paga su proporción ([ANSES](https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/como-obtener-mi-jubilacion/prestaciones-por-convenio-internacional)).
 
 ## Países con convenio
 - **Bilaterales:** Bélgica, Bolivia, Brasil, Chile, Colombia, Corea del Sur, Ecuador, El Salvador, Eslovenia, España, Francia, Grecia, Israel, Italia, Luxemburgo, Paraguay, Perú, Portugal, República Dominicana y Uruguay ([ANSES](https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/como-obtener-mi-jubilacion/prestaciones-por-convenio-internacional)).

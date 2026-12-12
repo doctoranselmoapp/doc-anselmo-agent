@@ -1,217 +1,313 @@
 'use client'
-
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState, type FormEvent } from 'react'
-import { Button } from '@/components/ui/button'
-import {
-  ACTIVIDADES,
-  OBJETIVOS,
-  PROFILE_STORAGE_KEY,
-  PROVINCIAS,
-  SESSION_STORAGE_KEY,
-  sanitizePerfil,
-  type ActividadId,
-  type ObjetivoId,
-  type Perfil,
-} from '@/lib/profile'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ACTIVIDADES, CAJAS, OBJETIVOS, PROVINCIAS, ROLES, num, sanitizePerfil, type Perfil } from '@/lib/profile'
+import { cargarCaso, guardarCaso } from '@/lib/storage'
 
-const field = 'h-14 w-full rounded-xl border-2 border-input bg-card px-4 text-lg text-foreground outline-none focus-visible:border-celeste focus-visible:ring-3 focus-visible:ring-ring/40'
-const labelCls = 'text-lg font-medium'
-
-export function loadPerfil(): Perfil {
-  try {
-    return sanitizePerfil(JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) ?? 'null'))
-  } catch {
-    return {}
-  }
+function toggle<T>(xs: T[] = [], v: T) {
+  return xs.includes(v) ? xs.filter((x) => x !== v) : [...xs, v]
 }
-
+const grupos = [...new Set(ACTIVIDADES.map((a) => a.grupo))]
+const campos = { edad: [16, 110], aniosAportes: [0, 60], hijos: [0, 20] } as const
+type Campo = keyof typeof campos
 export function ProfileForm() {
   const router = useRouter()
-  const [perfil, setPerfil] = useState<Perfil>({})
-  const [error, setError] = useState<string | null>(null)
-
+  const [p, set] = useState<Perfil>({})
+  const [paso, ir] = useState(1)
+  const [val, values] = useState({ edad: '', aniosAportes: '', hijos: '' })
+  const [unknown, noSe] = useState(false)
+  const [error, invalid] = useState<Campo | null>(null)
+  const [ready, listo] = useState(false)
+  const [existente, anterior] = useState(false)
+  const reemplazo = useRef<HTMLDialogElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
+  const propio = !p.rol || p.rol === 'propio'
+  const persona = propio ? 'tus' : 'sus'
   useEffect(() => {
-    setPerfil(loadPerfil())
-    const sessionId = new URLSearchParams(window.location.search).get('session_id')
-    if (sessionId) sessionStorage.setItem(SESSION_STORAGE_KEY, sessionId)
+    const tema = new URLSearchParams(location.search).get('tema')
+    const original = cargarCaso()
+    anterior(Object.keys(original).length > 0)
+    const cambia = (tema === 'familiar' || tema === 'profesional') && tema !== (original.rol ?? 'propio')
+    const data: Perfil = cambia ? {} : original
+    if (tema === 'profesional' || tema === 'familiar') data.rol = tema
+    data.rol ??= 'propio'
+    if (tema === 'aportes' || tema === 'especial' || tema === 'cajas')
+      data.objetivos = [
+        ...new Set([
+          ...(data.objetivos ?? []),
+          tema === 'aportes' ? ('completar_aportes' as const) : ('caja_profesional' as const),
+        ]),
+      ]
+    set(data)
+    values({
+      edad: String(data.edad ?? ''),
+      aniosAportes: String(data.aniosAportes ?? '').replace('.', ','),
+      hijos: String(data.hijos ?? ''),
+    })
+    listo(true)
   }, [])
-
-  function update<K extends keyof Perfil>(key: K, value: Perfil[K]) {
-    setPerfil(prev => ({ ...prev, [key]: value }))
+  function change(delta: number) {
+    invalid(null)
+    ir(paso + delta)
+    requestAnimationFrame(() => title.current?.focus())
   }
-
-  function toggle<T extends string>(list: T[] | undefined, value: T): T[] {
-    const set = new Set(list ?? [])
-    if (set.has(value)) set.delete(value)
-    else set.add(value)
-    return [...set]
-  }
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const clean = sanitizePerfil(perfil)
-    if (clean.edad === undefined || !clean.sexo) {
-      setError('Necesito tu edad (en números) y el sexo que figura en tu DNI para calcular.')
-      return
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    const next = { ...p }
+    for (const k of Object.keys(campos) as Campo[]) {
+      if (paso === 2 || (paso === 1) === (k === 'hijos')) continue
+      const raw = unknown && k === 'aniosAportes' ? '' : val[k].trim()
+      const n = num(raw, campos[k][0], campos[k][1], k !== 'aniosAportes')
+      if (raw && n === undefined) {
+        invalid(k)
+        document.getElementById(k)?.focus()
+        return
+      }
+      next[k] = n
     }
-    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(clean))
-    router.push('/consulta')
+    set(next)
+    if (paso < 3) return change(1)
+    if (existente) reemplazo.current?.showModal()
+    else guardar(next)
   }
-
-  const grupos = Array.from(new Set(ACTIVIDADES.map(a => a.grupo)))
-
+  function guardar(next: Perfil) {
+    reemplazo.current?.close()
+    const saved = guardarCaso(sanitizePerfil(next))
+    router.push(saved ? '/consulta' : '/consulta?temporal=1')
+  }
+  function field(k: Campo, label: string) {
+    const [min, max] = campos[k]
+    return (
+      <div>
+        <label htmlFor={k}>{label}</label>
+        <input
+          id={k}
+          inputMode={k === 'aniosAportes' ? 'decimal' : 'numeric'}
+          value={val[k]}
+          disabled={k === 'aniosAportes' && unknown}
+          aria-invalid={error === k}
+          aria-describedby={error === k ? 'error-' + k : undefined}
+          onChange={(e) => {
+            values({ ...val, [k]: e.target.value })
+            invalid(null)
+          }}
+        />
+        {error === k && (
+          <p className="error" id={'error-' + k} role="alert">
+            Ingresá {k === 'aniosAportes' ? 'un número con hasta dos decimales' : 'un número entero'} entre {min} y{' '}
+            {max}, o dejá el campo vacío.
+          </p>
+        )}
+      </div>
+    )
+  }
+  function check(label: string, id: string, checked: boolean, onChange: () => void) {
+    return (
+      <label key={id} className="choice">
+        <input type="checkbox" checked={checked} onChange={onChange} />
+        {label}
+      </label>
+    )
+  }
+  function situacion(k: 'pendientes' | 'sigueTrabajando' | 'exterior', label: string) {
+    return (
+      <label>
+        {label}
+        <select value={p[k] ?? 'nose'} onChange={(e) => set({ ...p, [k]: e.target.value })}>
+          <option value="nose">No sé</option>
+          <option value="si">Sí</option>
+          <option value="no">No</option>
+        </select>
+      </label>
+    )
+  }
+  if (!ready) return <p role="status">Preparando el formulario…</p>
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-8 rounded-3xl border border-border bg-card p-6 md:p-9" noValidate>
-      <div className="grid gap-6 md:grid-cols-2">
-        <label className="flex flex-col gap-2">
-          <span className={labelCls}>
-            Edad <span className="text-muted-foreground">(obligatorio)</span>
-          </span>
-          <input
-            className={field}
-            inputMode="numeric"
-            name="edad"
-            placeholder="Ej.: 61"
-            value={perfil.edad ?? ''}
-            onChange={e => update('edad', e.target.value === '' ? undefined : Number(e.target.value.replace(/\D/g, '')))}
-          />
-        </label>
-        <fieldset className="flex flex-col gap-2">
-          <legend className={labelCls + ' mb-2'}>
-            Sexo en el DNI <span className="text-muted-foreground">(obligatorio)</span>
-          </legend>
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                ['mujer', 'Mujer'],
-                ['varon', 'Varón'],
-                ['x', 'X'],
-              ] as const
-            ).map(([value, label]) => (
-              <label key={value} className={'flex h-14 min-w-24 flex-1 cursor-pointer items-center justify-center rounded-xl border-2 px-4 text-lg ' + (perfil.sexo === value ? 'border-foreground bg-foreground text-background' : 'border-input bg-card')}>
-                <input type="radio" name="sexo" value={value} className="sr-only" checked={perfil.sexo === value} onChange={() => update('sexo', value)} />
-                {label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+    <form onSubmit={submit} className="stack" noValidate>
+      <div className="between">
+        <strong aria-live="polite">Paso {paso} de 3</strong>
+        <a href="/consulta#chat">Ir al chat</a>
       </div>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <label className="flex flex-col gap-2">
-          <span className={labelCls}>Provincia donde vivís</span>
-          <select className={field} value={perfil.provincia ?? ''} onChange={e => update('provincia', e.target.value || undefined)}>
-            <option value="">Elegí una provincia</option>
-            {PROVINCIAS.map(p => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-2">
-          <span className={labelCls}>Años de aportes (aproximado)</span>
-          <input
-            className={field}
-            inputMode="numeric"
-            placeholder="Ej.: 27"
-            value={perfil.aniosAportes ?? ''}
-            onChange={e => update('aniosAportes', e.target.value === '' ? undefined : Number(e.target.value.replace(/[^\d]/g, '')))}
-          />
-        </label>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <fieldset className="flex flex-col gap-2">
-          <legend className={labelCls + ' mb-2'}>¿Seguís trabajando?</legend>
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                ['si', 'Sí'],
-                ['no', 'No'],
-                ['nose', 'No sé'],
-              ] as const
-            ).map(([value, label]) => (
-              <label key={value} className={'flex h-14 min-w-20 flex-1 cursor-pointer items-center justify-center rounded-xl border-2 px-3 text-lg ' + (perfil.sigueTrabajando === value ? 'border-foreground bg-foreground text-background' : 'border-input bg-card')}>
-                <input type="radio" name="trabaja" value={value} className="sr-only" checked={perfil.sigueTrabajando === value} onChange={() => update('sigueTrabajando', value)} />
-                {label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <label className="flex flex-col gap-2">
-          <span className={labelCls}>Cantidad de hijos (cuenta para tareas de cuidado)</span>
-          <input
-            className={field}
-            inputMode="numeric"
-            placeholder="Ej.: 2"
-            value={perfil.hijos ?? ''}
-            onChange={e => update('hijos', e.target.value === '' ? undefined : Number(e.target.value.replace(/\D/g, '')))}
-          />
-        </label>
-      </div>
-
-      <fieldset className="flex flex-col gap-4">
-        <legend className={labelCls + ' mb-1'}>¿En qué trabajaste? Marcá todo lo que corresponda</legend>
-        {grupos.map(grupo => (
-          <div key={grupo} className="flex flex-col gap-2">
-            <p className="text-base font-medium text-muted-foreground">{grupo}</p>
-            <div className="grid gap-2 md:grid-cols-2">
-              {ACTIVIDADES.filter(a => a.grupo === grupo).map(a => {
-                const checked = perfil.actividades?.includes(a.id) ?? false
-                return (
-                  <label key={a.id} className={'flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-3 text-lg leading-snug ' + (checked ? 'border-foreground bg-secondary' : 'border-input bg-card')}>
+      <progress aria-label="Avance del formulario" value={paso} max="3" />
+      <h1 ref={title} tabIndex={-1}>
+        {['Edad y aportes', 'Trabajo y cajas', 'Otros datos útiles'][paso - 1]}
+      </h1>
+      <p>
+        Si no sabés un dato, dejalo en blanco.{' '}
+        {propio
+          ? 'Completá tu situación.'
+          : 'Completá los datos de ' + (p.rol === 'familiar' ? 'tu familiar.' : 'la persona que asesorás.')}
+      </p>
+      {existente && paso === 1 && (
+        <p className="notice">
+          Hay un perfil guardado. Podés <a href="/consulta">volver al caso</a> o{' '}
+          <button
+            className="link"
+            type="button"
+            onClick={() => {
+              set({ rol: p.rol })
+              values({ edad: '', aniosAportes: '', hijos: '' })
+              noSe(false)
+              invalid(null)
+            }}
+          >
+            completar desde cero
+          </button>
+          . Antes de reemplazarlo te vamos a pedir confirmación.
+        </p>
+      )}
+      <div className="panel stack">
+        {paso === 1 && (
+          <>
+            <fieldset>
+              <legend>¿Para quién es la consulta?</legend>
+              <div className="choices">
+                {Object.entries(ROLES).map(([k, v]) => (
+                  <label key={k} className="choice">
                     <input
-                      type="checkbox"
-                      className="size-6 shrink-0 accent-foreground"
-                      checked={checked}
-                      onChange={() => update('actividades', toggle<ActividadId>(perfil.actividades, a.id))}
+                      type="radio"
+                      name="rol"
+                      checked={p.rol === k}
+                      onChange={() => set({ ...p, rol: k as Perfil['rol'] })}
                     />
-                    {a.label}
+                    {v}
                   </label>
+                ))}
+              </div>
+            </fieldset>
+            <div className="grid2">
+              {field('edad', propio ? '¿Cuántos años tenés?' : '¿Cuántos años tiene?')}
+              <label>
+                Sexo registrado
+                <select value={p.sexo ?? ''} onChange={(e) => set({ ...p, sexo: e.target.value as Perfil['sexo'] })}>
+                  <option value="">A confirmar</option>
+                  <option value="mujer">Mujer</option>
+                  <option value="varon">Varón</option>
+                  <option value="x">X</option>
+                </select>
+              </label>
+            </div>
+            {field('aniosAportes', 'Años de aportes aproximados')}
+            <p className="muted">
+              Podés usar coma para los decimales. Si hubo trabajos simultáneos, contá esos meses una sola vez.
+            </p>
+            {check(propio ? 'No sé cuántos aportes tengo' : 'No sé cuántos aportes tiene', 'nose', unknown, () =>
+              noSe(!unknown),
+            )}
+          </>
+        )}
+        {paso === 2 && (
+          <>
+            <fieldset className="stack">
+              <legend>¿Cuáles fueron {persona} actividades?</legend>
+              {grupos.map((g) => {
+                const acts = ACTIVIDADES.filter((a) => a.grupo === g)
+                const selected = acts.filter((a) => p.actividades?.includes(a.id))
+                return (
+                  <details key={g}>
+                    <summary>
+                      {g}
+                      {selected.length ? ' (' + selected.length + ')' : ''}
+                    </summary>
+                    {acts.map((a) =>
+                      check(a.label, a.id, !!p.actividades?.includes(a.id), () =>
+                        set({ ...p, actividades: toggle(p.actividades, a.id) }),
+                      ),
+                    )}
+                  </details>
                 )
               })}
-            </div>
+            </fieldset>
+            <fieldset>
+              <legend>¿Qué cajas recibieron aportes?</legend>
+              <div className="choices">
+                {CAJAS.map((c) =>
+                  check(c, c, !!p.cajas?.includes(c), () => set({ ...p, cajas: toggle(p.cajas, c) })),
+                )}
+              </div>
+            </fieldset>
+            <p className="muted">Podés marcar varias. No sumamos los períodos por caja.</p>
+            <details>
+              <summary>Jurisdicciones de los aportes {p.jurisdicciones?.join(', ')}</summary>
+              {PROVINCIAS.map((c) =>
+                check(c, c, !!p.jurisdicciones?.includes(c), () =>
+                  set({ ...p, jurisdicciones: toggle(p.jurisdicciones, c) }),
+                ),
+              )}
+            </details>
+            <label>
+              Residencia actual
+              <select value={p.provincia ?? ''} onChange={(e) => set({ ...p, provincia: e.target.value })}>
+                <option value="">A confirmar</option>
+                {PROVINCIAS.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
+        {paso === 3 && (
+          <>
+            {(p.sexo !== 'varon' || val.hijos !== '') &&
+              field('hijos', propio ? '¿Cuántos hijos tenés?' : '¿Cuántos hijos tiene?')}
+            {situacion('pendientes', '¿Hay períodos pendientes de acreditar?')}
+            {!p.cajas?.includes('Exterior') &&
+              !p.actividades?.includes('aportes_exterior') &&
+              situacion('exterior', '¿Hay aportes en el exterior?')}
+            {situacion('sigueTrabajando', propio ? '¿Seguís trabajando?' : '¿Sigue trabajando?')}
+            <fieldset>
+              <legend>¿Qué querés resolver?</legend>
+              {OBJETIVOS.map((o) =>
+                check(o.label, o.id, !!p.objetivos?.includes(o.id), () =>
+                  set({ ...p, objetivos: toggle(p.objetivos, o.id) }),
+                ),
+              )}
+            </fieldset>
+            <label>
+              Detalle opcional para el chat
+              <textarea
+                rows={3}
+                maxLength={500}
+                value={p.detalle ?? ''}
+                onChange={(e) => set({ ...p, detalle: e.target.value })}
+              />
+            </label>
+          </>
+        )}
+      </div>
+      <p className="muted">
+        No incluyas nombres, DNI, CUIL ni claves. Al terminar guardamos el perfil en este navegador. Solo se comparte
+        con el servidor y, si está activo, el proveedor de IA cuando enviás un mensaje.
+      </p>
+      <div className="between">
+        {paso === 1 ? (
+          <a href="/">Volver al inicio</a>
+        ) : (
+          <button type="button" className="btn outline" onClick={() => change(-1)}>
+            <ArrowLeft />
+            Volver
+          </button>
+        )}
+        <button className="btn" type="submit">
+          {paso === 3 ? 'Ver mi mapa jubilatorio' : 'Continuar'}
+          <ArrowRight />
+        </button>
+      </div>
+      <dialog ref={reemplazo} aria-labelledby="sustituir">
+        <div className="stack">
+          <h2 id="sustituir">¿Guardar estos datos?</h2>
+          <p>Van a reemplazar el perfil que está guardado en este navegador.</p>
+          <div className="actions">
+            <button className="btn outline" type="button" onClick={() => reemplazo.current?.close()}>
+              Cancelar
+            </button>
+            <button className="btn" type="button" onClick={() => guardar(p)}>
+              Guardar y ver el mapa
+            </button>
           </div>
-        ))}
-      </fieldset>
-
-      <label className="flex flex-col gap-2">
-        <span className={labelCls}>Algo más que quieras contar (opcional)</span>
-        <textarea
-          className={field + ' h-auto min-h-28 py-3'}
-          placeholder="Ej.: 22 años frente a curso en escuelas de la provincia y 5 años en comercio."
-          value={perfil.detalle ?? ''}
-          onChange={e => update('detalle', e.target.value || undefined)}
-        />
-      </label>
-
-      <fieldset className="flex flex-col gap-2">
-        <legend className={labelCls + ' mb-2'}>¿Qué querés resolver?</legend>
-        <div className="grid gap-2 md:grid-cols-2">
-          {OBJETIVOS.map(o => {
-            const checked = perfil.objetivos?.includes(o.id) ?? false
-            return (
-              <label key={o.id} className={'flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-3 text-lg ' + (checked ? 'border-foreground bg-secondary' : 'border-input bg-card')}>
-                <input type="checkbox" className="size-6 shrink-0 accent-foreground" checked={checked} onChange={() => update('objetivos', toggle<ObjetivoId>(perfil.objetivos, o.id))} />
-                {o.label}
-              </label>
-            )
-          })}
         </div>
-      </fieldset>
-
-      {error ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-lg text-destructive">
-          {error}
-        </p>
-      ) : null}
-
-      <Button type="submit" size="lg" className="h-14 w-full text-lg">
-        Empezar la consulta
-      </Button>
-      <p className="text-base text-muted-foreground">Tus datos quedan guardados solo en este dispositivo. No pedimos DNI, CUIL ni claves.</p>
+      </dialog>
     </form>
   )
 }

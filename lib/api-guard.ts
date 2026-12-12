@@ -21,24 +21,28 @@ function allowedOriginPrefixes(): string[] {
 
 function startsWithAllowedOrigin(value: string | null): boolean {
   if (!value) return false
-  return allowedOriginPrefixes().some(prefix => value.startsWith(prefix))
+  try {
+    const origin = new URL(value).origin
+    return allowedOriginPrefixes().some(prefix =>
+      prefix.endsWith(':') ? origin.startsWith(prefix) : origin === prefix)
+  } catch { return false }
 }
 
 export function logChatGuardRejection(request: Request, context: string, reason: string): void {
   console.error('[anselmo-api-guard]', context, reason, {
     origin: request.headers.get('origin'),
-    referer: request.headers.get('referer'),
+    hasReferer: request.headers.has('referer'),
     host: request.headers.get('host'),
     xForwardedHost: request.headers.get('x-forwarded-host'),
     xForwardedProto: request.headers.get('x-forwarded-proto'),
     secFetchSite: request.headers.get('sec-fetch-site'),
     secFetchMode: request.headers.get('sec-fetch-mode'),
-    url: request.url,
+
   })
 }
 
 /**
- * Acepta si Origin o Referer empiezan con un origen permitido, o Sec-Fetch-Site es same-origin.
+ * Acepta si Origin o Referer corresponden a un origen permitido, o Sec-Fetch-Site es same-origin.
  * No usa Host ni X-Forwarded-Host.
  */
 export function isAllowedPublicChatRequest(request: Request, context = 'chat-api'): boolean {

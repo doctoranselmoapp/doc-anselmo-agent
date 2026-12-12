@@ -10,7 +10,7 @@ import {
 } from 'ai'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { ANSELMO_SYSTEM_PROMPT, turnPromptAddendum } from '@/lib/anselmo-prompt'
+import { ANSELMO_SYSTEM_PROMPT, requiereRespaldo, turnPromptAddendum } from '@/lib/anselmo-prompt'
 import { isAllowedPublicChatRequest, logChatGuardRejection, requestOrigin } from '@/lib/api-guard'
 import { readBrowserSessionId } from '@/lib/browser-session'
 import { validateChatBootstrapToken } from '@/lib/chat-bootstrap'
@@ -19,16 +19,16 @@ import { isFollowUpTurn, parseChatMessages, textOfMessage } from '@/lib/chat-mes
 import { checkFreeLlmDailyQuota } from '@/lib/chat-quota'
 import { checkChatRateLimit, rateLimitKeyFromRequest } from '@/lib/chat-rate-limit'
 import { buildAbuseRefusal, isPromptAbuse } from '@/lib/chat-security'
-import { armarContexto, mergeSources, resumirReglas } from '@/lib/consulta'
+import { armarContexto, fragmento, mergeSources, resumirReglas } from '@/lib/consulta'
 import { buildEmptyStreamFallback, buildSimulatedReply } from '@/lib/demo-reply'
 import { getKnowledgeSearcher } from '@/lib/knowledge'
 import { sourcesFromHits } from '@/lib/knowledge/search'
 import type { KnowledgeSource } from '@/lib/knowledge/types'
 import { getModelChain, resolveLlmStatus, type ResolvedModel } from '@/lib/llm/provider'
 import { computeTokensPerSec, type ModelTelemetry } from '@/lib/llm/telemetry'
-import { getPaymentsProvider, resolveChatAccess } from '@/lib/payments'
+import { desglose } from '@/lib/rules/scenarios'
 import { sanitizePerfil } from '@/lib/profile'
-import { evaluarRequisitosGenerales } from '@/lib/rules/engine'
+import { etiqueta } from '@/lib/plan'
 
 export const maxDuration = 60
 
@@ -37,7 +37,8 @@ const MAX_MESSAGES = 60
 const HISTORY_FOR_MODEL = 12
 
 const ERROR_GENERAL = 'Perdón, no pude responder ahora. Probá de nuevo en un momento.'
-const ERROR_LIMITE = 'Ahora hay muchas consultas y llegamos al límite del servicio de IA gratuito. Esperá un minuto y volvé a enviar tu pregunta.'
+const ERROR_LIMITE =
+  'Ahora hay muchas consultas y llegamos al límite del servicio de IA gratuito. Esperá un minuto y volvé a enviar tu pregunta.'
 
 /** Metadata que viaja con cada mensaje del chat hacia el cliente. */
 export type AnselmoMessageMetadata = {
@@ -61,7 +62,12 @@ function textOf(message: UIMessage): string {
   return textOfMessage(message)
 }
 
-function streamPlainTextReply(reply: string, sources: KnowledgeSource[], mode: 'simulated' | 'groq' | 'guard', extraHeaders?: Record<string, string>): Response {
+function streamPlainTextReply(
+  reply: string,
+  sources: KnowledgeSource[],
+  mode: 'simulated' | 'groq' | 'guard',
+  extraHeaders?: Record<string, string>,
+): Response {
   const stream = createUIMessageStream<AnselmoUIMessage>({
     execute: ({ writer }) => {
       const id = 'plain-reply'
@@ -118,10 +124,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Solicitud inválida' }, { status: 403 })
   }
 
+  if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 })
   const rateKey = rateLimitKeyFromRequest(request)
   const rate = checkChatRateLimit(rateKey)
   if (!rate.allowed) {
-    return NextResponse.json({ error: ERROR_LIMITE }, { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } })
+    return NextResponse.json(
+      { error: ERROR_LIMITE },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } },
+    )
   }
 
   const siteOrigin = requestOrigin(request)
@@ -133,11 +143,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Solicitud inválida' }, { status: 403 })
   }
 
-  const clientIp = rateKey.replace(/^ip:/, '') || rateKey
-  const access = await resolveChatAccess(body.sessionId, clientIp)
-  if (!access.allowed) {
-    return NextResponse.json({ error: 'Pago no verificado' }, { status: 402 })
-  }
   const parsed = parseChatMessages(body.messages)
   if (!parsed.ok || parsed.messages.length === 0 || parsed.messages.length > MAX_MESSAGES) {
     return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 })
@@ -145,7 +150,7 @@ export async function POST(request: Request) {
 
   const perfil = sanitizePerfil(body.perfil)
   const history = parsed.messages.slice(-HISTORY_FOR_MODEL)
-  const userTexts = history.filter(m => m.role === 'user').map(textOf)
+  const userTexts = history.filter((m) => m.role === 'user').map(textOf)
   const pregunta = userTexts.at(-1) ?? ''
   if (!pregunta) return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 })
 
@@ -155,14 +160,15 @@ export async function POST(request: Request) {
   const followUp = isFollowUpTurn(history)
 
   if (isPromptAbuse(pregunta)) {
-    return streamPlainTextReply(buildAbuseRefusal(), ctx.fuentes, 'guard', { 'X-Anselmo-Guard': 'abuse' })
+    return streamPlainTextReply(etiqueta(perfil) + buildAbuseRefusal(), ctx.fuentes, 'guard', {
+      'X-Anselmo-Guard': 'abuse',
+    })
   }
 
+  if (ctx.aclaracion) return streamPlainTextReply(etiqueta(perfil) + ctx.aclaracion, [], 'guard')
   const status = resolveLlmStatus()
   const chain = getModelChain()
-  const payments = getPaymentsProvider()
-  const dailyQuotaOk =
-  !payments.requiresPayment && access.trialAccess ? checkFreeLlmDailyQuota(rateKey).allowed : true
+  const dailyQuotaOk = checkFreeLlmDailyQuota(rateKey).allowed
   const globalLlmOk = tryAcquireGlobalLlmSlot()
   if (status.mode === 'demo' || chain.length === 0 || !dailyQuotaOk || !globalLlmOk) {
     const reason = !globalLlmOk
@@ -177,38 +183,40 @@ export async function POST(request: Request) {
 
   const modelMessages = await convertToModelMessages(history)
   const system =
-    ANSELMO_SYSTEM_PROMPT +
-    '\n\n' +
-    turnPromptAddendum(followUp) +
-    '\n\n---\nCONTEXTO DE ESTA CONSULTA\n' +
-    ctx.texto
+    ANSELMO_SYSTEM_PROMPT + '\n\n' + turnPromptAddendum(followUp) + '\n\n---\nCONTEXTO DE ESTA CONSULTA\n' + ctx.texto
 
   const usedSources: KnowledgeSource[] = [...ctx.fuentes]
   const tools = {
     buscarConocimiento: tool({
-      description: 'Busca en la base de conocimiento previsional argentina (ANSES, regímenes especiales, cajas). Devuelve fragmentos con su fuente.',
+      description:
+        'Busca en la base de conocimiento previsional argentina (ANSES, regímenes especiales, cajas). Devuelve fragmentos con su fuente.',
       inputSchema: z.object({ consulta: z.string().describe('Qué buscar, en español') }),
       execute: async ({ consulta }) => {
-        const hits = searcher.search(consulta, { provincia: ctx.entrada.provincia, aplicaA: ctx.entrada.actividades }, 3)
-        for (const s of sourcesFromHits(hits)) if (!usedSources.some(x => x.url === s.url)) usedSources.push(s)
-        if (!hits.length) return { resultados: [], nota: 'Sin resultados en la base. No inventes: indicá confirmar en ANSES.' }
-        return { resultados: hits.map(h => ({ titulo: h.titulo, seccion: h.seccion, texto: h.text.slice(0, 600), fuentes: h.fuentes })) }
+        const hits = searcher.search(
+          consulta,
+          { provincia: ctx.entrada.jurisdicciones?.[0], aplicaA: ctx.entrada.actividades },
+          3,
+        )
+        for (const s of sourcesFromHits(hits)) if (!usedSources.some((x) => x.url === s.url)) usedSources.push(s)
+        if (!hits.length)
+          return { resultados: [], nota: 'Sin resultados en la base. No inventes: indicá confirmar en ANSES.' }
+        return {
+          resultados: hits.map((h) => ({
+            titulo: h.titulo,
+            seccion: h.seccion,
+            texto: fragmento(h, pregunta).slice(0, 600),
+            fuentes: h.fuentes,
+          })),
+        }
       },
     }),
     evaluarRequisitosGenerales: tool({
-      description: 'Motor de reglas determinístico del régimen general (Ley 24.241): edad, aportes, compensación, tareas de cuidado, moratoria vigente y PUAM.',
-      inputSchema: z.object({
-        sexo: z.enum(['mujer', 'varon', 'x']).optional(),
-        edad: z.number().optional(),
-        aniosAportes: z.number().optional(),
-        hijos: z.number().optional(),
-        sigueTrabajando: z.enum(['si', 'no', 'nose']).optional(),
-        actividades: z.array(z.string()).optional(),
-        provincia: z.string().optional(),
-      }),
-      execute: async input => {
-        const r = evaluarRequisitosGenerales(input)
-        for (const s of r.fuentes) if (!usedSources.some(x => x.url === s.url)) usedSources.push(s)
+      description:
+        'Motor de reglas determinístico del régimen general (Ley 24.241): edad, aportes, compensación, tareas de cuidado, moratoria vigente y PUAM.',
+      inputSchema: z.object({}),
+      execute: async () => {
+        const r = ctx.reglas
+        for (const s of r.fuentes) if (!usedSources.some((x) => x.url === s.url)) usedSources.push(s)
         return { estado: r.estado, resumen: resumirReglas(r), fuentes: r.fuentes }
       },
     }),
@@ -218,7 +226,7 @@ export async function POST(request: Request) {
   const attempts: Attempt[] = [
     { resolved: chain[0], withTools: true },
     { resolved: chain[0], withTools: false },
-    ...chain.slice(1).map(resolved => ({ resolved, withTools: false })),
+    ...chain.slice(1).map((resolved) => ({ resolved, withTools: false })),
   ]
 
   const stream = createUIMessageStream<AnselmoUIMessage>({
@@ -259,6 +267,7 @@ export async function POST(request: Request) {
 
         const result = streamText({
           model: resolved.model,
+          abortSignal: request.signal,
           system,
           messages: modelMessages,
           maxOutputTokens: 1400,
@@ -268,7 +277,8 @@ export async function POST(request: Request) {
           providerOptions: resolved.providerOptions,
           ...(attempt.withTools ? { tools, stopWhen: stepCountIs(4) } : {}),
           onChunk: ({ chunk }) => {
-            if (firstTokenAt === null && (chunk.type === 'text-delta' || chunk.type === 'reasoning-delta')) firstTokenAt = performance.now()
+            if (firstTokenAt === null && (chunk.type === 'text-delta' || chunk.type === 'reasoning-delta'))
+              firstTokenAt = performance.now()
           },
           onError: ({ error }) => {
             streamError = error
@@ -277,7 +287,7 @@ export async function POST(request: Request) {
 
         const ui = result.toUIMessageStream<AnselmoUIMessage>({
           sendReasoning: false,
-          onError: error => {
+          onError: (error) => {
             streamError = streamError ?? error
             return isRateLimit(error) ? ERROR_LIMITE : ERROR_GENERAL
           },
@@ -295,43 +305,50 @@ export async function POST(request: Request) {
           },
         })
 
-        // Buffer hasta el primer texto: si el intento falla antes, probamos el siguiente sin que el usuario vea el error.
+        // Validar el texto completo antes de mostrarlo evita filtrar cuentas contradictorias entre deltas.
         const reader = ui.getReader()
         const buffered: UIMessageChunk[] = []
-        let committed = false
-        let failedEarly = false
         let attemptText = ''
         while (true) {
-          const { done, value } = await reader.read()
+          const { value, done } = await reader.read()
           if (done) break
-          if (!committed) {
-            if (value.type === 'error') {
-              failedEarly = true
-              break
-            }
-            buffered.push(value)
-            if (value.type === 'text-delta' && value.delta) {
-              attemptText += value.delta
-              committed = true
-              for (const c of buffered) writer.write(c as never)
-            }
-            continue
+          if (value.type === 'error') {
+            streamError ??= value.errorText
+            break
           }
-          if (value.type === 'text-delta' && value.delta) attemptText += value.delta
-          writer.write(value as never)
+          if (value.type === 'text-delta') attemptText += value.delta
+          buffered.push(value)
         }
-        if (committed && attemptText.trim()) {
+        if (request.signal.aborted) return
+        if (attemptText.trim()) {
+          if (streamError || requiereRespaldo(attemptText)) {
+            emitFallback(buildEmptyStreamFallback(ctx))
+            return
+          }
+          const cuenta = ctx.reglas.aportesDeclarados !== null && (!followUp || /aport|falta|calcul/i.test(pregunta))
+          let prefijo =
+            etiqueta(perfil) +
+            (ctx.reglas.advertencias.filter((a) => a.includes('Revisión humana')).join('\n') + '\n\n') +
+            (cuenta ? '**Régimen general**\n\n' + desglose(ctx.reglas).join('\n\n') + '\n\n' : '')
+          for (const c of buffered) {
+            if (c.type === 'text-delta' && prefijo) {
+              c.delta = prefijo + c.delta
+              prefijo = ''
+            }
+            writer.write(c as never)
+          }
           deliveredText = true
-          return
-        }
-        if (committed && !attemptText.trim()) {
-          deliveredText = true
-          emitFallback(buildEmptyStreamFallback(ctx))
           return
         }
         reader.cancel().catch(() => {})
         lastError = streamError
-        console.error('[anselmo] Falló el intento', resolved.provider, resolved.modelId, attempt.withTools ? 'con herramientas' : 'sin herramientas', isRateLimit(lastError) ? '(429)' : '')
+        console.error(
+          '[anselmo] Falló el intento',
+          resolved.provider,
+          resolved.modelId,
+          attempt.withTools ? 'con herramientas' : 'sin herramientas',
+          isRateLimit(lastError) ? '(429)' : '',
+        )
       }
       if (!deliveredText) {
         if (isRateLimit(lastError)) {

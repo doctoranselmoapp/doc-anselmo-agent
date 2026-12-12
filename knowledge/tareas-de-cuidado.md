@@ -32,7 +32,7 @@ Según [argentina.gob.ar](https://www.argentina.gob.ar/servicio/tramitar-el-reco
 
 ## Combinación
 - Es compatible y se puede complementar con la **moratoria 24.476** ([argentina.gob.ar](https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado)).
-- Ejemplo orientativo: mujer de 60 con 22 años de aportes y 3 hijos, uno con discapacidad: 3 + 1 = 4 años; llega a 26. Le faltan 4: puede probar moratoria 24.476 (si tiene períodos 1955-9/1993 desde los 18 y pasa la evaluación) o esperar y compensar edad (a los 68 compensaría 4 años).
+- Ejemplo simulado: mujer de 60 con 22 años de aportes y 3 hijos, uno con discapacidad: 3 + 1 = 4 años; llega a 26. Le faltan 4: puede probar moratoria 24.476 (si tiene períodos 1955-9/1993 desde los 18 y pasa la evaluación) o esperar y compensar edad (a los 68 compensaría 4 años).
 
 ## Errores comunes
 - Creer que también aplica a varones: la página oficial lo dirige a mujeres.

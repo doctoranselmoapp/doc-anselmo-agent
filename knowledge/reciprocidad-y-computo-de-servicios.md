@@ -24,7 +24,7 @@ notas_vigencia: "Decreto-Ley 9316/46 y Resolución SSS 363/81. Revisar si la caj
 
 ## Cómo se calcula la edad
 - La edad se calcula **en proporción** a los años que tenés en cada caja ([Res. 363/81, art. 6](https://www.caja-abogados.org.ar/wp-content/uploads/2023/01/REGIMEN-DE-RECIPROCIDAD-JUBILATORIA.pdf)).
-- Ejemplo: 15 años en una caja que pide 60 y 15 en otra que pide 65 → edad promedio 62,5 años.
+- Ejemplo simulado: 15 años en una caja que pide 60 y 15 en otra que pide 65 → edad promedio 62,5 años.
 
 ## Cómo se calcula el haber
 - Cada caja paga en proporción al tiempo que trabajaste en ella ([Res. 363/81, art. 7](https://www.caja-abogados.org.ar/wp-content/uploads/2023/01/REGIMEN-DE-RECIPROCIDAD-JUBILATORIA.pdf)).

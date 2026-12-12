@@ -5,7 +5,7 @@ import { processTerm, tokenize } from '@/lib/knowledge/text'
 /** Opciones compartidas entre el build del índice y la carga en runtime. */
 export const MINISEARCH_OPTIONS: Options<KnowledgeChunk> = {
   idField: 'id',
-  fields: ['titulo', 'seccion', 'text', 'aplicaAText', 'ambito'],
+  fields: ['titulo', 'jerarquia', 'text', 'aplicaAText', 'ambito'],
   storeFields: [],
   tokenize,
   processTerm,

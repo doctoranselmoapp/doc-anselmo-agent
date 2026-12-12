@@ -23,9 +23,7 @@ test('parseChatMessages acepta content legacy', () => {
 })
 
 test('isFollowUpTurn distingue primer mensaje y seguimiento', () => {
-  const first = [
-    { id: '1', role: 'user' as const, parts: [{ type: 'text' as const, text: 'a' }] },
-  ]
+  const first = [{ id: '1', role: 'user' as const, parts: [{ type: 'text' as const, text: 'a' }] }]
   const second = [
     ...first,
     { id: '2', role: 'assistant' as const, parts: [{ type: 'text' as const, text: 'b' }] },
@@ -88,4 +86,37 @@ test('buildEmptyStreamFallback incluye resumen y texto', () => {
   assert.match(fb, /\*\*Resumen\*\*/)
   assert.match(fb, /Orientación general/)
   assert.ok(fb.length > 200)
+})
+import { execFileSync } from 'node:child_process'
+import { tokenChat, invalidarToken } from '../lib/chat-client'
+import { requiereRespaldo } from '../lib/anselmo-prompt'
+
+test('producción simulada, origen, cookie, bootstrap, límite, stream y contradicciones', () => {
+  execFileSync(process.execPath, ['--conditions=react-server', '--import', 'tsx', 'tests/production-chat.ts'], {
+    env: { ...process.env, NODE_ENV: 'production', LLM_PROVIDER: 'demo' },
+    stdio: 'pipe',
+  })
+})
+test('sesión y bootstrap una vez por token, sin bucles ni duplicados', async (t) => {
+  invalidarToken()
+  let now = 100
+  t.mock.method(Date, 'now', () => now)
+  const llamadas: string[] = []
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    assert.equal(init.credentials, 'same-origin')
+    llamadas.push(url)
+    return Response.json({ token: 'simulado', expiresInSec: 90 })
+  })
+  await Promise.all([tokenChat(), tokenChat()])
+  await tokenChat()
+  assert.deepEqual(llamadas, ['/api/chat/session', '/api/chat/bootstrap'])
+  now += 91000
+  await tokenChat()
+  assert.equal(llamadas.length, 4)
+  invalidarToken()
+})
+test('la prosa no puede alterar la cuenta', () => {
+  assert.ok(requiereRespaldo('Te faltan **8** años'))
+  assert.ok(requiereRespaldo('Te faltan ocho años'))
+  assert.ok(!requiereRespaldo('Revisá la Historia Laboral.'))
 })

@@ -1,5 +1,8 @@
 // Motor de reglas determinístico (régimen general de la Ley 24.241 y
 // alternativas verificadas). No usa IA: los números salen de lib/rules/data.ts.
+import { anios, diferencia } from './format'
+import { escenario } from './scenarios'
+import type { Perfil } from '../profile'
 import {
   FUENTES,
   MONTOS,
@@ -10,15 +13,7 @@ import {
   type Fuente,
 } from '@/lib/rules/data'
 
-export type EntradaReglas = {
-  sexo?: 'mujer' | 'varon' | 'x'
-  edad?: number
-  aniosAportes?: number
-  hijos?: number
-  sigueTrabajando?: 'si' | 'no' | 'nose'
-  actividades?: string[]
-  provincia?: string
-}
+export type EntradaReglas = Omit<Perfil, 'actividades'> & { actividades?: string[] }
 
 export type Alternativa = { id: string; titulo: string; detalle: string; fuente: Fuente }
 
@@ -37,6 +32,10 @@ export type ResultadoReglas = {
   regimen: 'general'
   estado: 'cumple' | 'falta_edad' | 'faltan_aportes' | 'faltan_edad_y_aportes' | 'datos_insuficientes'
   resumen: string
+  alcance: string
+  aportesDeclarados: number | null
+  diferenciaInicial: number | null
+  escenarios: ReturnType<typeof escenario>[]
   datosFaltantes: string[]
   edadMinima: number | null
   aportesRequeridos: number
@@ -51,8 +50,14 @@ export type ResultadoReglas = {
   fuentes: Fuente[]
 }
 
-function round1(n: number): number {
-  return Math.round(n * 10) / 10
+export function montosDelMes(fecha = new Date()) {
+  return (
+    new Intl.DateTimeFormat('es-AR', {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'America/Argentina/Buenos_Aires',
+    }).format(fecha) === MONTOS.vigencia
+  )
 }
 
 function pesos(n: number): string {
@@ -60,9 +65,9 @@ function pesos(n: number): string {
 }
 
 export function evaluarRequisitosGenerales(entrada: EntradaReglas): ResultadoReglas {
-  const fuentes: Fuente[] = [FUENTES.ley24241, FUENTES.tramiteDependencia]
+  const fuentes: Fuente[] = [FUENTES.ley24241]
   const addFuente = (f: Fuente) => {
-    if (!fuentes.some(x => x.url === f.url)) fuentes.push(f)
+    if (!fuentes.some((x) => x.url === f.url)) fuentes.push(f)
   }
   const datosFaltantes: string[] = []
   const advertencias: string[] = []
@@ -77,11 +82,15 @@ export function evaluarRequisitosGenerales(entrada: EntradaReglas): ResultadoReg
     )
   }
   if (entrada.edad === undefined) datosFaltantes.push('edad')
-  if (entrada.aniosAportes === undefined) datosFaltantes.push('años de aportes aproximados (se ven en Mi ANSES, Historia Laboral)')
+  if (entrada.aniosAportes === undefined)
+    datosFaltantes.push('años de aportes aproximados (se ven en Mi ANSES, Historia Laboral)')
 
   const edadMinima = sexo ? REGIMEN_GENERAL.edadMinima[sexo] : null
   const aportesRequeridos = REGIMEN_GENERAL.aniosAportes
 
+  const aportesDeclarados = entrada.aniosAportes ?? null
+  const diferenciaInicial = aportesDeclarados === null ? null : diferencia(aportesRequeridos, aportesDeclarados)
+  const escenarios: ResultadoReglas['escenarios'] = []
   let faltanAniosEdad: number | null = null
   let compensacionAnios: number | null = null
   let faltanAniosAportes: number | null = null
@@ -89,10 +98,10 @@ export function evaluarRequisitosGenerales(entrada: EntradaReglas): ResultadoReg
 
   if (edadMinima !== null && entrada.edad !== undefined) {
     faltanAniosEdad = Math.max(0, edadMinima - entrada.edad)
-    compensacionAnios = round1(Math.max(0, entrada.edad - edadMinima) / REGIMEN_GENERAL.compensacionEdadPorAporte)
+    compensacionAnios = Math.max(0, entrada.edad - edadMinima) / REGIMEN_GENERAL.compensacionEdadPorAporte
   }
-  if (entrada.aniosAportes !== undefined) {
-    faltanAniosAportes = round1(Math.max(0, aportesRequeridos - entrada.aniosAportes - (compensacionAnios ?? 0)))
+  if (diferenciaInicial !== null && compensacionAnios !== null) {
+    faltanAniosAportes = diferencia(diferenciaInicial, compensacionAnios)
   }
   if (faltanAniosEdad !== null && faltanAniosAportes !== null) {
     if (faltanAniosEdad === 0 && faltanAniosAportes === 0) estado = 'cumple'
@@ -114,16 +123,14 @@ export function evaluarRequisitosGenerales(entrada: EntradaReglas): ResultadoReg
     }
     addFuente(FUENTES.tareasCuidado)
     if (aplica && faltanAniosAportes !== null && faltanAniosAportes > 0) {
-      const restantes = round1(Math.max(0, faltanAniosAportes - entrada.hijos))
+      escenarios.push(escenario(faltanAniosAportes, entrada.hijos))
       alternativas.push({
         id: 'tareas_de_cuidado',
         titulo: 'Reconocimiento de aportes por tareas de cuidado',
         detalle:
-          'Con ' + entrada.hijos + ' hijo(s) te podrían reconocer al menos ' + entrada.hijos + ' año(s) de aportes. ' +
-          (restantes === 0
-            ? 'Con eso podrías cubrir lo que te falta (estimado).'
-            : 'Aun así te faltarían unos ' + restantes + ' año(s) (estimado).') +
-          ' Se puede combinar con la moratoria de la Ley 24.476.',
+          'Consultá si ANSES puede reconocer ' +
+          anios(entrada.hijos) +
+          ' por cuidados. El supuesto es un año por cada hijo nacido con vida. Hay que verificar los vínculos y las condiciones.',
         fuente: FUENTES.tareasCuidado,
       })
     }
@@ -135,8 +142,12 @@ export function evaluarRequisitosGenerales(entrada: EntradaReglas): ResultadoReg
       id: 'moratoria_24476',
       titulo: 'Moratoria de la Ley 24.476',
       detalle:
-        'Permite regularizar períodos ' + MORATORIAS.ley24476.periodos + '. ANSES evalúa si te sirve según tu historia laboral. ' +
-        'La moratoria de la Ley 27.705 cerró el ' + MORATORIAS.ley27705.cierre + ' y ya no se puede usar.',
+        'Permite regularizar períodos ' +
+        MORATORIAS.ley24476.periodos +
+        '. Consultá en ANSES si corresponde según la historia laboral y la evaluación socioeconómica. ' +
+        'La moratoria de la Ley 27.705 cerró el ' +
+        MORATORIAS.ley27705.cierre +
+        ' y ya no se puede usar.',
       fuente: FUENTES.moratorias,
     })
     addFuente(FUENTES.moratorias)
@@ -149,20 +160,53 @@ export function evaluarRequisitosGenerales(entrada: EntradaReglas): ResultadoReg
       id: 'puam',
       titulo: 'Pensión Universal para el Adulto Mayor (PUAM)',
       detalle:
-        'Desde los 65 años, si no te alcanzan los aportes. Es el ' + PUAM.porcentajeHaberMinimo + '% de la jubilación mínima (' +
-        pesos(MONTOS.puam) + ' en ' + MONTOS.vigencia + '). No deja pensión a tu pareja y es incompatible con trabajar (salvo monotributo social). ANSES hace una evaluación socioeconómica.',
+        'Desde los 65 años, si no alcanzan los aportes. Verificá residencia, otras prestaciones y seguro de desempleo. Es el ' +
+        PUAM.porcentajeHaberMinimo +
+        '% de la jubilación mínima (' +
+        pesos(MONTOS.puam) +
+        ' en ' +
+        MONTOS.vigencia +
+        (montosDelMes() ? '' : ', dato histórico, verificá el importe actualizado') +
+        '). No deja pensión a la pareja y es incompatible con trabajar (salvo monotributo social). ANSES hace una evaluación socioeconómica.',
       fuente: FUENTES.puam,
     })
+    addFuente(FUENTES.montos)
     addFuente(FUENTES.puam)
     addFuente(FUENTES.puamTramite)
-    if (entrada.sigueTrabajando === 'si') advertencias.push('La PUAM es incompatible con seguir trabajando (salvo monotributo social).')
+    if (entrada.sigueTrabajando === 'si')
+      advertencias.push('La PUAM es incompatible con seguir trabajando (salvo monotributo social).')
   }
 
   // Regímenes especiales según la actividad declarada.
   const actividades = new Set(entrada.actividades ?? [])
+  if (
+    [...actividades].some(
+      (a) => a === 'relacion_dependencia' || a.startsWith('empleado_publico') || a === 'casas_particulares',
+    )
+  ) {
+    addFuente(FUENTES.certificacion)
+    addFuente(FUENTES.tramiteDependencia)
+  }
+  if (actividades.has('docente')) {
+    advertencias.push(
+      'Revisión humana pendiente del régimen docente. La tabla 30/25 requiere verificar la Ley 24.016, art. 3, los 10 años al frente de alumnos y la jurisdicción. No determina elegibilidad.',
+    )
+    addFuente(FUENTES.docente)
+  }
+  if (actividades.has('construccion') || actividades.has('diferencial'))
+    advertencias.push(
+      'La actividad puede tener requisitos diferenciales. Confirmá tareas y períodos certificados con el organismo.',
+    )
+  if (entrada.cajas?.includes('Otra')) datosFaltantes.push('nombre de la caja y condiciones propias')
+  if (!entrada.cajas?.length) datosFaltantes.push('caja que recibió los aportes')
+  if (!actividades.size) datosFaltantes.push('actividad laboral')
+  if (entrada.cajas?.some((c) => c !== 'ANSES') && !entrada.jurisdicciones?.length)
+    datosFaltantes.push('jurisdicción de cada caja')
+  if ((entrada.cajas?.length ?? 0) > 1 || (entrada.jurisdicciones?.length ?? 0) > 1)
+    advertencias.push('Confirmá reciprocidad y caja otorgante. No sumamos períodos simultáneos.')
   const regimenesEspeciales: EvaluacionEspecial[] = []
   for (const r of REGIMENES_ESPECIALES) {
-    if (!r.actividades.some(a => actividades.has(a))) continue
+    if (!r.actividades.some((a) => actividades.has(a))) continue
     const edadMin = sexo ? r.edad[sexo] : null
     regimenesEspeciales.push({
       id: r.id,
@@ -170,60 +214,71 @@ export function evaluarRequisitosGenerales(entrada: EntradaReglas): ResultadoReg
       requisitos: 'Edad: ' + r.edad.mujer + ' mujeres / ' + r.edad.varon + ' varones. ' + r.servicios + '.',
       edadMinima: edadMin,
       cumpleEdad: edadMin !== null && entrada.edad !== undefined ? entrada.edad >= edadMin : null,
-      nota:
-        'Los años tienen que ser en esa actividad. El motor no sabe cuántos de tus años de aportes corresponden a ella: confirmalo con tu certificación de servicios.',
+      nota: 'Confirmá con la certificación qué años corresponden a esa actividad.',
       fuente: FUENTES.actividadesEspeciales,
     })
     addFuente(FUENTES.actividadesEspeciales)
   }
 
-  const publicoLocal = ['empleado_publico_provincial', 'empleado_publico_municipal'].some(a => actividades.has(a))
-  const docenteProvincia = actividades.has('docente') && entrada.provincia && entrada.provincia !== 'Ciudad Autónoma de Buenos Aires'
+  const publicoLocal = ['empleado_publico_provincial', 'empleado_publico_municipal'].some((a) => actividades.has(a))
+  const docenteProvincia =
+    actividades.has('docente') || entrada.cajas?.some((c) => c === 'Provincial' || c === 'Municipal')
   if (publicoLocal || docenteProvincia) {
     advertencias.push(
-      'Si tus aportes fueron a una caja provincial o municipal, rigen las reglas de esa caja (el motor solo calcula ANSES). Si aportaste a varias cajas, el trámite se hace donde tengas más años de aportes.',
+      'Si hay aportes a una caja provincial o municipal, consultá su régimen y confirmá dónde corresponde tramitar.',
     )
     addFuente(FUENTES.comoIniciar)
   }
-  if ([...actividades].some(a => a.startsWith('profesional_'))) {
+  if (entrada.cajas?.includes('Profesional') || [...actividades].some((a) => a.startsWith('profesional_'))) {
     advertencias.push(
       'Las cajas de profesionales (abogados, escribanos, médicos, ingenieros, contadores y otras) tienen requisitos propios que este motor no calcula. Consultá el reglamento de tu caja.',
     )
   }
   if (actividades.has('docente_universitario')) {
-    advertencias.push('El régimen de docentes universitarios no está cargado en el motor: hay que confirmarlo con ANSES o con la universidad.')
+    advertencias.push(
+      'Revisión humana pendiente. El régimen de docentes universitarios no está cargado en el motor: hay que confirmarlo con ANSES o con la universidad.',
+    )
   }
-  if (actividades.has('aportes_exterior')) {
-    advertencias.push('El motor no evalúa aportes hechos en otros países. Consultá en ANSES si hay convenio con ese país.')
+  if (actividades.has('aportes_exterior') || entrada.exterior === 'si' || entrada.cajas?.includes('Exterior')) {
+    advertencias.push(
+      'El motor no evalúa aportes hechos en otros países. Consultá en ANSES si hay convenio con ese país.',
+    )
   }
   if (actividades.has('fuerzas_seguridad')) {
-    advertencias.push('Las fuerzas armadas y de seguridad suelen tener cajas propias: confirmá en tu caja de retiro qué norma te corresponde.')
+    advertencias.push(
+      'Las fuerzas armadas y de seguridad suelen tener cajas propias: confirmá en tu caja de retiro qué norma te corresponde.',
+    )
   }
-  advertencias.push('El cálculo usa años enteros y es orientativo: ANSES calcula con fechas exactas.')
-
-  let resumen: string
-  switch (estado) {
-    case 'cumple':
-      resumen = 'Con los datos que diste, cumplirías la edad y los años de aportes del régimen general.'
-      break
-    case 'falta_edad':
-      resumen = 'Te faltarían ' + faltanAniosEdad + ' año(s) de edad; los aportes alcanzarían.'
-      break
-    case 'faltan_aportes':
-      resumen = 'Ya tenés la edad, pero te faltarían unos ' + faltanAniosAportes + ' año(s) de aportes.'
-      break
-    case 'faltan_edad_y_aportes':
-      resumen = 'Te faltarían ' + faltanAniosEdad + ' año(s) de edad y unos ' + faltanAniosAportes + ' año(s) de aportes.'
-      break
-    default:
-      resumen = 'Faltan datos para calcular: ' + datosFaltantes.join('; ') + '.'
-  }
+  const alcance =
+    'Referencia del régimen general nacional. ANSES calcula con fechas exactas. Esta cuenta no determina derechos en otras cajas ni regímenes especiales.'
+  let resumen =
+    estado === 'cumple'
+      ? 'La edad y los aportes alcanzarían en el régimen general.'
+      : estado === 'datos_insuficientes'
+        ? 'Todavía faltan datos para comparar ambos requisitos.'
+        : [
+            faltanAniosEdad ? 'Faltan ' + anios(faltanAniosEdad) + ' para la edad mínima.' : 'La edad alcanzaría.',
+            faltanAniosAportes
+              ? 'Quedan por cubrir ' +
+                anios(faltanAniosAportes) +
+                ' de aportes' +
+                (compensacionAnios ? ' después de compensar por edad' : '') +
+                '.'
+              : 'Los aportes alcanzarían.',
+          ].join(' ')
   addFuente(FUENTES.comoIniciar)
 
+  if (estado === 'cumple' && (advertencias.length || !entrada.cajas?.length || !actividades.size)) {
+    resumen = 'La comparación general no muestra faltantes. Hay que confirmar el régimen aplicable.'
+  }
   return {
     regimen: 'general',
     estado,
     resumen,
+    alcance,
+    aportesDeclarados,
+    diferenciaInicial,
+    escenarios,
     datosFaltantes,
     edadMinima,
     aportesRequeridos,

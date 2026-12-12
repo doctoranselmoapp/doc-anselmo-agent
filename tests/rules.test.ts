@@ -29,27 +29,38 @@ test('compensación: 2 años de edad excedente = 1 año de aportes', () => {
 
 test('PUAM desde 65, con monto vigente y aviso si trabaja', () => {
   const r = evaluarRequisitosGenerales({ sexo: 'varon', edad: 66, aniosAportes: 10, sigueTrabajando: 'si' })
-  const puam = r.alternativas.find(a => a.id === 'puam')
+  const puam = r.alternativas.find((a) => a.id === 'puam')
   assert.ok(puam)
   assert.match(puam!.detalle, /363\.037,36/)
-  assert.ok(r.advertencias.some(w => /PUAM es incompatible/.test(w)))
-  assert.equal(evaluarRequisitosGenerales({ sexo: 'mujer', edad: 64, aniosAportes: 10 }).alternativas.some(a => a.id === 'puam'), false)
+  assert.ok(r.advertencias.some((w) => /PUAM es incompatible/.test(w)))
+  assert.equal(
+    evaluarRequisitosGenerales({ sexo: 'mujer', edad: 64, aniosAportes: 10 }).alternativas.some(
+      (a) => a.id === 'puam',
+    ),
+    false,
+  )
 })
 
 test('moratoria: solo 24.476 y solo si ya tiene la edad; 27.705 cerrada', () => {
   const con = evaluarRequisitosGenerales({ sexo: 'mujer', edad: 62, aniosAportes: 20 })
-  const m = con.alternativas.find(a => a.id === 'moratoria_24476')
+  const m = con.alternativas.find((a) => a.id === 'moratoria_24476')
   assert.ok(m)
   assert.match(m!.detalle, /27\.705 cerró el 23\/03\/2025/)
   const sin = evaluarRequisitosGenerales({ sexo: 'mujer', edad: 55, aniosAportes: 20 })
-  assert.equal(sin.alternativas.some(a => a.id === 'moratoria_24476'), false)
+  assert.equal(
+    sin.alternativas.some((a) => a.id === 'moratoria_24476'),
+    false,
+  )
 })
 
 test('tareas de cuidado: mujer 60+ con hijos', () => {
   const r = evaluarRequisitosGenerales({ sexo: 'mujer', edad: 61, aniosAportes: 27, hijos: 2 })
   assert.equal(r.tareasDeCuidado?.aniosEstimados, 2)
-  assert.ok(r.alternativas.some(a => a.id === 'tareas_de_cuidado'))
-  assert.equal(evaluarRequisitosGenerales({ sexo: 'varon', edad: 66, aniosAportes: 27, hijos: 2 }).tareasDeCuidado, null)
+  assert.ok(r.alternativas.some((a) => a.id === 'tareas_de_cuidado'))
+  assert.equal(
+    evaluarRequisitosGenerales({ sexo: 'varon', edad: 66, aniosAportes: 27, hijos: 2 }).tareasDeCuidado,
+    null,
+  )
 })
 
 test('datos faltantes y sexo X', () => {
@@ -60,11 +71,17 @@ test('datos faltantes y sexo X', () => {
 })
 
 test('régimen especial docente y advertencia de caja provincial', () => {
-  const r = evaluarRequisitosGenerales({ sexo: 'mujer', edad: 61, aniosAportes: 27, actividades: ['docente'], provincia: 'Buenos Aires' })
-  const d = r.regimenesEspeciales.find(e => e.id === 'docente')
+  const r = evaluarRequisitosGenerales({
+    sexo: 'mujer',
+    edad: 61,
+    aniosAportes: 27,
+    actividades: ['docente'],
+    provincia: 'Buenos Aires',
+  })
+  const d = r.regimenesEspeciales.find((e) => e.id === 'docente')
   assert.equal(d?.edadMinima, 57)
   assert.equal(d?.cumpleEdad, true)
-  assert.ok(r.advertencias.some(w => /caja provincial/.test(w)))
+  assert.ok(r.advertencias.some((w) => /caja provincial/.test(w)))
 })
 
 test('montos de la Res. ANSES 327/2026', () => {
@@ -76,11 +93,38 @@ test('montos de la Res. ANSES 327/2026', () => {
 })
 
 test('extrae datos del texto libre', () => {
-  const d = extraerDatosDelTexto('Soy mujer de 61 años, docente en PBA con 22 años frente a curso y 5 en comercio. Tengo 2 hijos.')
+  const d = extraerDatosDelTexto(
+    'Soy mujer de 61 años, docente en PBA con 22 años frente a curso y 5 en comercio sin superposición. Tengo 2 hijos.',
+  )
   assert.equal(d.sexo, 'mujer')
   assert.equal(d.edad, 61)
   assert.equal(d.aniosAportes, 27)
   assert.equal(d.hijos, 2)
-  assert.equal(d.provincia, 'Buenos Aires')
+  assert.deepEqual(d.jurisdicciones, ['Buenos Aires'])
+  assert.ok(d.actividades?.includes('docente'))
+})
+
+test('extracción conservadora en casos simulados', () => {
+  for (const [texto, n] of [
+    ['20 años de aportes, de los cuales 10 en comercio', 20],
+    ['20,5 años de aportes', 20.5],
+    ['Tengo cero aportes', 0],
+    ['0 años de aportes', 0],
+    ['Tengo 12 años en comercio y 6 en docencia', undefined],
+    ['20 años de aportes y 10 años de aportes', undefined],
+  ] as const)
+    assert.equal(extraerDatosDelTexto(texto).aniosAportes, n, texto)
+  assert.deepEqual(extraerDatosDelTexto('Docente universitario').actividades, ['docente_universitario'])
+  assert.deepEqual(extraerDatosDelTexto('Soy contador, consulto por mi madre docente').actividades, ['docente'])
+  assert.equal(extraerDatosDelTexto('Soy abogada, asesoro a una clienta de 60 años').actividades, undefined)
+  assert.equal(extraerDatosDelTexto('Tengo 20,5 años de aportes').edad, undefined)
+})
+
+test('sin confirmación no se suman años de dos actividades', () => {
+  const d = extraerDatosDelTexto(
+    'Soy mujer de 61 años, docente en PBA con 22 años frente a curso y 5 en comercio. Tengo 2 hijos.',
+  )
+  assert.equal(d.aniosAportes, undefined)
+  assert.equal(d.edad, 61)
   assert.ok(d.actividades?.includes('docente'))
 })

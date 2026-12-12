@@ -30,7 +30,7 @@ Un plan para **pagar aportes de años que no se hicieron**, para llegar a los 30
 
 ## Qué períodos se pueden incluir
 - Solo períodos entre el **1/1/1955 y el 30/9/1993**, y **desde los 18 años de edad** ([ANSES](https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales); [Ley 24.476, art. 5](https://www.argentina.gob.ar/normativa/nacional/ley-24476-30341/actualizacion)).
-- Consecuencia práctica: sirve sobre todo a personas nacidas antes de 1975. Ejemplo: si naciste en 1966, podés incluir desde 1984 hasta 9/1993, como máximo unos 9 años y 9 meses.
+- Consecuencia práctica: sirve sobre todo a personas nacidas antes de 1975. Ejemplo simulado: si naciste en 1966, podés incluir desde 1984 hasta 9/1993, como máximo unos 9 años y 9 meses.
 
 ## Cuánto cuesta y cómo se paga
 - Se paga de contado o en **hasta 60 cuotas**, que se ajustan cada semestre por movilidad ([ANSES](https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales)).
