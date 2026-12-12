@@ -93,3 +93,14 @@ html {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Imprimir una sola respuesta (botón "Imprimir" del chat). */
+@media print {
+  body {
+    background: #fff;
+    font-size: 14pt;
+  }
+  body.printing-one .print-hide-unless-target:not([data-print-target]) {
+    display: none;
+  }
+}

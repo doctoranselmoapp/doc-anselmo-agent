@@ -1,0 +1,86 @@
+// Tests del motor de reglas determinístico (régimen general Ley 24.241).
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { extraerDatosDelTexto } from '../lib/consulta'
+import { MONTOS } from '../lib/rules/data'
+import { evaluarRequisitosGenerales } from '../lib/rules/engine'
+
+test('mujer 60 con 30 años cumple', () => {
+  const r = evaluarRequisitosGenerales({ sexo: 'mujer', edad: 60, aniosAportes: 30 })
+  assert.equal(r.estado, 'cumple')
+  assert.equal(r.edadMinima, 60)
+})
+
+test('varón 64 con 35 años: le falta edad', () => {
+  const r = evaluarRequisitosGenerales({ sexo: 'varon', edad: 64, aniosAportes: 35 })
+  assert.equal(r.estado, 'falta_edad')
+  assert.equal(r.faltanAniosEdad, 1)
+})
+
+test('compensación: 2 años de edad excedente = 1 año de aportes', () => {
+  const r = evaluarRequisitosGenerales({ sexo: 'varon', edad: 69, aniosAportes: 28 })
+  assert.equal(r.compensacionAnios, 2)
+  assert.equal(r.estado, 'cumple')
+  const r2 = evaluarRequisitosGenerales({ sexo: 'mujer', edad: 61, aniosAportes: 27 })
+  assert.equal(r2.compensacionAnios, 0.5)
+  assert.equal(r2.faltanAniosAportes, 2.5)
+  assert.equal(r2.estado, 'faltan_aportes')
+})
+
+test('PUAM desde 65, con monto vigente y aviso si trabaja', () => {
+  const r = evaluarRequisitosGenerales({ sexo: 'varon', edad: 66, aniosAportes: 10, sigueTrabajando: 'si' })
+  const puam = r.alternativas.find(a => a.id === 'puam')
+  assert.ok(puam)
+  assert.match(puam!.detalle, /363\.037,36/)
+  assert.ok(r.advertencias.some(w => /PUAM es incompatible/.test(w)))
+  assert.equal(evaluarRequisitosGenerales({ sexo: 'mujer', edad: 64, aniosAportes: 10 }).alternativas.some(a => a.id === 'puam'), false)
+})
+
+test('moratoria: solo 24.476 y solo si ya tiene la edad; 27.705 cerrada', () => {
+  const con = evaluarRequisitosGenerales({ sexo: 'mujer', edad: 62, aniosAportes: 20 })
+  const m = con.alternativas.find(a => a.id === 'moratoria_24476')
+  assert.ok(m)
+  assert.match(m!.detalle, /27\.705 cerró el 23\/03\/2025/)
+  const sin = evaluarRequisitosGenerales({ sexo: 'mujer', edad: 55, aniosAportes: 20 })
+  assert.equal(sin.alternativas.some(a => a.id === 'moratoria_24476'), false)
+})
+
+test('tareas de cuidado: mujer 60+ con hijos', () => {
+  const r = evaluarRequisitosGenerales({ sexo: 'mujer', edad: 61, aniosAportes: 27, hijos: 2 })
+  assert.equal(r.tareasDeCuidado?.aniosEstimados, 2)
+  assert.ok(r.alternativas.some(a => a.id === 'tareas_de_cuidado'))
+  assert.equal(evaluarRequisitosGenerales({ sexo: 'varon', edad: 66, aniosAportes: 27, hijos: 2 }).tareasDeCuidado, null)
+})
+
+test('datos faltantes y sexo X', () => {
+  assert.equal(evaluarRequisitosGenerales({ edad: 60 }).estado, 'datos_insuficientes')
+  const x = evaluarRequisitosGenerales({ sexo: 'x', edad: 63, aniosAportes: 30 })
+  assert.equal(x.estado, 'datos_insuficientes')
+  assert.equal(x.edadMinima, null)
+})
+
+test('régimen especial docente y advertencia de caja provincial', () => {
+  const r = evaluarRequisitosGenerales({ sexo: 'mujer', edad: 61, aniosAportes: 27, actividades: ['docente'], provincia: 'Buenos Aires' })
+  const d = r.regimenesEspeciales.find(e => e.id === 'docente')
+  assert.equal(d?.edadMinima, 57)
+  assert.equal(d?.cumpleEdad, true)
+  assert.ok(r.advertencias.some(w => /caja provincial/.test(w)))
+})
+
+test('montos de la Res. ANSES 327/2026', () => {
+  assert.equal(MONTOS.haberMinimo, 453796.7)
+  assert.equal(MONTOS.haberMaximo, 3053622.04)
+  assert.equal(MONTOS.pbu, 207591.27)
+  assert.equal(MONTOS.puam, 363037.36)
+  assert.equal(Math.round(MONTOS.haberMinimo * 0.8 * 100) / 100, MONTOS.puam)
+})
+
+test('extrae datos del texto libre', () => {
+  const d = extraerDatosDelTexto('Soy mujer de 61 años, docente en PBA con 22 años frente a curso y 5 en comercio. Tengo 2 hijos.')
+  assert.equal(d.sexo, 'mujer')
+  assert.equal(d.edad, 61)
+  assert.equal(d.aniosAportes, 27)
+  assert.equal(d.hijos, 2)
+  assert.equal(d.provincia, 'Buenos Aires')
+  assert.ok(d.actividades?.includes('docente'))
+})

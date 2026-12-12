@@ -33,13 +33,12 @@ type StoryChapterProps = {
 
 function StoryChapter({ progress, from, to, tone, children }: StoryChapterProps) {
   const opacity = useWindowOpacity(progress, from, to)
-  const pointerEvents = useTransform(opacity, value => (value > 0.5 ? 'auto' : 'none'))
   return (
     <motion.div
-      style={{ opacity, pointerEvents }}
-      className={`absolute inset-0 z-10 flex flex-col justify-end px-6 pb-12 md:justify-center md:px-16 md:pb-0 ${tone}`}
+      style={{ opacity }}
+      className={`pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-12 md:justify-center md:px-16 md:pb-0 ${tone}`}
     >
-      <div className="md:max-w-[52%]">{children}</div>
+      <div className="pointer-events-auto md:max-w-[52%]">{children}</div>
     </motion.div>
   )
 }
@@ -48,13 +47,12 @@ type RevealOnScrollProps = {
   progress: MotionValue<number>
   from: number
   to: number
-  reduceMotion: boolean
   children: ReactNode
 }
 
-function RevealOnScroll({ progress, from, to, reduceMotion, children }: RevealOnScrollProps) {
+function RevealOnScroll({ progress, from, to, children }: RevealOnScrollProps) {
   const opacity = useTransform(progress, [from, to], [0, 1])
-  const y = useTransform(progress, [from, to], [reduceMotion ? 0 : 16, 0])
+  const y = useTransform(progress, [from, to], [16, 0])
   return <motion.div style={{ opacity, y }}>{children}</motion.div>
 }
 
@@ -109,13 +107,16 @@ export function ScrollStory() {
           style={{ opacity: listenOpacity, y: reduceMotion ? 0 : chatY }}
           className="pointer-events-none absolute inset-x-6 top-[40%] z-20 flex flex-col gap-3 md:top-auto md:right-auto md:bottom-16 md:left-[60%] md:w-[min(28vw,320px)]"
         >
-          <RevealOnScroll progress={progress} from={0.36} to={0.4} reduceMotion={Boolean(reduceMotion)}>
+          <span className="self-start rounded-full bg-background/80 px-2.5 py-1 text-xs font-medium text-foreground">
+            Ejemplo simulado
+          </span>
+          <RevealOnScroll progress={progress} from={0.36} to={0.4}>
             <UserMessage>¿Ya me puedo jubilar?</UserMessage>
           </RevealOnScroll>
-          <RevealOnScroll progress={progress} from={0.42} to={0.46} reduceMotion={Boolean(reduceMotion)}>
+          <RevealOnScroll progress={progress} from={0.42} to={0.46}>
             <AnselmoMessage>Contame tu edad y tus años de aportes.</AnselmoMessage>
           </RevealOnScroll>
-          <RevealOnScroll progress={progress} from={0.48} to={0.52} reduceMotion={Boolean(reduceMotion)}>
+          <RevealOnScroll progress={progress} from={0.48} to={0.52}>
             <UserMessage>63 años y 27 de aportes.</UserMessage>
           </RevealOnScroll>
         </motion.div>
@@ -125,7 +126,7 @@ export function ScrollStory() {
           <p className="mt-5 text-xl text-pretty text-muted-foreground md:text-2xl">
             ¿Ya te podés jubilar? Te lo digo en 30 segundos.
           </p>
-          <Button size="lg" className="mt-8 h-12 px-6 text-base" nativeButton={false} render={<a href="#chat" />}>
+          <Button size="lg" className="mt-8 h-12 px-6 text-base" nativeButton={false} render={<a href="/contratar" />}>
             Probar con mi caso
           </Button>
         </StoryChapter>
@@ -136,12 +137,13 @@ export function ScrollStory() {
 
         <StoryChapter progress={progress} from={HANDLE_START} to={1} tone="text-background">
           <h2 className="text-5xl font-semibold tracking-tight text-balance md:text-6xl">
-            Después te guío paso a paso.
+            Después armamos tu plan.
           </h2>
-          <p className="mt-6 text-xl text-pretty text-background/85 md:text-2xl">
-            Te digo qué revisar en Mi ANSES, qué papeles juntar y qué alternativas vigentes tenés hoy.
+          <p className="mt-6 text-xl text-pretty text-background/80 md:text-2xl">
+            Te explico tus opciones, te armo un plan de acción y te digo qué hacer, qué papeles juntar y dónde
+            hacer el trámite.
           </p>
-          <Button size="lg" className="mt-8 h-12 px-6 text-base" nativeButton={false} render={<a href="#chat" />}>
+          <Button size="lg" className="mt-8 h-12 px-6 text-base" nativeButton={false} render={<a href="/contratar" />}>
             Hablemos
           </Button>
         </StoryChapter>
