@@ -130,3 +130,7 @@ Además, para el ranking de ASI:One: Chat Protocol activado, README del perfil (
 - Telemetría contra el endpoint real (hay claves `MS_*` solo en el entorno de quien registre).
 - Reglas: el motor refleja `data.ts` de la app. Ojo con el régimen docente: `data.ts` dice "30 años de servicios (25 si 10 fueron al frente de alumnos)" y la ficha `estrategias-y-casos` dice "25 años, al menos 10 al frente de alumnos" (Ley 24.016). Conviene unificarlo en la app.
 - Los módulos `jubilacion_specialist.py`, `skill_router.py` y `demo_server.py` son el prototipo anterior ("Jubilate Ya", reglas de ejemplo): siguen en el repo y con sus tests, pero el agente ya no los usa.
+
+## Si no te anda en Agentverse
+
+Mirá [`AGENTVERSE_TROUBLESHOOTING.md`](AGENTVERSE_TROUBLESHOOTING.md): pasos de despliegue (Hosted y Mailbox) y las fallas más probables.

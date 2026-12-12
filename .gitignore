@@ -8,3 +8,6 @@ __pycache__/
 .DS_Store
 # Agentverse hosted bundle (regenerable: python3 fetch-agent/tools/bundle_hosted.py)
 fetch-agent/hosted-bundle/
+
+# seed local generado por fetch-agent/agent.py
+fetch-agent/.agent_seed
