@@ -26,50 +26,36 @@ Si tu herramienta no tiene pstack ni comandos con `/`, seguí igual las reglas d
 | Textos para usuarios y landing | `/unslop` y `technical-writing` |
 | Retomar trabajo de otro | playbook **session pickup** y `/ketchup` |
 
-## Principios que aplican siempre
+### Principios permanentes
 
-- `prove-it-works`: nada se da por hecho sin evidencia (test, captura o log). Pegá la evidencia en el PR y en el issue antes de moverlo a Done.
-- `sequence-verifiable-units`: cortá el trabajo en pasos chicos que se pueden comprobar uno por uno, y commiteá cada paso verificado.
-- `experience-first`: la experiencia de quien se quiere jubilar manda sobre la comodidad de implementación.
-- `encode-lessons-in-structure`: si un error se repite, convertilo en test o en regla, no en más texto.
-- `explain-the-number`: cada número que muestra el agente (edad, años de aportes, lo que falta) tiene que poder explicarse con su fuente.
+- **`prove-it-works`**: nada se da por hecho sin evidencia (test, captura, salida de comando o link en el issue/PR).
+- **`sequence-verifiable-units`**: dividir el trabajo en pasos chicos que se puedan verificar uno por uno.
+- **`experience-first`**: manda la experiencia real de quien está cerca de jubilarse (lenguaje claro, voseo, sin jerga innecesaria).
+- **`encode-lessons-in-structure`**: si un error se repite, se convierte en test automatizado o en regla explícita.
+- **`explain-the-number`**: cada número que muestra el agente (edad, años de aportes, haberes, porcentajes) debe poder explicarse con su fuente oficial y fecha de verificación.
 
-## Comandos de verificación
+## Reglas específicas de Dr Anselmo
 
-Desde la raíz del repo:
+1. **Sin fine-tuning**: el conocimiento vive en páginas curadas en Markdown (`knowledge/`), skills (`SKILL.md`) y el motor determinístico de reglas (`fetch-agent/jubilacion_specialist.py` + `fetch-agent/data/`). El modelo solo recopila datos y explica con empatía.
+2. **Fuentes oficiales únicamente**: ninguna regla ni monto se toma de blogs o medios. Si un dato no está confirmado en una fuente oficial (`anses.gob.ar`, `argentina.gob.ar`, InfoLEG, Boletín Oficial), debe marcarse explícitamente como `a confirmar` o `datos de ejemplo`.
+3. **Privacidad estricta**: Dr Anselmo nunca pide Clave de la Seguridad Social, CUIL completo ni fotos de DNI. Solo edad, sexo registrado, años de aportes aproximados y situación general.
+4. **Aviso obligatorio**: toda primera respuesta y superficie pública deja claro que Dr Anselmo da orientación inicial, no es asesoramiento legal y no reemplaza a ANSES.
+5. **Convención de PRs (`opening-a-pr`)**:
+   - Ramas por issue: `feat/<tema>`, `fix/<tema>`, `docs/<tema>`.
+   - Commits chicos y atómicos con [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
+   - Cada PR referencia su issue (`Refs #<n>`) e incluye evidencia verificable (tests corridos y resultado).
 
-```bash
-cd fetch-agent
-python3 -m py_compile agent.py jubilacion_specialist.py disclaimer.py demo_server.py fetch_users_ping.py register_stub.py test_smoke.py
-python3 test_smoke.py
+## Instalación de P Stack (equipo)
 
-# Respuesta del agente sin levantar uAgents
-python3 agent.py --local-test "Tengo 63 años, soy mujer y tengo 27 años de aportes, ¿me puedo jubilar?"
+- **Cursor**: `/add-plugin pstack` y luego `/setup-pstack`
+- **Claude Code**:
+  ```text
+  /plugin marketplace add cursor/plugins
+  /plugin install pstack@cursor-plugins
+  /setup-pstack
+  ```
 
-# Demo en el navegador: http://127.0.0.1:8765/
-cd .. && python3 run_demo.py
-```
-
-Los tests corren offline y no necesitan dependencias. `agent.py` sin `--local-test` necesita `pip install -r requirements.txt` y un `AGENT_SEED` en `.env`.
-
-## Ramas, commits y PRs
-
-- Nunca pushees a `main` ni hagas force push. Todo cambio entra por rama y PR; el otro integrante lo revisa.
-- Título del PR: `type(scope): subject` (conventional commits), por ejemplo `docs(workflow): agregar AGENTS.md con pstack`.
-- Descripción del PR con estos encabezados, en este orden y sin los vacíos: `## Why`, `## What changed`, `## Scope`, `## Tradeoffs`, `## Blast Radius`, `## Verification`.
-- En la descripción, `Closes #N` solo si se cumplen todos los criterios de aceptación del issue. Si falta alguno, usá `Refs #N` y decí qué queda pendiente.
-- Commits chicos y ordenados. No mezcles trabajo de issues distintos en un mismo PR si se puede evitar.
-- Varios frentes trabajan en paralelo: tocá lo mínimo de `fetch-agent/jubilacion_specialist.py`, `agent.py` y `fetch-agent/data/` si no es tu issue.
-
-## Secretos
-
-- Nunca commitees `.env`, `AGENT_SEED`, `MS_INGEST_KEY`, tokens ni PATs. Usá `.env.example` con los campos vacíos.
-- No guardes credenciales en `.git/config` ni las imprimas en logs, commits o descripciones de PR.
-- No uses credenciales reales en tests ni demos.
-
-## Contenido para usuarios
-
-- Todo texto visible va en español rioplatense, con voseo.
-- Cada respuesta del agente lleva el aviso de `fetch-agent/disclaimer.py`. No lo dupliques ni lo saques; si hay que cambiarlo, cambialo ahí.
-- No inventes requisitos, montos, estadísticas ni testimonios. Las reglas de `data/sample_anses_rules.json` son simuladas hasta que se verifiquen contra ANSES (#21).
-- El agente nunca pide la clave de la Seguridad Social, el CUIL completo ni fotos del DNI.
+Referencias:
+- https://github.com/cursor/plugins/tree/main/pstack
+- https://github.com/cursor/plugins/blob/main/pstack/README.md
+- https://github.com/cursor/plugins/tree/main/pstack/docs/guide

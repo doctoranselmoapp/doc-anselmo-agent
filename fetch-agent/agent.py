@@ -26,8 +26,7 @@ except ImportError:
     pass
 
 from fetch_users_ping import track_shipmas_user
-from disclaimer import with_disclaimer
-from jubilacion_specialist import evaluate_sync
+from skill_router import route_and_respond_sync
 
 logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(name)s: %(message)s")
 LOGGER = logging.getLogger("shipmas.jubilate_ya")
@@ -70,6 +69,16 @@ def _int_env(name: str, default: int) -> int:
 def is_placeholder_seed(seed: str) -> bool:
     cleaned = (seed or "").strip()
     return cleaned in _PLACEHOLDER_SEEDS or cleaned.startswith("replace-with-")
+
+
+def ensure_event_loop() -> asyncio.AbstractEventLoop:
+    """Return an event loop, creating one on Python 3.14+ when MainThread has none."""
+    try:
+        return asyncio.get_event_loop_policy().get_event_loop()
+    except RuntimeError:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        return loop
 
 
 def _get_history(sender: str) -> list[dict[str, str]]:
@@ -142,8 +151,7 @@ async def run_specialist_task(
     *,
     history: list[dict[str, str]] | None = None,
 ) -> dict:
-    del history
-    return await asyncio.to_thread(evaluate_sync, user_text)
+    return await asyncio.to_thread(route_and_respond_sync, user_text, history=history)
 
 
 async def handle_user_query(
@@ -179,13 +187,14 @@ async def handle_user_query(
             status = "completed_with_alternate"
         else:
             status = "fallback_no_service"
-        return with_disclaimer(format_structured_reply(
+        actions = result.get("actions") or [
+            "Contame si ya cobrás otra prestación o si aportás por monotributo.",
+            "Pedime alternativas (PUAM, moratoria) si no alcanzás los 30 años de aportes.",
+        ]
+        return format_structured_reply(
             title="Jubilate Ya — Especialista ANSES (simulación)",
             summary=reply_summary,
-            actions=[
-                "Contame si ya cobrás otra prestación o si aportás por monotributo.",
-                "Pedime alternativas (PUAM, moratoria) si no alcanzás los 30 años de aportes.",
-            ],
+            actions=actions,
             model=str(result.get("model", "jubilacion-specialist/sample-anses-rules")),
             latency_ms=int(result.get("latency_ms", 0)),
             status=status,
@@ -230,11 +239,13 @@ def create_uagent():
             'Generate one with: python3 -c "import secrets; print(secrets.token_hex(24))"'
         )
 
+    loop = ensure_event_loop()
     agent = Agent(
         name=os.getenv("AGENT_NAME", "jubilate-ya"),
         seed=seed or "shipmas-dev-seed-change-me",
         port=_int_env("AGENT_PORT", 8001),
         mailbox=os.getenv("AGENT_MAILBOX", "true").lower() == "true",
+        loop=loop,
     )
 
     chat_proto = Protocol(spec=chat_protocol_spec)

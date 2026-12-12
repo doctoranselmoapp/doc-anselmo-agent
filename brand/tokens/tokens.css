@@ -1,0 +1,49 @@
+/* Dr Anselmo — design tokens (v0.1). Fuente de verdad: brand/tokens/tokens.css; espejo en tailwind.tokens.json */
+:root {
+  /* Color: superficies */
+  --da-crema: #FAF6EC;          /* fondo de página */
+  --da-papel: #FFFDF8;          /* tarjetas y superficies elevadas */
+  --da-celeste-suave: #DCEAF6;  /* fondos de énfasis */
+  /* Color: texto */
+  --da-tinta: #1B1A17;          /* texto principal (casi negro, cálido) */
+  --da-tinta-2: #5A5448;        /* texto secundario */
+  /* Color: marca */
+  --da-celeste: #75AADB;        /* celeste argentino: SOLO relleno, nunca texto */
+  --da-celeste-prof: #2B6396;   /* celeste profundo: links, texto de acento, botón primario */
+  --da-oro: #B8862B;            /* detalle dorado: solo gráfico, nunca texto */
+  --da-oro-claro: #E3C173;      /* dorado sobre fondos oscuros */
+  /* Color: semántica (sellos del motor de reglas) */
+  --da-apto: #1E7A4C;   --da-apto-bg: #E3F1E8;
+  --da-sello: #B03A2E;  --da-sello-bg: #F8E4E1;
+
+  /* Tipografía */
+  --da-font-sans: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --da-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --da-text-base: 1.125rem;   /* 18 px: el cuerpo no baja de acá (público mayor) */
+  --da-text-sm: 1rem;
+  --da-text-lg: 1.25rem;
+  --da-text-xl: 1.5rem;
+  --da-text-2xl: 2rem;
+  --da-text-3xl: 2.75rem;
+  --da-text-4xl: 3.75rem;
+  --da-leading-body: 1.6;
+  --da-leading-title: 1.08;
+  --da-tracking-title: -0.03em;
+
+  /* Radios */
+  --da-radius-sm: 8px;  --da-radius-md: 12px;  --da-radius-lg: 20px;  --da-radius-full: 9999px;
+
+  /* Sombras (semitransparentes en lugar de bordes sólidos) */
+  --da-shadow-border: 0 0 0 1px rgba(27, 26, 23, 0.08);
+  --da-shadow-card: 0 0 0 1px rgba(27, 26, 23, 0.06), 0 1px 2px rgba(27, 26, 23, 0.06), 0 6px 16px -4px rgba(27, 26, 23, 0.08);
+  --da-shadow-pop: 0 0 0 1px rgba(27, 26, 23, 0.06), 0 2px 4px rgba(27, 26, 23, 0.06), 0 16px 32px -8px rgba(27, 26, 23, 0.16);
+
+  /* Movimiento */
+  --da-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --da-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --da-dur-fast: 120ms;  --da-dur-base: 200ms;  --da-dur-slow: 300ms;
+  --da-press-scale: 0.97;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --da-dur-fast: 0.01ms; --da-dur-base: 0.01ms; --da-dur-slow: 0.01ms; }
+}
