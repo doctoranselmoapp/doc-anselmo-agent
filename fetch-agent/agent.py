@@ -33,6 +33,7 @@ from disclaimer import (
     contains_sensitive_data,
     needs_complex_referral,
     redact_sensitive_data,
+    with_disclaimer,
 )
 from fetch_users_ping import track_shipmas_user
 from skill_router import route_and_respond_sync
@@ -219,7 +220,7 @@ async def handle_user_query(
             "Pedime alternativas (PUAM, moratoria) si no alcanzás los 30 años de aportes.",
             "Para regímenes especiales, invalidez o juicios, consultá en ANSES (130) o con un abogado previsional.",
         ]
-        return format_structured_reply(
+        return with_disclaimer(format_structured_reply(
             title="Jubilate Ya — Especialista ANSES (simulación)",
             summary=reply_summary,
             actions=actions,
