@@ -71,6 +71,16 @@ def is_placeholder_seed(seed: str) -> bool:
     return cleaned in _PLACEHOLDER_SEEDS or cleaned.startswith("replace-with-")
 
 
+def ensure_event_loop() -> asyncio.AbstractEventLoop:
+    """Return an event loop, creating one on Python 3.14+ when MainThread has none."""
+    try:
+        return asyncio.get_event_loop_policy().get_event_loop()
+    except RuntimeError:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        return loop
+
+
 def _get_history(sender: str) -> list[dict[str, str]]:
     now = time.monotonic()
     entry = _CONVERSATION_HISTORY.get(sender)
@@ -229,11 +239,13 @@ def create_uagent():
             'Generate one with: python3 -c "import secrets; print(secrets.token_hex(24))"'
         )
 
+    loop = ensure_event_loop()
     agent = Agent(
         name=os.getenv("AGENT_NAME", "jubilate-ya"),
         seed=seed or "shipmas-dev-seed-change-me",
         port=_int_env("AGENT_PORT", 8001),
         mailbox=os.getenv("AGENT_MAILBOX", "true").lower() == "true",
+        loop=loop,
     )
 
     chat_proto = Protocol(spec=chat_protocol_spec)

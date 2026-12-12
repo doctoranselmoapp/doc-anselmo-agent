@@ -50,8 +50,8 @@ python3 agent.py   # AGENT_MAILBOX=true, publish_manifest=True
 
 | Campo | Valor |
 |--------|--------|
-| **Dirección agente** (`agent1q...`) | `_PEGAR_DIRECCION_` |
-| **Perfil Agentverse** | `https://agentverse.ai/agents/details/_PEGAR_DIRECCION_/profile` |
+| **Dirección agente** (`agent1q...`) | `agent1qt3309lthmd8vu64lkz0usj3z54vlud9fnntlhx2xs6nffxly36rzgfkyp3` |
+| **Perfil Agentverse** | `https://agentverse.ai/agents/details/agent1qt3309lthmd8vu64lkz0usj3z54vlud9fnntlhx2xs6nffxly36rzgfkyp3/profile` |
 | **ASI:One directo** | `https://asi1.ai/ai/_TU_HANDLE_` |
 | **Handle** | `@_TU_HANDLE_` |
 

@@ -12,7 +12,7 @@ try:
 except ImportError:
     pass
 
-from agent import is_placeholder_seed
+from agent import ensure_event_loop, is_placeholder_seed
 from llm_client import resolve_llm_config
 
 
@@ -24,7 +24,8 @@ def get_agent_address() -> str:
     try:
         from uagents import Agent
 
-        agent = Agent(name=name, seed=seed)
+        loop = ensure_event_loop()
+        agent = Agent(name=name, seed=seed, loop=loop)
         return str(agent.address)
     except ImportError:
         return "(install requirements.txt to derive your live agent1q... address)"
