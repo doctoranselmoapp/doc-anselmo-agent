@@ -223,6 +223,25 @@ nav a {
   padding: 9px 17px;
   border-radius: 13px;
 }
+.audio-input {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.audio-input p {
+  margin: 0;
+}
+.audio-button svg {
+  width: 20px;
+  height: 20px;
+}
+.audio-button.recording {
+  background: #922621;
+  border-color: #922621;
+}
+.audio-button.recording:hover {
+  background: #751e1a;
+}
 .actions,
 .assurances {
   flex-wrap: wrap;
