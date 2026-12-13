@@ -1,5 +1,18 @@
-export function audioPrompt(listening: boolean) {
-  return listening ? 'apretar para mandar mensaje' : 'apretar para hablarle a anselmo'
+export type AudioState = 'idle' | 'requesting' | 'listening' | 'stopping' | 'unsupported'
+
+export function audioPrompt(state: AudioState) {
+  switch (state) {
+    case 'requesting':
+      return 'Pidiendo permiso del micrófono…'
+    case 'listening':
+      return 'Escuchando… tocá para terminar'
+    case 'stopping':
+      return 'Terminando el dictado…'
+    case 'unsupported':
+      return 'Tu navegador no permite dictar por voz'
+    default:
+      return 'Hablarle a Dr Anselmo'
+  }
 }
 
 export const MAX_CHAT_INPUT_LENGTH = 8000
@@ -52,9 +65,21 @@ export function speechRecognitionConstructor(source: object): SpeechRecognitionC
   return typeof candidate === 'function' ? (candidate as SpeechRecognitionConstructor) : null
 }
 
+/** Devuelve el mensaje para mostrar, o una cadena vacía si no hay que mostrar nada (por ejemplo, al cancelar). */
 export function speechErrorMessage(error: string) {
-  if (error === 'not-allowed' || error === 'service-not-allowed') {
-    return 'No se pudo usar el micrófono. Habilitá el permiso del navegador e intentá de nuevo.'
+  switch (error) {
+    case 'not-allowed':
+    case 'service-not-allowed':
+      return 'No pudimos usar el micrófono porque el permiso está bloqueado. Habilitalo en el navegador y probá de nuevo, o escribí tu pregunta.'
+    case 'no-speech':
+      return 'No te escuché, probá de nuevo hablando un poco más cerca.'
+    case 'audio-capture':
+      return 'No encontramos un micrófono. Revisá que esté conectado y habilitado, o escribí tu pregunta.'
+    case 'network':
+      return 'No pudimos transcribir lo que dijiste por un problema de conexión. Revisá internet y probá de nuevo.'
+    case 'aborted':
+      return ''
+    default:
+      return 'No pudimos pasar tu voz a texto. Probá de nuevo o escribí tu pregunta.'
   }
-  return 'No se pudo transcribir el audio. Revisá tu conexión e intentá de nuevo.'
 }

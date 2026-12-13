@@ -194,8 +194,8 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
     }
   }, [stop])
   const busy = preparing || status === 'submitted' || status === 'streaming'
-  async function send(override?: string) {
-    const text = (override ?? draft).trim()
+  async function send() {
+    const text = draft.trim()
     if (!text || busy || lock.current) return
     lock.current = true
     prepararEnvio(true)
@@ -378,7 +378,6 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
           value={draft}
           disabled={busy}
           onChange={escribir}
-          onSend={(text) => void send(text)}
           onListeningChange={setListeningToAudio}
         />
         <p className="muted">

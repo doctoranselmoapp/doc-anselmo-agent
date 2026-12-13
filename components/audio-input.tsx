@@ -1,13 +1,14 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Mic, Send } from 'lucide-react'
+import { Mic, Square } from 'lucide-react'
 import {
   audioPrompt,
   mergeTranscript,
   requestMicrophonePermission,
   speechErrorMessage,
   speechRecognitionConstructor,
+  type AudioState,
   type SpeechRecognitionLike,
 } from '@/lib/audio-input'
 
@@ -15,11 +16,10 @@ type AudioInputProps = {
   value: string
   disabled: boolean
   onChange(value: string): void
-  onSend(value: string): void
   onListeningChange?(listening: boolean): void
 }
 
-export function AudioInput({ value, disabled, onChange, onSend, onListeningChange }: AudioInputProps) {
+export function AudioInput({ value, disabled, onChange, onListeningChange }: AudioInputProps) {
   const [supported, setSupported] = useState<boolean | null>(null)
   const [listening, setListening] = useState(false)
   const [stopping, setStopping] = useState(false)
@@ -28,15 +28,12 @@ export function AudioInput({ value, disabled, onChange, onSend, onListeningChang
   const recognition = useRef<SpeechRecognitionLike | null>(null)
   const baseText = useRef('')
   const spokenText = useRef('')
-  const sendAfterStop = useRef(false)
   const permissionRequest = useRef(0)
   const valueRef = useRef(value)
   const onChangeRef = useRef(onChange)
-  const onSendRef = useRef(onSend)
   const onListeningChangeRef = useRef(onListeningChange)
 
   onChangeRef.current = onChange
-  onSendRef.current = onSend
   onListeningChangeRef.current = onListeningChange
   valueRef.current = value
 
@@ -45,6 +42,7 @@ export function AudioInput({ value, disabled, onChange, onSend, onListeningChang
     onListeningChangeRef.current?.(next)
   }
 
+  // Corta el dictado y descarta lo que falte transcribir. No toca el texto que ya está en el cuadro.
   function cancelRecognition(notify = true) {
     const current = recognition.current
     if (!current) {
@@ -55,7 +53,6 @@ export function AudioInput({ value, disabled, onChange, onSend, onListeningChang
       return
     }
     recognition.current = null
-    sendAfterStop.current = false
     current.onresult = null
     current.onerror = null
     current.onend = null
@@ -100,14 +97,12 @@ export function AudioInput({ value, disabled, onChange, onSend, onListeningChang
 
     const requestId = ++permissionRequest.current
     setRequesting(true)
-    setListeningState(true)
     setError('')
     try {
       await requestMicrophonePermission(navigator.mediaDevices)
     } catch {
       if (permissionRequest.current !== requestId) return
       setRequesting(false)
-      setListeningState(false)
       setError(speechErrorMessage('not-allowed'))
       return
     }
@@ -117,7 +112,6 @@ export function AudioInput({ value, disabled, onChange, onSend, onListeningChang
     const next = new Recognition()
     baseText.current = valueRef.current
     spokenText.current = ''
-    sendAfterStop.current = false
     setStopping(false)
     setError('')
     next.lang = 'es-AR'
@@ -135,25 +129,31 @@ export function AudioInput({ value, disabled, onChange, onSend, onListeningChang
     }
     next.onerror = (event) => {
       if (recognition.current !== next) return
+      // Al terminar el dictado puede llegar un último resultado; lo conservamos y cerramos en onend.
+      if (event.error === 'aborted') return
+      const message = speechErrorMessage(event.error)
+      if (!message) return
       recognition.current = null
-      sendAfterStop.current = false
       next.onresult = null
       next.onerror = null
       next.onend = null
+      try {
+        next.abort()
+      } catch {
+        // Already ended.
+      }
       setStopping(false)
-      setError(speechErrorMessage(event.error))
+      setError(message)
       setListeningState(false)
     }
+    // Terminar (a mano o por silencio) deja el texto en el cuadro para revisarlo y editarlo.
+    // El envío queda en el botón Enviar.
     next.onend = () => {
       if (recognition.current !== next) return
       recognition.current = null
       setStopping(false)
+      onChangeRef.current(mergeTranscript(baseText.current, spokenText.current))
       setListeningState(false)
-      if (!sendAfterStop.current) return
-      sendAfterStop.current = false
-      const text = mergeTranscript(baseText.current, spokenText.current)
-      onChangeRef.current(text)
-      if (text) onSendRef.current(text)
     }
     recognition.current = next
     try {
@@ -167,43 +167,66 @@ export function AudioInput({ value, disabled, onChange, onSend, onListeningChang
   }
 
   function handleClick() {
-    if (stopping) return
+    if (stopping || requesting) return
     if (!listening) {
       void startListening()
       return
     }
-    sendAfterStop.current = true
     setStopping(true)
     try {
       recognition.current?.stop()
     } catch {
-      sendAfterStop.current = false
       setError(speechErrorMessage('stop-failed'))
       cancelRecognition()
     }
   }
 
-  const prompt = audioPrompt(listening)
   const unavailable = supported === false
+  const state: AudioState = unavailable
+    ? 'unsupported'
+    : requesting
+      ? 'requesting'
+      : stopping
+        ? 'stopping'
+        : listening
+          ? 'listening'
+          : 'idle'
+  const prompt = audioPrompt(state)
+  const showListening = state === 'listening' || state === 'stopping'
 
   return (
     <div className="audio-input">
       <button
         type="button"
-        className={`btn compact audio-button${listening ? ' recording' : ''}`}
+        className={`btn compact audio-button${showListening ? ' recording' : ''}${state === 'requesting' ? ' requesting' : ''}`}
         aria-label={prompt}
         aria-pressed={listening}
+        aria-busy={requesting || stopping}
         disabled={disabled || unavailable || stopping || requesting}
         onClick={handleClick}
-        title={unavailable ? 'El dictado por voz no está disponible en este navegador.' : undefined}
+        title={unavailable ? 'Tu navegador no permite dictar por voz.' : undefined}
       >
-        {listening ? <Send aria-hidden="true" /> : <Mic aria-hidden="true" />}
+        {showListening ? (
+          <>
+            <span className="audio-dot" aria-hidden="true" />
+            <Square aria-hidden="true" />
+          </>
+        ) : (
+          <Mic aria-hidden="true" />
+        )}
         <span>{prompt}</span>
       </button>
+      <p className="audio-status" role="status" aria-live="polite">
+        {state === 'listening'
+          ? 'Te estamos escuchando. Cuando termines de hablar, tocá el botón para terminar. Después revisá el texto y tocá Enviar.'
+          : state === 'requesting'
+            ? 'Si el navegador te pregunta, permití el uso del micrófono.'
+            : ''}
+      </p>
       <p className="muted">
         Según el navegador, el audio puede ser procesado por su servicio de reconocimiento de voz.
       </p>
-      {unavailable && <p className="muted">El dictado por voz no está disponible en este navegador.</p>}
+      {unavailable && <p className="muted">Tu navegador no permite dictar por voz. Podés escribir tu pregunta.</p>}
       {error && (
         <p className="warn" role="alert">
           {error}
