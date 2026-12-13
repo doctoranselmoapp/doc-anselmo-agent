@@ -9,12 +9,14 @@ import { Respuesta } from './markdown'
 import { RetirementMap } from './retirement-map'
 import { SourceList } from './source-list'
 import { DemoSelector } from './demo-selector'
+import { AudioInput } from './audio-input'
 import { preparar, etiqueta, type Plan } from '@/lib/plan'
 import { demoId } from '@/lib/demo-cases'
 import { SESSION_STORAGE_KEY, type Perfil } from '@/lib/profile'
 import { borrarCaso, cargarCaso, guardarCaso, leer } from '@/lib/storage'
 import { aviso, invalidarToken, tokenChat } from '@/lib/chat-client'
 import { textOfMessage } from '@/lib/chat-messages'
+import { MAX_CHAT_INPUT_LENGTH } from '@/lib/audio-input'
 
 export function Consulta({ modelo }: { modelo: string }) {
   const [plan, actualizar] = useState<Plan>()
@@ -134,6 +136,8 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
   const [preparing, prepararEnvio] = useState(false)
   const [failure, fallo] = useState('')
   const [copied, copiar] = useState('')
+  const [listeningToAudio, setListeningToAudio] = useState(false)
+  const [audioVersion, setAudioVersion] = useState(0)
   const ultimo = useRef('')
   const lock = useRef(false)
   const activo = useRef(true)
@@ -225,6 +229,8 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
           className="link"
           disabled={busy}
           onClick={() => {
+            setListeningToAudio(false)
+            setAudioVersion((current) => current + 1)
             ultimo.current = ''
             copiar('')
             setMessages([])
@@ -323,6 +329,7 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
             <button
               key={q}
               className="btn outline compact"
+              disabled={busy || listeningToAudio}
               onClick={() => {
                 escribir(q)
                 document.getElementById('pregunta')?.focus()
@@ -359,12 +366,20 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
           Escribí tu pregunta
           <textarea
             rows={3}
-            maxLength={8000}
+            maxLength={MAX_CHAT_INPUT_LENGTH}
             id="pregunta"
             value={draft}
+            readOnly={listeningToAudio}
             onChange={(e) => escribir(e.target.value)}
           />
         </label>
+        <AudioInput
+          key={`audio-${audioVersion}`}
+          value={draft}
+          disabled={busy}
+          onChange={escribir}
+          onListeningChange={setListeningToAudio}
+        />
         <p className="muted">
           Al enviar, el servidor procesa tu conversación y el perfil disponible. Si hay IA activa, también los procesa
           su proveedor. No incluyas nombres, DNI, CUIL ni claves.
@@ -374,6 +389,7 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
             <button
               type="button"
               className="btn"
+              disabled={listeningToAudio}
               onClick={() => {
                 escribir(textOfMessage(messages.filter((m) => m.role === 'user').at(-1)!))
                 document.getElementById('pregunta')?.focus()
@@ -382,7 +398,7 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
               Recuperar pregunta
             </button>
           ) : null}
-          <button type="submit" className="btn" disabled={busy || !draft.trim()}>
+          <button type="submit" className="btn" disabled={busy || listeningToAudio || !draft.trim()}>
             {failure ? 'Reintentar' : 'Enviar'}
           </button>
           {busy && !preparing && (
