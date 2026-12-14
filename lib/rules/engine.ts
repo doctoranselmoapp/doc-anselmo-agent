@@ -162,12 +162,16 @@ export function evaluarRequisitosGenerales(entrada: EntradaReglas): ResultadoReg
       detalle:
         'Desde los 65 años, si no alcanzan los aportes. Verificá residencia, otras prestaciones y seguro de desempleo. Es el ' +
         PUAM.porcentajeHaberMinimo +
-        '% de la jubilación mínima (' +
-        pesos(MONTOS.puam) +
+        '% de la jubilación mínima. La jubilación mínima es ' +
+        pesos(MONTOS.haberMinimo) +
         ' en ' +
         MONTOS.vigencia +
-        (montosDelMes() ? '' : ', dato histórico, verificá el importe actualizado') +
-        '). No deja pensión a la pareja y es incompatible con trabajar (salvo monotributo social). ANSES hace una evaluación socioeconómica.',
+        '; el ' +
+        PUAM.porcentajeHaberMinimo +
+        '% equivale a ' +
+        pesos((MONTOS.haberMinimo * PUAM.porcentajeHaberMinimo) / 100) +
+        (montosDelMes() ? '' : ' (dato histórico; verificá el importe actualizado)') +
+        '. No deja pensión a la pareja y es incompatible con trabajar (salvo monotributo social). ANSES hace una evaluación socioeconómica.',
       fuente: FUENTES.puam,
     })
     addFuente(FUENTES.montos)

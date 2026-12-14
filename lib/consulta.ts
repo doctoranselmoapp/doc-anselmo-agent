@@ -100,7 +100,7 @@ export function extraerDatosDelTexto(texto: string): EntradaReglas {
 }
 
 export function entradaDesdePerfil(perfil: Perfil, textos: string[]): EntradaReglas {
-  if (perfil.rol === 'familiar' || perfil.rol === 'profesional') {
+  if (perfil.rol === 'tercero') {
     textos = textos.map((t) =>
       t.replace(/\b(?:soy|como) (?:un |una )?(?:contador[a]?|gestor[a]?|abogad[oa]|asesor[a]?|docente)\b/gi, ''),
     )

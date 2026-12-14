@@ -31,7 +31,8 @@ test('PUAM desde 65, con monto vigente y aviso si trabaja', () => {
   const r = evaluarRequisitosGenerales({ sexo: 'varon', edad: 66, aniosAportes: 10, sigueTrabajando: 'si' })
   const puam = r.alternativas.find((a) => a.id === 'puam')
   assert.ok(puam)
-  assert.match(puam!.detalle, /363\.037,36/)
+  assert.match(puam!.detalle, /La jubilación mínima es \$ 453\.796,70/)
+  assert.match(puam!.detalle, /el 80% equivale a \$ 363\.037,36/)
   assert.ok(r.advertencias.some((w) => /PUAM es incompatible/.test(w)))
   assert.equal(
     evaluarRequisitosGenerales({ sexo: 'mujer', edad: 64, aniosAportes: 10 }).alternativas.some(

@@ -77,7 +77,7 @@ export const OBJETIVOS = [
 export type ObjetivoId = (typeof OBJETIVOS)[number]['id']
 
 export const CAJAS = ['ANSES', 'Provincial', 'Municipal', 'Profesional', 'Exterior', 'Otra'] as const
-export const ROLES = { propio: 'Para mí', familiar: 'Para un familiar', profesional: 'Para alguien que asesoro' }
+export const ROLES = { propio: 'Para mí', tercero: 'Para un tercero/familiar' }
 export type Perfil = {
   rol?: keyof typeof ROLES
   cajas?: (typeof CAJAS)[number][]
@@ -113,7 +113,8 @@ export function sanitizePerfil(raw: unknown): Perfil {
   if (!raw || typeof raw !== 'object') return {}
   const r = raw as Record<string, unknown>
   const perfil: Perfil = {}
-  if (r.rol === 'propio' || r.rol === 'familiar' || r.rol === 'profesional') perfil.rol = r.rol
+  if (r.rol === 'propio') perfil.rol = 'propio'
+  if (r.rol === 'tercero' || r.rol === 'familiar' || r.rol === 'profesional') perfil.rol = 'tercero'
   if (r.simulado === true) perfil.simulado = true
   for (const k of ['pendientes', 'exterior'] as const) {
     if (r[k] === 'si' || r[k] === 'no' || r[k] === 'nose') perfil[k] = r[k]

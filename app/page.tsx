@@ -1,3 +1,5 @@
+'use client'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { ArrowUpRight, CalendarSearch, Landmark, BriefcaseBusiness, UsersRound, GraduationCap } from 'lucide-react'
 import { ScrollStory } from '@/components/scroll-story'
@@ -9,21 +11,52 @@ const opciones = [
   ['Soy profesional', 'profesional', BriefcaseBusiness],
 ] as const
 export default function Page() {
+  const [tema, setTema] = useState<string>()
+  const [highlight, setHighlight] = useState(false)
+  const frame = useRef<number | null>(null)
+  const highlightTimer = useRef<number | null>(null)
+  function cancelHighlightWork() {
+    if (frame.current !== null) window.cancelAnimationFrame(frame.current)
+    if (highlightTimer.current !== null) window.clearTimeout(highlightTimer.current)
+    frame.current = null
+    highlightTimer.current = null
+  }
+  useEffect(() => cancelHighlightWork, [])
+  function focusEntry(id?: string) {
+    cancelHighlightWork()
+    setTema(id === 'familiar' || id === 'profesional' ? 'tercero' : id)
+    setHighlight(false)
+    frame.current = requestAnimationFrame(() => {
+      frame.current = null
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      document
+        .getElementById('inicio-formulario')
+        ?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' })
+      if (!reducedMotion) {
+        setHighlight(true)
+        highlightTimer.current = window.setTimeout(() => {
+          highlightTimer.current = null
+          setHighlight(false)
+        }, 1600)
+      }
+    })
+  }
+  const formHref = '/contratar/perfil' + (tema ? '?tema=' + tema : '')
   return (
     <>
-      <ScrollStory />
+      <ScrollStory formHref={formHref} highlight={highlight} />
       <section className="intents">
         <div className="wrap">
           <h2>¿En qué te podemos ayudar?</h2>
           <div className="tiles">
             {opciones.map(([label, id, Icon]) => (
-              <a key={id} href={'/contratar/perfil?tema=' + id}>
+              <button key={id} type="button" className="entry-link" onClick={() => focusEntry(id)}>
                 <span>
                   <Icon size={28} />
                 </span>
                 {label}
                 <ArrowUpRight size={20} />
-              </a>
+              </button>
             ))}
           </div>
         </div>
@@ -37,9 +70,9 @@ export default function Page() {
             <li>Revisá el cálculo y probá distintos escenarios.</li>
             <li>Prepará tu carpeta, imprimila o compartila.</li>
           </ol>
-          <a className="btn" href="/contratar/perfil">
+          <button className="btn" type="button" onClick={() => focusEntry()}>
             Revisar mi situación
-          </a>
+          </button>
         </div>
       </section>
       <section className="narrow stack" id="preguntas">

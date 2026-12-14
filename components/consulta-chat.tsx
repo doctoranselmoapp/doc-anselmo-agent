@@ -193,6 +193,16 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
       void stop()
     }
   }, [stop])
+  const completedAssistantId = status === 'ready' && messages.at(-1)?.role === 'assistant' ? messages.at(-1)?.id : ''
+  useEffect(() => {
+    if (!completedAssistantId) return
+    const question = [...messages].reverse().find((message) => message.role === 'user')
+    if (!question) return
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document
+      .getElementById('message-' + question.id)
+      ?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' })
+  }, [completedAssistantId, messages])
   const busy = preparing || status === 'submitted' || status === 'streaming'
   async function send() {
     const text = draft.trim()
@@ -225,22 +235,24 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
           <Image src="/images/avatar.webp" width={60} height={60} className="rounded-full" alt="" />
           <Heading>Hablá con Anselmo</Heading>
         </div>
-        <button
-          className="link"
-          disabled={busy}
-          onClick={() => {
-            setListeningToAudio(false)
-            setAudioVersion((current) => current + 1)
-            ultimo.current = ''
-            copiar('')
-            setMessages([])
-            escribir('')
-            fallo('')
-            clearError()
-          }}
-        >
-          Nueva conversación
-        </button>
+        {!!messages.length && (
+          <button
+            className="link"
+            disabled={busy}
+            onClick={() => {
+              setListeningToAudio(false)
+              setAudioVersion((current) => current + 1)
+              ultimo.current = ''
+              copiar('')
+              setMessages([])
+              escribir('')
+              fallo('')
+              clearError()
+            }}
+          >
+            Nueva conversación
+          </button>
+        )}
       </div>
       <p className="muted">
         {etiqueta(p)}
@@ -265,7 +277,7 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
           const text = textOfMessage(m)
           if (m.role === 'user')
             return (
-              <p className="notice pre" key={m.id}>
+              <p id={'message-' + m.id} className="user-message notice pre" key={m.id}>
                 {etiqueta(p)}
                 {text}
               </p>
