@@ -1,14 +1,6 @@
-import { limites } from '@/lib/plan'
-export function SiteFooter() {
-  return (
-    <footer>
-      <div className="wrap">
-        <strong>Dr Anselmo · Beta gratuita</strong>
-        <p>{limites} Es un asistente virtual independiente, sin afiliación oficial.</p>
-        <p className="muted">Medimos las visitas de forma anónima y sin cookies: nunca guardamos tus datos ni tu caso.</p>
-        <a href="/">Inicio</a> · <a href="/contratar/perfil">Revisar mi situación</a> ·{' '}
-        <a href="/consulta#chat">Chat</a> · <a href="/jubilacion">Guías</a>
-      </div>
-    </footer>
-  )
+export function SiteFooter(){
+ return <footer><div className="wrap between"><strong>Dr Anselmo</strong>
+ <a href="/jubilacion">Guías jubilatorias</a>
+ <a href="/pago/resultado">Recuperar acceso</a>
+ <a href="/terminos">Términos y condiciones</a></div></footer>
 }

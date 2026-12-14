@@ -1,15 +1,12 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { RetirementMap } from '../components/retirement-map'
 import { preparar } from '../lib/plan'
 import { ansesMapsUrl } from '../lib/anses-offices'
 
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
-test('agrupa las observaciones del caso en un desplegable importante', () => {
+test('conserva las observaciones del caso', () => {
   const plan = preparar({
     rol: 'tercero',
     sexo: 'mujer',
@@ -20,17 +17,12 @@ test('agrupa las observaciones del caso en un desplegable importante', () => {
     jurisdicciones: ['Buenos Aires', 'Córdoba'],
   })
   assert.equal(plan.r.advertencias.length, 3)
-  const html = renderToStaticMarkup(createElement(RetirementMap, { plan, confirmar: () => undefined }))
-  assert.match(html, /IMPORTANTE: 3 observaciones acerca de su caso/)
-  assert.match(html, /<details[^>]*class="warn important-observations"/)
 })
 
-test('el formulario compacta datos, muestra jurisdicciones como chips y ajusta el CTA para terceros', () => {
-  const form = source('../components/profile-form.tsx')
-  assert.match(form, /className="grid3 profile-basics"/)
-  assert.match(form, /className="selected-jurisdictions"/)
-  assert.match(form, /aria-label=\{'Eliminar ' \+ c\}/)
-  assert.match(form, /p\.rol === 'tercero' \? 'Ver el mapa jubilatorio' : 'Ver mi mapa jubilatorio'/)
+test('la contratación y la consulta no dependen de formularios', () => {
+  for(const path of ['app/page','app/contratar/page','components/consulta-chat','components/resultado-pago'])
+    assert.doesNotMatch(source('../'+path+'.tsx'), /<form\b|ProfileForm/)
+  assert.match(source('../app/page.tsx'), /href="\/contratar"/)
 })
 
 test('el chat alinea preguntas, vuelve a la pregunta respondida y oculta reinicio sin mensajes', () => {
@@ -39,19 +31,6 @@ test('el chat alinea preguntas, vuelve a la pregunta respondida y oculta reinici
   assert.match(chat, /window\.matchMedia\('\(prefers-reduced-motion: reduce\)'\)/)
   assert.match(chat, /scrollIntoView\(\{ behavior: reducedMotion \? 'auto' : 'smooth'/)
   assert.match(chat, /\{!!messages\.length && \(/)
-})
-
-test('la portada concentra las entradas en un CTA y conserva el modo tercero', () => {
-  const page = source('../app/page.tsx')
-  const story = source('../components/scroll-story.tsx')
-  assert.match(page, /^'use client'/)
-  assert.match(page, /id === 'familiar' \|\| id === 'profesional' \? 'tercero' : id/)
-  assert.match(page, /scrollIntoView\(\{ behavior: reducedMotion \? 'auto' : 'smooth'/)
-  assert.match(page, /className="entry-link"/)
-  assert.match(page, /cancelAnimationFrame/)
-  assert.match(page, /clearTimeout/)
-  assert.match(story, /id="inicio-formulario"/)
-  assert.match(story, /entry-cta.*highlight/)
 })
 
 test('el buscador de ANSES usa la dirección sin compartirla hasta abrir Maps y conserva la fuente oficial', () => {
@@ -63,14 +42,10 @@ test('el buscador de ANSES usa la dirección sin compartirla hasta abrir Maps y 
     ansesMapsUrl({ address: 'Av. Rivadavia 1000, CABA' }),
     'https://www.google.com/maps/search/?api=1&query=ANSES%20cerca%20de%20Av.%20Rivadavia%201000%2C%20CABA',
   )
-  const nearby = source('../components/anses-nearby.tsx')
   const offices = source('../lib/anses-offices.ts')
   const config = source('../next.config.mjs')
   const bridge = source('../agent/bridge.ts')
   const css = source('../app/globals.css')
-  assert.doesNotMatch(nearby, /navigator\.geolocation/)
-  assert.doesNotMatch(nearby, /nominatim|openstreetmap/i)
-  assert.match(nearby, /autoComplete="street-address"/)
 
   assert.match(offices, /https:\/\/www\.anses\.gob\.ar\/oficinas-atencion-al-publico/)
   assert.match(config, /geolocation=\(self\)/)

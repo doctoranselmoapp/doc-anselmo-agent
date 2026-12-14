@@ -22,11 +22,11 @@ export default function Image() {
       >
         <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, color: '#174e77' }}>Dr Anselmo</div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', fontSize: 30, color: '#405566', marginBottom: 18 }}>Revisá tus aportes en 2 minutos</div>
+          <div style={{ display: 'flex', fontSize: 30, color: '#405566', marginBottom: 18 }}>Revisemos tus aportes por chat</div>
           <div style={{ display: 'flex', fontSize: 62, fontWeight: 700, lineHeight: 1.12 }}>¿Ya me puedo jubilar?</div>
         </div>
         <div style={{ display: 'flex', fontSize: 28, color: '#405566' }}>
-          Orientación previsional independiente · Gratis · dr-anselmo.apps.grok.bot
+          Orientación previsional independiente · dr-anselmo.apps.grok.bot
         </div>
       </div>
     ),

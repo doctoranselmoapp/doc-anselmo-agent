@@ -36,8 +36,8 @@ export default function GuiasPage() {
         ))}
       </ul>
       <p>
-        <Link className="btn" href="/contratar/perfil">
-          Revisar mi situación gratis
+        <Link className="btn" href="/consulta">
+          Consultar por chat
         </Link>
       </p>
     </div>

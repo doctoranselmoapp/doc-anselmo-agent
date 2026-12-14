@@ -36,7 +36,7 @@ En un entorno público usá HTTPS, secretos estables del servidor y un proxy que
 
 ## Prueba funcional
 
-1. Verificá la portada, el formulario y un ejemplo en `/consulta`. Llegar a la carpeta no requiere IA.
+1. Verificá la portada, la contratación y una conversación de varios turnos en `/consulta`.
 2. Al enviar una pregunta comprobá GET de sesión, GET de bootstrap y POST de chat. Revisá el aviso de simulación o la telemetría del proveedor real. No copies tokens ni cookies.
 3. Comprobá que los límites se mantengan. Por instancia hay 4 POST por minuto y 3 solicitudes por ruta de sesión o bootstrap cada 5 minutos por clave de límite. El cupo de IA es 6 por día por clave y 24 arranques globales por minuto. Los contadores en memoria se reinician al reiniciar el proceso.
 4. Revisá los encabezados de seguridad, el tratamiento de 403, 429 y 503 y la impresión A4. No desactives las guardas para probar.
@@ -45,6 +45,6 @@ En un entorno público usá HTTPS, secretos estables del servidor y un proxy que
 ## Cobros con Mercado Pago
 
 - Precio y duración del acceso: `lib/pagos/config.ts` (`PRECIO_INFORME_ARS`, `PASE_DIAS`, `PASE_LLM_POR_DIA`).
-- Flujo: `/informe` o la carpeta → `POST /api/pagos/checkout` crea la preferencia → Checkout Pro → vuelve a `/pago/resultado?payment_id=…` → `POST /api/pagos/confirmar` consulta el pago en la API de Mercado Pago y deja la cookie firmada `anselmo_pase`.
+- Flujo: `/contratar` → `POST /api/pagos/checkout` crea la preferencia → Checkout Pro → vuelve a `/pago/resultado?payment_id=…` → `POST /api/pagos/confirmar` consulta el pago en la API de Mercado Pago y deja la cookie firmada `anselmo_pase`.
 - No hay base de datos: quien paga en otro dispositivo recupera el acceso con el número de operación en `/pago/resultado`.
 - Webhook: configurá en el panel de Mercado Pago `https://dr-anselmo.apps.grok.bot/api/pagos/webhook` (evento Pagos). Solo verifica y registra; el desbloqueo no depende de él.

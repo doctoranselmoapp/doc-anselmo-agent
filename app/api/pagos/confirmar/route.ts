@@ -12,8 +12,8 @@ const MENSAJES: Record<string, string> = {
   no_encontrado: 'No encontramos ese pago. Revisá el número de operación del comprobante de Mercado Pago.',
   pendiente: 'El pago todavía está pendiente. Cuando Mercado Pago lo apruebe, volvé a esta página.',
   no_aprobado: 'Ese pago no fue aprobado.',
-  otro_producto: 'Ese pago no corresponde al informe de Dr Anselmo.',
-  monto: 'El monto de ese pago no coincide con el precio del informe.',
+  otro_producto: 'Ese pago no corresponde a la asesoría de Dr Anselmo.',
+  monto: 'El monto de ese pago no coincide con el precio de la asesoría.',
   sin_fecha: 'No pudimos confirmar la fecha del pago.',
   vencido: 'El acceso de ese pago ya venció.',
 }

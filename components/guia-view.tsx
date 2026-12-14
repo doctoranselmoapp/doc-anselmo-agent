@@ -26,7 +26,7 @@ function Texto({ l }: { l: Linea }) {
 
 export function GuiaView({ guia }: { guia: Guia }) {
   const relacionadas = guia.relacionadas.flatMap((s) => GUIAS.find((g) => g.slug === s) ?? [])
-  const formHref = '/contratar/perfil?tema=' + guia.tema
+  const contratarHref = '/contratar'
   return (
     <article className="narrow stack guia">
       <TrackView evento="guia_vista" guia={guia.slug} />
@@ -36,8 +36,8 @@ export function GuiaView({ guia }: { guia: Guia }) {
       <h1>{guia.h1}</h1>
       <p>{guia.bajada}</p>
       <div className="actions">
-        <TrackLink className="btn" href={formHref} evento="cta_formulario" guia={guia.slug}>
-          Revisar mi situación gratis
+        <TrackLink className="btn" href={contratarHref} evento="cta_chat" guia={guia.slug}>
+          Contratar asesoría
           <ArrowRight />
         </TrackLink>
         <TrackLink className="btn outline" href="/consulta#chat" evento="cta_chat" guia={guia.slug}>
@@ -88,11 +88,10 @@ export function GuiaView({ guia }: { guia: Guia }) {
       <section className="panel stack">
         <h2>¿Y en tu caso?</h2>
         <p>
-          Contanos tu edad y tus aportes (podés dejar datos en blanco) y Anselmo te arma un mapa con lo que falta y los
-          próximos pasos. Es gratis y no te pide nombre, DNI ni CUIL.
+          Contame tu edad y tus aportes. Te ayudo a preparar el próximo paso.
         </p>
         <div className="actions">
-          <TrackLink className="btn" href={formHref} evento="cta_formulario" guia={guia.slug}>
+          <TrackLink className="btn" href={contratarHref} evento="cta_chat" guia={guia.slug}>
             Empezar ahora
             <ArrowRight />
           </TrackLink>

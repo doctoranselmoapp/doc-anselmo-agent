@@ -80,12 +80,6 @@ test('compartir por WhatsApp: mensaje genérico, con utm y sin datos del caso', 
   assert.match(html, /rel="noopener noreferrer"/)
 })
 
-test('el resultado ofrece compartir y registra la vista sin datos del caso', () => {
-  const mapa = source('../components/retirement-map.tsx')
-  assert.match(mapa, /<ShareWhatsApp origen="resultado" \/>/)
-  assert.match(mapa, /<TrackView evento="resultado_visto" \/>/)
-})
-
 test('la analítica solo acepta eventos conocidos y tokens simples', () => {
   assert.equal(normalizarEvento(null), null)
   assert.equal(normalizarEvento({ evento: 'otro' }), null)

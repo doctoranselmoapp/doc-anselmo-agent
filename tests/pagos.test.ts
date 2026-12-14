@@ -194,3 +194,9 @@ test('informe completo: opciones y plan paso a paso según el caso', () => {
   const cumple = preparar({ sexo: 'varon', edad: 66, aniosAportes: 32 })
   assert.ok(pasosDelPlan(cumple).some((e) => e.pasos.some((x) => /turno en ANSES/.test(x))))
 })
+
+test('la asesoría dura exactamente tres semanas', async () => {
+  const config = await import('../lib/pagos/config')
+  assert.equal(config.PASE_DIAS, 21)
+  assert.equal(config.PRECIO_INFORME_ARS, 9900)
+})
