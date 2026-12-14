@@ -2,7 +2,7 @@ import Image from 'next/image'
 import { ArrowRight, CircleCheck, FolderOpen, ShieldCheck, Check } from 'lucide-react'
 import { DemoSelector } from './demo-selector'
 
-export function ScrollStory() {
+export function ScrollStory({ formHref, highlight }: { formHref: string; highlight: boolean }) {
   return (
     <section className="wrap hero">
       <div className="intro">
@@ -19,7 +19,7 @@ export function ScrollStory() {
         </h1>
         <p>Revisamos tu edad, tus aportes y tu actividad. Te llevás un plan con los pasos que podés dar.</p>
         <div className="actions">
-          <a className="btn" href="/contratar/perfil">
+          <a id="inicio-formulario" className={`btn entry-cta${highlight ? ' highlight' : ''}`} href={formHref}>
             Revisar mi situación <ArrowRight size={22} />
           </a>
           <DemoSelector />

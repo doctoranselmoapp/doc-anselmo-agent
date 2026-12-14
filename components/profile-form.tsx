@@ -28,9 +28,10 @@ export function ProfileForm() {
     const tema = new URLSearchParams(location.search).get('tema')
     const original = cargarCaso()
     anterior(Object.keys(original).length > 0)
-    const cambia = (tema === 'familiar' || tema === 'profesional') && tema !== (original.rol ?? 'propio')
+    const rolTema = tema === 'familiar' || tema === 'profesional' || tema === 'tercero' ? 'tercero' : undefined
+    const cambia = !!rolTema && rolTema !== (original.rol ?? 'propio')
     const data: Perfil = cambia ? {} : original
-    if (tema === 'profesional' || tema === 'familiar') data.rol = tema
+    if (rolTema) data.rol = rolTema
     data.rol ??= 'propio'
     if (tema === 'aportes' || tema === 'especial' || tema === 'cajas')
       data.objetivos = [
@@ -137,7 +138,7 @@ export function ProfileForm() {
         Si no sabés un dato, dejalo en blanco.{' '}
         {propio
           ? 'Completá tu situación.'
-          : 'Completá los datos de ' + (p.rol === 'familiar' ? 'tu familiar.' : 'la persona que asesorás.')}
+          : 'Completá los datos de la persona por la que consultás.'}
       </p>
       {existente && paso === 1 && (
         <p className="notice">
@@ -176,7 +177,7 @@ export function ProfileForm() {
                 ))}
               </div>
             </fieldset>
-            <div className="grid2">
+            <div className="grid3 profile-basics">
               {field('edad', propio ? '¿Cuántos años tenés?' : '¿Cuántos años tiene?')}
               <label>
                 Sexo registrado
@@ -187,8 +188,8 @@ export function ProfileForm() {
                   <option value="x">X</option>
                 </select>
               </label>
+              {field('aniosAportes', 'Años de aportes aproximados')}
             </div>
-            {field('aniosAportes', 'Años de aportes aproximados')}
             <p className="muted">
               Podés usar coma para los decimales. Si hubo trabajos simultáneos, contá esos meses una sola vez.
             </p>
@@ -229,13 +230,29 @@ export function ProfileForm() {
             </fieldset>
             <p className="muted">Podés marcar varias. No sumamos los períodos por caja.</p>
             <details>
-              <summary>Jurisdicciones de los aportes {p.jurisdicciones?.join(', ')}</summary>
+              <summary>Agregar jurisdicciones de los aportes</summary>
               {PROVINCIAS.map((c) =>
                 check(c, c, !!p.jurisdicciones?.includes(c), () =>
                   set({ ...p, jurisdicciones: toggle(p.jurisdicciones, c) }),
                 ),
               )}
             </details>
+            {!!p.jurisdicciones?.length && (
+              <div className="selected-jurisdictions" aria-label="Jurisdicciones seleccionadas">
+                {p.jurisdicciones.map((c) => (
+                  <span className="chip" key={c}>
+                    {c}
+                    <button
+                      type="button"
+                      aria-label={'Eliminar ' + c}
+                      onClick={() => set({ ...p, jurisdicciones: p.jurisdicciones?.filter((x) => x !== c) })}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
             <label>
               Residencia actual
               <select value={p.provincia ?? ''} onChange={(e) => set({ ...p, provincia: e.target.value })}>
@@ -290,7 +307,7 @@ export function ProfileForm() {
           </button>
         )}
         <button className="btn" type="submit">
-          {paso === 3 ? 'Ver mi mapa jubilatorio' : 'Continuar'}
+          {paso === 3 ? (p.rol === 'tercero' ? 'Ver el mapa jubilatorio' : 'Ver mi mapa jubilatorio') : 'Continuar'}
           <ArrowRight />
         </button>
       </div>

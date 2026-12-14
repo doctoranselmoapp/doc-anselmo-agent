@@ -114,5 +114,5 @@ test('el chat conecta la transcripción con el cuadro de texto y bloquea el env�
 
 test('la política de permisos permite el micrófono solo en el propio sitio', () => {
   const config = read('../next.config.mjs')
-  assert.match(config, /Permissions-Policy', value: 'camera=\(\), microphone=\(self\), geolocation=\(\)'/)
+  assert.match(config, /Permissions-Policy', value: 'camera=\(\), microphone=\(self\), geolocation=\(self\)'/)
 })

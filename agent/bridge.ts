@@ -15,7 +15,7 @@ import { FUENTES } from '../lib/rules/data'
 
 type Estado = { perfil?: Perfil; omitidos?: string[]; pregunta?: string }
 const pasos = {
-  rol: '¿Para quién consultás? Escribí “para mí”, “familiar” o “profesional”. No mandes nombres, documentos ni claves.',
+  rol: '¿Para quién consultás? Escribí “para mí” o “para un tercero/familiar”. No mandes nombres, documentos ni claves.',
   edad: '¿Qué edad tiene la persona evaluada?',
   sexo: '¿Qué sexo tiene registrado? Mujer, varón o X.',
   aniosAportes: '¿Cuántos años de aportes tiene en total, sin contar meses simultáneos dos veces?',
@@ -110,10 +110,10 @@ async function turno(estado: Estado, text: string) {
     if (/^(no se|omitir)$/.test(t) && actual) omitidos.add(actual)
     else {
       const input = sanitizePerfil(extraerDatosDelTexto(text))
-      if (p.rol === 'profesional' && /soy (contador|gestor|abogado)/.test(t)) delete input.actividades
+      if (p.rol === 'tercero' && /soy (contador|gestor|abogado)/.test(t)) delete input.actividades
       if (/^(?:para mi|propio)$/.test(t)) input.rol = 'propio'
-      else if (/familiar|mi (madre|padre|mama|papa)/.test(t)) input.rol = 'familiar'
-      else if (/profesional|asesoro|cliente/.test(t) && !p.rol && !t.includes('caja')) input.rol = 'profesional'
+      else if (/familiar|mi (madre|padre|mama|papa)/.test(t)) input.rol = 'tercero'
+      else if (/profesional|asesoro|cliente/.test(t) && !p.rol && !t.includes('caja')) input.rol = 'tercero'
       if (t === 'x') input.sexo = 'x'
       if (actual === 'edad' || actual === 'aniosAportes' || actual === 'hijos') {
         const n = num(t.replace(/\s+anos?$/, ''), 0, 110)

@@ -5,6 +5,7 @@ import { anios } from '@/lib/rules/format'
 import type { Perfil } from '@/lib/profile'
 import { ScenarioComparison } from './scenario-comparison'
 import { SourceList } from './source-list'
+import { AnsesNearby } from './anses-nearby'
 
 function Indicador({ label, n, max }: { label: string; n?: number | null; max: number | null }) {
   return (
@@ -56,14 +57,7 @@ export function RetirementMap({ plan, confirmar }: { plan: Plan; confirmar: (p: 
         <h1>Tu mapa jubilatorio</h1>
         {!p.simulado && <a href="/contratar/perfil">Editar mis datos</a>}
       </div>
-      <p>
-        {p.rol === 'familiar'
-          ? 'Para tu familiar · '
-          : p.rol === 'profesional'
-            ? 'Para la persona que asesorás · '
-            : ''}
-        Régimen general · Ley 24.241
-      </p>
+      <p>Régimen general · Ley 24.241</p>
       <div className="panel stack">
         <h2>{r.resumen}</h2>
         <div className="grid2">
@@ -76,11 +70,14 @@ export function RetirementMap({ plan, confirmar }: { plan: Plan; confirmar: (p: 
           Antes de compensaciones y reconocimientos.
         </p>
         <p>{r.alcance}</p>
-        {r.advertencias.map((a) => (
-          <p key={a} className="warn">
-            {a}
-          </p>
-        ))}
+        {!!r.advertencias.length && (
+          <details className="warn important-observations">
+            <summary>
+              IMPORTANTE: {r.advertencias.length} observaciones acerca de su caso
+            </summary>
+            <Lista items={r.advertencias} />
+          </details>
+        )}
         <details>
           <summary>Cómo hicimos la cuenta</summary>
           <Lista items={plan.cuenta} />
@@ -117,15 +114,7 @@ export function RetirementMap({ plan, confirmar }: { plan: Plan; confirmar: (p: 
           </button>
         </div>
         <p role="status">{mensaje}</p>
-        {p.rol === 'familiar' && (
-          <details>
-            <summary>Resumen para tu familiar</summary>
-            <p>{plan.resumen}</p>
-            <button className="link" onClick={() => copiar(plan.resumen)}>
-              Copiar resumen
-            </button>
-          </details>
-        )}
+
         <h3>Datos declarados</h3>
         <p>{plan.datos}</p>
         <h3>Resultado del régimen general</h3>
@@ -168,17 +157,16 @@ export function RetirementMap({ plan, confirmar }: { plan: Plan; confirmar: (p: 
         )}
         <h3>Preguntas para ANSES, la caja o el profesional</h3>
         <Lista items={plan.preguntas} />
+        <AnsesNearby />
         <SourceList fuentes={plan.fuentes} />
-        {p.rol === 'profesional' && (
-          <details>
-            <summary>Detalle técnico para profesionales</summary>
-            <p>
-              Se toma el total declarado sin sumar cajas ni validar simultaneidad. No se prorratean servicios
-              especiales. Residencia y jurisdicciones se tratan por separado.
-            </p>
-            <p className="pre">{texto}</p>
-          </details>
-        )}
+        <details>
+          <summary>Detalle técnico para profesionales</summary>
+          <p>
+            Se toma el total declarado sin sumar cajas ni validar simultaneidad. No se prorratean servicios
+            especiales. Residencia y jurisdicciones se tratan por separado.
+          </p>
+          <p className="pre">{texto}</p>
+        </details>
         <p className="muted">{limites}</p>
       </article>
       <div className="print-only">

@@ -20,7 +20,7 @@ export const casos: Record<string, { titulo: string; perfil: Perfil }> = {
     titulo: 'Docencia en dos jurisdicciones',
     perfil: {
       simulado: true,
-      rol: 'familiar',
+      rol: 'tercero',
       edad: 58,
       sexo: 'mujer',
       aniosAportes: 26,
@@ -33,7 +33,7 @@ export const casos: Record<string, { titulo: string; perfil: Perfil }> = {
     titulo: 'Caja profesional y empleo en relación de dependencia',
     perfil: {
       simulado: true,
-      rol: 'profesional',
+      rol: 'tercero',
       edad: 65,
       sexo: 'varon',
       aniosAportes: 29,
