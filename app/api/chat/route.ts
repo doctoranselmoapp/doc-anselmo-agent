@@ -17,6 +17,8 @@ import { validateChatBootstrapToken } from '@/lib/chat-bootstrap'
 import { tryAcquireGlobalLlmSlot } from '@/lib/chat-llm-budget'
 import { isFollowUpTurn, parseChatMessages, textOfMessage } from '@/lib/chat-messages'
 import { checkFreeLlmDailyQuota } from '@/lib/chat-quota'
+import { PASE_LLM_POR_DIA } from '@/lib/pagos/config'
+import { leerPaseDeRequest } from '@/lib/pagos/pase'
 import { checkChatRateLimit, rateLimitKeyFromRequest } from '@/lib/chat-rate-limit'
 import { buildAbuseRefusal, isPromptAbuse } from '@/lib/chat-security'
 import { armarContexto, fragmento, mergeSources, resumirReglas } from '@/lib/consulta'
@@ -168,7 +170,11 @@ export async function POST(request: Request) {
   if (ctx.aclaracion) return streamPlainTextReply(etiqueta(perfil) + ctx.aclaracion, [], 'guard')
   const status = resolveLlmStatus()
   const chain = getModelChain()
-  const dailyQuotaOk = checkFreeLlmDailyQuota(rateKey).allowed
+  // Con pase pago (cookie firmada) el cupo diario se cuenta por pago y es más amplio.
+  const pase = leerPaseDeRequest(request)
+  const dailyQuotaOk = pase
+    ? checkFreeLlmDailyQuota('pase:' + pase.paymentId, Date.now(), PASE_LLM_POR_DIA).allowed
+    : checkFreeLlmDailyQuota(rateKey).allowed
   const globalLlmOk = tryAcquireGlobalLlmSlot()
   if (status.mode === 'demo' || chain.length === 0 || !dailyQuotaOk || !globalLlmOk) {
     const reason = !globalLlmOk

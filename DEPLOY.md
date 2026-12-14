@@ -30,6 +30,9 @@ En un entorno público usá HTTPS, secretos estables del servidor y un proxy que
 | GROQ_API_KEY, GROQ_BASE_URL | Secreto del servidor y URL opcional compatible. Predeterminada https://api.groq.com/openai/v1 |
 | GROQ_MODEL_ID, GROQ_FALLBACK_MODEL_ID | openai/gpt-oss-120b y openai/gpt-oss-20b |
 | NEBIUS_API_KEY, NEBIUS_MODEL_ID, NEBIUS_BASE_URL | Clave, modelo y URL opcional de Nebius Token Factory |
+| MP_ACCESS_TOKEN | Access Token de producción de Mercado Pago (Checkout Pro). Si falta, el botón de pago muestra "próximamente" y las rutas de pago devuelven 503. Nunca con prefijo NEXT_PUBLIC. |
+| MP_WEBHOOK_SECRET | Opcional. Clave secreta de Webhooks del panel de Mercado Pago; si existe, se valida la cabecera x-signature. |
+| ANSELMO_PAYMENTS_SECRET | Opcional, 32+ caracteres. Firma la cookie del pase pago. Si falta, se deriva del secreto de bootstrap; si cambia, los pases emitidos dejan de valer (se recuperan con el número de operación). |
 
 ## Prueba funcional
 
@@ -38,3 +41,10 @@ En un entorno público usá HTTPS, secretos estables del servidor y un proxy que
 3. Comprobá que los límites se mantengan. Por instancia hay 4 POST por minuto y 3 solicitudes por ruta de sesión o bootstrap cada 5 minutos por clave de límite. El cupo de IA es 6 por día por clave y 24 arranques globales por minuto. Los contadores en memoria se reinician al reiniciar el proceso.
 4. Revisá los encabezados de seguridad, el tratamiento de 403, 429 y 503 y la impresión A4. No desactives las guardas para probar.
 5. El adaptador Python es opcional e independiente. [Instrucciones y pasos externos pendientes](docs/FETCH.md).
+
+## Cobros con Mercado Pago
+
+- Precio y duración del acceso: `lib/pagos/config.ts` (`PRECIO_INFORME_ARS`, `PASE_DIAS`, `PASE_LLM_POR_DIA`).
+- Flujo: `/informe` o la carpeta → `POST /api/pagos/checkout` crea la preferencia → Checkout Pro → vuelve a `/pago/resultado?payment_id=…` → `POST /api/pagos/confirmar` consulta el pago en la API de Mercado Pago y deja la cookie firmada `anselmo_pase`.
+- No hay base de datos: quien paga en otro dispositivo recupera el acceso con el número de operación en `/pago/resultado`.
+- Webhook: configurá en el panel de Mercado Pago `https://dr-anselmo.apps.grok.bot/api/pagos/webhook` (evento Pagos). Solo verifica y registra; el desbloqueo no depende de él.
