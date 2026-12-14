@@ -7,6 +7,8 @@ import { ScenarioComparison } from './scenario-comparison'
 import { SourceList } from './source-list'
 import { AnsesNearby } from './anses-nearby'
 import { PlanCompleto } from './plan-completo'
+import { ShareWhatsApp } from './share-whatsapp'
+import { TrackView } from './track-view'
 
 function Indicador({ label, n, max }: { label: string; n?: number | null; max: number | null }) {
   return (
@@ -54,6 +56,7 @@ export function RetirementMap({ plan, confirmar }: { plan: Plan; confirmar: (p: 
   }
   return (
     <section className="stack">
+      <TrackView evento="resultado_visto" />
       <div className="between">
         <h1>Tu mapa jubilatorio</h1>
         {!p.simulado && <a href="/contratar/perfil">Editar mis datos</a>}
@@ -98,6 +101,7 @@ export function RetirementMap({ plan, confirmar }: { plan: Plan; confirmar: (p: 
           <MessageCircle />
           Preguntarle a Anselmo
         </a>
+        <ShareWhatsApp origen="resultado" />
       </div>
       {!p.simulado && <PlanCompleto compacto />}
       <article id="carpeta" className="panel stack">
