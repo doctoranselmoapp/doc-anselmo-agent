@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 // Límite simple en memoria por instancia (edge-safe en Workers si se replica el patrón).
 
 const WINDOW_MS = 60_000
-const MAX_CHAT_REQUESTS = 4
+const MAX_CHAT_REQUESTS = 15
 const BOOTSTRAP_WINDOW_MS = 5 * 60_000
 const MAX_BOOTSTRAP_REQUESTS = 3
 

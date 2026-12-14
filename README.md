@@ -1,4 +1,4 @@
-# Dr Anselmo · Beta gratuita
+# Dr Anselmo · Asesoría jubilatoria por chat
 
 ![tag:innovationlab](https://img.shields.io/badge/innovationlab-3D8BD3)
 ![tag:hackathon](https://img.shields.io/badge/hackathon-5F43F1)
@@ -17,7 +17,7 @@ corepack pnpm install --frozen-lockfile
 corepack pnpm dev
 ```
 
-Abrí [la portada local](http://localhost:3000). Podés elegir un ejemplo simulado, ir directo a `/contratar/perfil` o preguntar sin perfil en `/consulta#chat`. La ruta histórica `/contratar` redirige al formulario. Todo el recorrido web corre en el mismo Next.js.
+Abrí [la portada local](http://localhost:3000). Podés probar el chat en `/consulta` o contratar 21 días de asesoría en `/contratar`. Sin credenciales se muestran respuestas simuladas y el cobro queda deshabilitado.
 
 ```sh
 corepack pnpm typecheck

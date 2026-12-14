@@ -1,32 +1,27 @@
 import {
-  convertToModelMessages,
   createUIMessageStream,
   createUIMessageStreamResponse,
-  stepCountIs,
   streamText,
-  tool,
   type UIMessage,
-  type UIMessageChunk,
 } from 'ai'
 import { NextResponse } from 'next/server'
-import { z } from 'zod'
-import { ANSELMO_SYSTEM_PROMPT, requiereRespaldo, turnPromptAddendum } from '@/lib/anselmo-prompt'
+import { ANSELMO_SYSTEM_PROMPT, turnPromptAddendum } from '@/lib/anselmo-prompt'
 import { isAllowedPublicChatRequest, logChatGuardRejection, requestOrigin } from '@/lib/api-guard'
 import { readBrowserSessionId } from '@/lib/browser-session'
 import { validateChatBootstrapToken } from '@/lib/chat-bootstrap'
 import { tryAcquireGlobalLlmSlot } from '@/lib/chat-llm-budget'
 import { isFollowUpTurn, parseChatMessages, textOfMessage } from '@/lib/chat-messages'
 import { checkFreeLlmDailyQuota } from '@/lib/chat-quota'
+import { PASE_LLM_POR_DIA } from '@/lib/pagos/config'
+import { leerPaseDeRequest } from '@/lib/pagos/pase'
 import { checkChatRateLimit, rateLimitKeyFromRequest } from '@/lib/chat-rate-limit'
 import { buildAbuseRefusal, isPromptAbuse } from '@/lib/chat-security'
-import { armarContexto, fragmento, mergeSources, resumirReglas } from '@/lib/consulta'
-import { buildEmptyStreamFallback, buildSimulatedReply } from '@/lib/demo-reply'
+import { respuestaEnContexto, armarContexto } from '@/lib/consulta'
+import { proximaPregunta, cuentaBreve, buildSimulatedReply } from '@/lib/demo-reply'
 import { getKnowledgeSearcher } from '@/lib/knowledge'
-import { sourcesFromHits } from '@/lib/knowledge/search'
 import type { KnowledgeSource } from '@/lib/knowledge/types'
-import { getModelChain, resolveLlmStatus, type ResolvedModel } from '@/lib/llm/provider'
+import { getModelChain, resolveLlmStatus } from '@/lib/llm/provider'
 import { computeTokensPerSec, type ModelTelemetry } from '@/lib/llm/telemetry'
-import { desglose } from '@/lib/rules/scenarios'
 import { sanitizePerfil } from '@/lib/profile'
 import { etiqueta } from '@/lib/plan'
 
@@ -34,11 +29,11 @@ export const maxDuration = 60
 
 const MAX_MESSAGES = 60
 /** Historial que se manda al modelo (el free tier de Groq tiene tope de tokens por minuto). */
-const HISTORY_FOR_MODEL = 12
+const HISTORY_FOR_MODEL = 5
 
 const ERROR_GENERAL = 'Perdón, no pude responder ahora. Probá de nuevo en un momento.'
 const ERROR_LIMITE =
-  'Ahora hay muchas consultas y llegamos al límite del servicio de IA gratuito. Esperá un minuto y volvé a enviar tu pregunta.'
+  'Ahora hay muchas consultas y llegamos al límite del servicio. Esperá un minuto y volvé a enviar tu pregunta.'
 
 /** Metadata que viaja con cada mensaje del chat hacia el cliente. */
 export type AnselmoMessageMetadata = {
@@ -148,9 +143,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 })
   }
 
+  if (parsed.messages.at(-1)?.role !== 'user') return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 })
   const perfil = sanitizePerfil(body.perfil)
   const history = parsed.messages.slice(-HISTORY_FOR_MODEL)
-  const userTexts = history.filter((m) => m.role === 'user').map(textOf)
+  const userTexts = parsed.messages.flatMap((m, i, messages) =>
+    m.role === 'user' ? [respuestaEnContexto(textOf(m), messages[i - 1]?.role === 'assistant' ? textOf(messages[i - 1]) : '')] : [],
+  )
   const pregunta = userTexts.at(-1) ?? ''
   if (!pregunta) return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 })
 
@@ -165,87 +163,51 @@ export async function POST(request: Request) {
     })
   }
 
-  if (ctx.aclaracion) return streamPlainTextReply(etiqueta(perfil) + ctx.aclaracion, [], 'guard')
+  const anterior = history.at(-2)
+  const siguiente = proximaPregunta(ctx, anterior?.role === 'assistant' ? textOf(anterior) : '')
+  const ultimo = history.at(-1)!
+  // Solo una cifra interpretada en respuesta a una pregunta concreta evita el pedido.
+  if (anterior?.role === 'assistant' && /^\d{1,2}$/.test(textOf(ultimo)) && pregunta !== textOf(ultimo)) {
+    const cierre = ctx.aclaracion || siguiente
+    if (cierre) return streamPlainTextReply(etiqueta(perfil) + cierre, [], 'guard')
+  }
   const status = resolveLlmStatus()
   const chain = getModelChain()
-  const dailyQuotaOk = checkFreeLlmDailyQuota(rateKey).allowed
-  const globalLlmOk = tryAcquireGlobalLlmSlot()
-  if (status.mode === 'demo' || chain.length === 0 || !dailyQuotaOk || !globalLlmOk) {
-    const reason = !globalLlmOk
-      ? 'capacity'
-      : !dailyQuotaOk
-        ? 'daily_quota'
-        : status.mode === 'demo'
-          ? status.reason
-          : undefined
-    return simulatedResponse(buildSimulatedReply(ctx), ctx.fuentes, reason)
+  // Con pase pago (cookie firmada) el cupo diario se cuenta por pago y es más amplio.
+  const pase = leerPaseDeRequest(request)
+  if (status.mode === 'demo' || chain.length === 0)
+    return simulatedResponse(buildSimulatedReply(ctx), ctx.fuentes, status.mode === 'demo' ? status.reason : undefined)
+  const dailyQuotaOk = pase
+    ? checkFreeLlmDailyQuota('pase:' + pase.paymentId, Date.now(), PASE_LLM_POR_DIA).allowed
+    : checkFreeLlmDailyQuota(rateKey).allowed
+  const globalLlmOk = !dailyQuotaOk || tryAcquireGlobalLlmSlot()
+  if (!dailyQuotaOk || !globalLlmOk) {
+    const reason = dailyQuotaOk ? 'capacity' : 'daily_quota'
+    const aviso = !dailyQuotaOk
+      ? (pase ? 'Llegaste al límite diario de tu pase.' : 'Agotaste tus consultas gratis de hoy. Podés contratar la asesoría para seguir.')
+      : ''
+    return simulatedResponse([aviso, buildSimulatedReply(ctx)].filter(Boolean).join('\n\n'), ctx.fuentes, reason)
   }
 
-  const modelMessages = await convertToModelMessages(history)
-  const system =
-    ANSELMO_SYSTEM_PROMPT + '\n\n' + turnPromptAddendum(followUp) + '\n\n---\nCONTEXTO DE ESTA CONSULTA\n' + ctx.texto
-
-  const usedSources: KnowledgeSource[] = [...ctx.fuentes]
-  const tools = {
-    buscarConocimiento: tool({
-      description:
-        'Busca en la base de conocimiento previsional argentina (ANSES, regímenes especiales, cajas). Devuelve fragmentos con su fuente.',
-      inputSchema: z.object({ consulta: z.string().describe('Qué buscar, en español') }),
-      execute: async ({ consulta }) => {
-        const hits = searcher.search(
-          consulta,
-          { provincia: ctx.entrada.jurisdicciones?.[0], aplicaA: ctx.entrada.actividades },
-          3,
-        )
-        for (const s of sourcesFromHits(hits)) if (!usedSources.some((x) => x.url === s.url)) usedSources.push(s)
-        if (!hits.length)
-          return { resultados: [], nota: 'Sin resultados en la base. No inventes: indicá confirmar en ANSES.' }
-        return {
-          resultados: hits.map((h) => ({
-            titulo: h.titulo,
-            seccion: h.seccion,
-            texto: fragmento(h, pregunta).slice(0, 600),
-            fuentes: h.fuentes,
-          })),
-        }
-      },
-    }),
-    evaluarRequisitosGenerales: tool({
-      description:
-        'Motor de reglas determinístico del régimen general (Ley 24.241): edad, aportes, compensación, tareas de cuidado, moratoria vigente y PUAM.',
-      inputSchema: z.object({}),
-      execute: async () => {
-        const r = ctx.reglas
-        for (const s of r.fuentes) if (!usedSources.some((x) => x.url === s.url)) usedSources.push(s)
-        return { estado: r.estado, resumen: resumirReglas(r), fuentes: r.fuentes }
-      },
-    }),
-  }
-
-  type Attempt = { resolved: ResolvedModel; withTools: boolean }
-  const attempts: Attempt[] = [
-    { resolved: chain[0], withTools: true },
-    { resolved: chain[0], withTools: false },
-    ...chain.slice(1).map((resolved) => ({ resolved, withTools: false })),
-  ]
+  const modelMessages = history.map(m => ({
+    role: m.role as 'user' | 'assistant',
+    content: m === ultimo ? textOf(m) : textOf(m).slice(-500),
+  }))
+  const cuenta = cuentaBreve(ctx)
+  const system = [
+    ANSELMO_SYSTEM_PROMPT,
+    turnPromptAddendum(followUp),
+    ctx.aclaracion ? 'Hay una contradicción. Pedí aclararla: ' + ctx.aclaracion
+      : siguiente && 'Si aporta al caso, esta es una posible pregunta pendiente: ' + siguiente,
+    cuenta && 'La aplicación ya muestra esta cuenta. No la repitas: ' + cuenta,
+    ctx.texto,
+  ].filter(Boolean).join('\n\n')
 
   const stream = createUIMessageStream<AnselmoUIMessage>({
     execute: async ({ writer }) => {
-      const emitFallback = (text: string) => {
-        const id = 'fallback-reply'
-        const metadata: AnselmoMessageMetadata = { mode: 'llm', sources: mergeSources(usedSources) }
-        writer.write({ type: 'start', messageMetadata: metadata })
-        writer.write({ type: 'text-start', id })
-        writer.write({ type: 'text-delta', id, delta: text })
-        writer.write({ type: 'text-end', id })
-        writer.write({ type: 'finish', messageMetadata: metadata })
-      }
-
-      let lastError: unknown = null
-      let deliveredText = false
-      for (const attempt of attempts) {
-        if (isRateLimit(lastError) && attempt.resolved === attempts[0].resolved) continue // mismo modelo sin cupo: saltar
-        const { resolved } = attempt
+      const provincial = ctx.entrada.cajas?.includes('Provincial')
+      for (const resolved of chain) {
+        if (request.signal.aborted) return
         const startedAt = performance.now()
         let firstTokenAt: number | null = null
         let responseModel: string | undefined
@@ -265,97 +227,69 @@ export async function POST(request: Request) {
           } as ModelTelemetry
         }
 
-        const result = streamText({
-          model: resolved.model,
-          abortSignal: request.signal,
-          system,
-          messages: modelMessages,
-          maxOutputTokens: 1400,
-          // Sin reintentos largos: ante un 429 pasamos enseguida al siguiente intento (otro modelo tiene su propio cupo).
-          maxRetries: attempt === attempts[attempts.length - 1] ? 1 : 0,
-          temperature: 0.3,
-          providerOptions: resolved.providerOptions,
-          ...(attempt.withTools ? { tools, stopWhen: stepCountIs(4) } : {}),
-          onChunk: ({ chunk }) => {
-            if (firstTokenAt === null && (chunk.type === 'text-delta' || chunk.type === 'reasoning-delta'))
-              firstTokenAt = performance.now()
-          },
-          onError: ({ error }) => {
-            streamError = error
-          },
-        })
+        let respuesta = ''
+        try {
+          const result = streamText({
+            model: resolved.model,
+            abortSignal: request.signal,
+            system,
+            messages: modelMessages,
+            maxOutputTokens: 2048,
+            maxRetries: 0,
+            temperature: 0.3,
+            providerOptions: resolved.providerOptions,
+            onChunk: ({ chunk }) => {
+              if (firstTokenAt === null && (chunk.type === 'text-delta' || chunk.type === 'reasoning-delta'))
+                firstTokenAt = performance.now()
+            },
+            onError: ({ error }) => {
+              streamError = error
+            },
+          })
 
-        const ui = result.toUIMessageStream<AnselmoUIMessage>({
-          sendReasoning: false,
-          onError: (error) => {
-            streamError = streamError ?? error
-            return isRateLimit(error) ? ERROR_LIMITE : ERROR_GENERAL
-          },
-          messageMetadata: ({ part }) => {
-            if (part.type === 'start') return { mode: 'llm', sources: ctx.fuentes }
-            if (part.type === 'finish-step') {
-              if (part.response.modelId) responseModel = part.response.modelId
-              return undefined
-            }
-            if (part.type === 'finish') {
-              if (typeof part.totalUsage.outputTokens === 'number') completionTokens = part.totalUsage.outputTokens
-              return { mode: 'llm', telemetry: buildTelemetry(), sources: mergeSources(usedSources) }
-            }
-            return undefined
-          },
-        })
-
-        // Validar el texto completo antes de mostrarlo evita filtrar cuentas contradictorias entre deltas.
-        const reader = ui.getReader()
-        const buffered: UIMessageChunk[] = []
-        let attemptText = ''
-        while (true) {
-          const { value, done } = await reader.read()
-          if (done) break
-          if (value.type === 'error') {
-            streamError ??= value.errorText
-            break
+          for await (const delta of result.textStream) respuesta += delta
+          if (!streamError && respuesta.trim()) {
+            if (await result.finishReason !== 'stop') respuesta = ''
+            responseModel = (await result.response).modelId
+            completionTokens = (await result.usage).outputTokens ?? null
           }
-          if (value.type === 'text-delta') attemptText += value.delta
-          buffered.push(value)
+        } catch (error) {
+          streamError ??= error
         }
+        const limited = isRateLimit(streamError)
+        respuesta = respuesta.trim().replace(/avísame/gi, m => m.replace('í', 'i').replace('Í', 'I'))
+        const real = !streamError && /[\p{L}\p{N}]/u.test(respuesta) &&
+          !(provincial && /24\.?016/.test(respuesta))
+        const attempt = {
+          model: resolved.modelId,
+          elapsedMs: Math.round(performance.now() - startedAt),
+          outcome: request.signal.aborted ? 'aborted' : limited ? '429' : streamError ? 'error' : real ? 'ok' : 'invalid',
+        }
+        if (real) console.info('[chat]', attempt)
+        else console.error('[chat]', attempt)
         if (request.signal.aborted) return
-        if (attemptText.trim()) {
-          if (streamError || requiereRespaldo(attemptText)) {
-            emitFallback(buildEmptyStreamFallback(ctx))
-            return
-          }
-          const cuenta = ctx.reglas.aportesDeclarados !== null && (!followUp || /aport|falta|calcul/i.test(pregunta))
-          let prefijo =
-            etiqueta(perfil) +
-            (ctx.reglas.advertencias.filter((a) => a.includes('Revisión humana')).join('\n') + '\n\n') +
-            (cuenta ? '**Régimen general**\n\n' + desglose(ctx.reglas).join('\n\n') + '\n\n' : '')
-          for (const c of buffered) {
-            if (c.type === 'text-delta' && prefijo) {
-              c.delta = prefijo + c.delta
-              prefijo = ''
-            }
-            writer.write(c as never)
-          }
-          deliveredText = true
+        if (!real && resolved !== chain.at(-1)) continue
+        if (limited) {
+          writer.write({ type: 'error', errorText: ERROR_LIMITE })
           return
         }
-        reader.cancel().catch(() => {})
-        lastError = streamError
-        console.error(
-          '[anselmo] Falló el intento',
-          resolved.provider,
-          resolved.modelId,
-          attempt.withTools ? 'con herramientas' : 'sin herramientas',
-          isRateLimit(lastError) ? '(429)' : '',
-        )
-      }
-      if (!deliveredText) {
-        if (isRateLimit(lastError)) {
-          writer.write({ type: 'error', errorText: ERROR_LIMITE })
-        } else {
-          emitFallback(buildEmptyStreamFallback(ctx))
+
+        const metadata: AnselmoMessageMetadata = {
+          mode: real ? 'llm' : 'simulated',
+          sources: ctx.fuentes,
+          ...(real ? { telemetry: buildTelemetry() } : {}),
         }
+        const delta = real
+          ? etiqueta(perfil) + [cuenta, respuesta.trim()].filter(Boolean).join('\n\n')
+          : provincial
+            ? etiqueta(perfil) + 'No puedo confirmar los requisitos de tu régimen. Consultá en tu caja provincial qué servicios te reconoce.'
+            : etiqueta(perfil) + [cuenta, ctx.aclaracion || 'No pude confirmar ese punto. Consultá en ANSES o en tu caja cómo se aplica a tu caso.'].filter(Boolean).join('\n\n')
+        const id = 'reply'
+        writer.write({ type: 'start', messageMetadata: metadata })
+        writer.write({ type: 'text-start', id })
+        writer.write({ type: 'text-delta', id, delta })
+        writer.write({ type: 'text-end', id })
+        writer.write({ type: 'finish', messageMetadata: metadata })
         return
       }
     },

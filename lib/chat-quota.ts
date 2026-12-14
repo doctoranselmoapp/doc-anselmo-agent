@@ -12,7 +12,11 @@ export function resetChatQuotaForTests() {
   daily.clear()
 }
 
-export function checkFreeLlmDailyQuota(ipKey: string, now = Date.now()): { allowed: true } | { allowed: false } {
+export function checkFreeLlmDailyQuota(
+  ipKey: string,
+  now = Date.now(),
+  max = MAX_LLM_PER_IP_PER_DAY,
+): { allowed: true } | { allowed: false } {
   let bucket = daily.get(ipKey)
   if (!bucket || now - bucket.windowStart > DAY_MS) {
     bucket = { windowStart: now, count: 0 }
@@ -22,7 +26,7 @@ export function checkFreeLlmDailyQuota(ipKey: string, now = Date.now()): { allow
       if (first) daily.delete(first)
     }
   }
-  if (bucket.count >= MAX_LLM_PER_IP_PER_DAY) return { allowed: false }
+  if (bucket.count >= max) return { allowed: false }
   bucket.count += 1
   return { allowed: true }
 }

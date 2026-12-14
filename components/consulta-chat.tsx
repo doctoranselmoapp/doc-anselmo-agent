@@ -4,152 +4,36 @@ import Image from 'next/image'
 import { useChat } from '@ai-sdk/react'
 import { DefaultChatTransport } from 'ai'
 import type { AnselmoUIMessage } from '@/app/api/chat/route'
-import { ModelBadge } from './ModelBadge'
+import { PlanCompleto } from './plan-completo'
 import { Respuesta } from './markdown'
-import { RetirementMap } from './retirement-map'
 import { SourceList } from './source-list'
-import { DemoSelector } from './demo-selector'
 import { AudioInput } from './audio-input'
-import { preparar, etiqueta, type Plan } from '@/lib/plan'
-import { demoId } from '@/lib/demo-cases'
-import { SESSION_STORAGE_KEY, type Perfil } from '@/lib/profile'
-import { borrarCaso, cargarCaso, guardarCaso, leer } from '@/lib/storage'
+import { borrarCaso } from '@/lib/storage'
 import { aviso, invalidarToken, tokenChat } from '@/lib/chat-client'
 import { textOfMessage } from '@/lib/chat-messages'
 import { MAX_CHAT_INPUT_LENGTH } from '@/lib/audio-input'
 
-export function Consulta({ modelo }: { modelo: string }) {
-  const [plan, actualizar] = useState<Plan>()
-  const [temporal, temp] = useState(false)
-  const [borrado, informar] = useState('')
-  const [nuevo, iniciar] = useState(false)
-  const dialog = useRef<HTMLDialogElement>(null)
-  const [version, cambiar] = useState(0)
+const historyKey = 'anselmo:chat:v1'
+export function Consulta() {
+  const [initial, setInitial] = useState<AnselmoUIMessage[]>()
   useEffect(() => {
-    function abrir() {
-      const params = new URLSearchParams(location.search)
-      const id = demoId(params.get('ejemplo'))
-      actualizar(preparar(cargarCaso(id)))
-      temp(params.has('temporal'))
-      cambiar((v) => v + 1)
-    }
-    abrir()
-    function storage(e: StorageEvent) {
-      if (!e.key || e.key === 'anselmo:perfil:v1') abrir()
-    }
-    window.addEventListener('storage', storage)
-    return () => window.removeEventListener('storage', storage)
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(historyKey) || '[]')
+      setInitial(Array.isArray(saved) ? saved : [])
+    } catch { setInitial([]) }
   }, [])
-  useEffect(() => {
-    if (plan && location.hash === '#chat') document.getElementById('chat')?.focus()
-  }, [plan])
-  if (!plan)
-    return (
-      <div className="narrow" role="status">
-        Preparando la consulta…
-      </div>
-    )
-  const p = plan.p
-  const hayPerfil = Object.keys(p).length > 0
-  function confirmar(p: Perfil) {
-    if (!p.simulado) temp(!guardarCaso(p))
-    actualizar(preparar(p))
-    cambiar((v) => v + 1)
-  }
-  function borrar() {
-    dialog.current?.close()
-    if (p.simulado) {
-      location.replace('/consulta')
-      return
-    }
-    const ok = borrarCaso()
-    invalidarToken()
-    actualizar(preparar({}))
-    cambiar((v) => v + 1)
-    informar(
-      ok
-        ? 'Se borraron los datos y la conversación de este caso.'
-        : 'El navegador bloqueó el borrado. Revisá los datos del sitio en tu navegador.',
-    )
-    temp(false)
-    if (nuevo && ok) location.replace('/contratar/perfil')
-  }
-  return (
-    <div className="narrow stack consulta">
-      {p.simulado && (
-        <div className="between warn demo">
-          <strong>Caso simulado</strong>
-          <a href="/consulta">Volver a mi caso</a>
-        </div>
-      )}
-      {temporal && <p className="warn">El navegador no permite guardar cambios. Copiá la carpeta antes de salir.</p>}
-      {borrado && (
-        <p role="status" className="notice">
-          {borrado}
-        </p>
-      )}
-      {hayPerfil && <RetirementMap key={version} plan={plan} confirmar={confirmar} />}
-      <ConsultaChat key={'chat' + version} plan={plan} modelo={modelo} hayPerfil={hayPerfil} />
-      <div className="actions no-print">
-        <DemoSelector />
-        {!p.simulado && (
-          <button
-            className="btn outline"
-            onClick={() => {
-              iniciar(true)
-              dialog.current?.showModal()
-            }}
-          >
-            Empezar otro caso
-          </button>
-        )}
-        <button
-          className="link error"
-          onClick={() => {
-            iniciar(false)
-            dialog.current?.showModal()
-          }}
-        >
-          {p.simulado ? 'Descartar caso simulado' : 'Borrar mis datos'}
-        </button>
-      </div>
-      <dialog ref={dialog} aria-labelledby="confirmar">
-        <div className="stack">
-          <h2 id="confirmar">{nuevo ? '¿Empezar otro caso?' : '¿Borrar este caso?'}</h2>
-          <p>Se eliminarán los datos del caso y su conversación en esta pestaña. Esta acción no se puede deshacer.</p>
-          <div className="actions">
-            <button className="btn outline" onClick={() => dialog.current?.close()}>
-              Cancelar
-            </button>
-            <button className="btn" onClick={borrar}>
-              Confirmar borrado
-            </button>
-          </div>
-        </div>
-      </dialog>
-    </div>
-  )
+  return <div className="narrow consulta">{initial && <ConsultaChat initial={initial}/>}</div>
 }
 
-function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string; hayPerfil: boolean }) {
+function ConsultaChat({initial}: {initial: AnselmoUIMessage[]}) {
   const [draft, escribir] = useState('')
   const [preparing, prepararEnvio] = useState(false)
   const [failure, fallo] = useState('')
   const [copied, copiar] = useState('')
   const [listeningToAudio, setListeningToAudio] = useState(false)
   const [audioVersion, setAudioVersion] = useState(0)
-  const ultimo = useRef('')
   const lock = useRef(false)
   const activo = useRef(true)
-  const p = plan.p
-  const preguntas = [
-    plan.r.tareasDeCuidado
-      ? '¿Cómo acredito las tareas de cuidado?'
-      : plan.r.advertencias.length
-        ? '¿Qué tengo que confirmar con la caja?'
-        : '¿Cómo reviso los aportes?',
-    '¿Qué documentación hace falta?',
-  ]
   const transport = useMemo(
     () =>
       new DefaultChatTransport<AnselmoUIMessage>({
@@ -167,18 +51,16 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
           ...rest,
           body: {
             ...body,
-            messages: messages.slice(-60),
-            perfil: p,
-            sessionId: p.simulado ? null : leer(SESSION_STORAGE_KEY),
+            messages: messages.slice(-60).map(m => ({ id: m.id, role: m.role, content: textOfMessage(m) })),
           },
         }),
       }),
-    [p],
+    [],
   )
   const { messages, status, sendMessage, stop, setMessages, clearError } = useChat<AnselmoUIMessage>({
     transport,
+    messages: initial,
     onError: (err) => {
-      escribir((t) => t || ultimo.current)
       fallo(
         err.message.startsWith('No se pudo') || /límite|disponible|consultas/.test(err.message)
           ? err.message
@@ -216,7 +98,6 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
       if (!activo.current) return
       const last = messages.at(-1)
       if (last?.role === 'user') setMessages(messages.slice(0, -1))
-      ultimo.current = text
       escribir('')
       prepararEnvio(false)
       await sendMessage({ text }, { body: { chatToken } })
@@ -227,13 +108,19 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
       lock.current = false
     }
   }
-  const Heading = hayPerfil ? 'h2' : 'h1'
+  useEffect(() => {
+    if (status !== 'ready') return
+    try {
+      if(messages.length) sessionStorage.setItem(historyKey, JSON.stringify(messages.slice(-60)))
+      else sessionStorage.removeItem(historyKey)
+    } catch { /* La consulta también funciona en memoria. */ }
+  }, [messages, status])
   return (
-    <section id="chat" tabIndex={-1} className="stack panel">
+    <section id="chat" tabIndex={-1} className="stack">
       <div className="between">
         <div className="actions">
-          <Image src="/images/avatar.webp" width={60} height={60} className="rounded-full" alt="" />
-          <Heading>Hablá con Anselmo</Heading>
+          <Image unoptimized src="/images/dr-anselmo.png" style={{height:60, objectFit:"cover"}} width={60} height={60} className="rounded-full" alt="" />
+          <h1>Dr Anselmo</h1>
         </div>
         {!!messages.length && (
           <button
@@ -242,48 +129,31 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
             onClick={() => {
               setListeningToAudio(false)
               setAudioVersion((current) => current + 1)
-              ultimo.current = ''
               copiar('')
+              borrarCaso()
               setMessages([])
               escribir('')
               fallo('')
               clearError()
             }}
           >
-            Nueva conversación
+            Borrar conversación
           </button>
         )}
       </div>
-      <p className="muted">
-        {etiqueta(p)}
-        {modelo}
-      </p>
-      {!hayPerfil && (
-        <p>
-          Podés preguntar sin perfil o <a href="/contratar/perfil">completar el formulario</a> para ver tu mapa
-          jubilatorio.
-        </p>
-      )}
-      {hayPerfil && (
-        <details>
-          <summary>Cuenta del perfil original</summary>
-          {plan.cuenta.map((c) => (
-            <p key={c}>{c}</p>
-          ))}
-        </details>
-      )}
+      {!messages.length && <p>Hola, soy Anselmo. ¿Consultás por vos o por otra persona? Para empezar, contame qué edad tiene quien se quiere jubilar.</p>}
       <div role="log" aria-label="Mensajes" aria-live="polite" aria-busy={busy} className="stack">
         {messages.map((m) => {
           const text = textOfMessage(m)
           if (m.role === 'user')
             return (
               <p id={'message-' + m.id} className="user-message notice pre" key={m.id}>
-                {etiqueta(p)}
+
                 {text}
               </p>
             )
           const fuentes = m.metadata?.sources ?? []
-          const tele = m.metadata?.telemetry
+
           return (
             <article
               id={messages.at(-1) === m ? 'ultima' : undefined}
@@ -291,22 +161,15 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
               className="stack reply"
               key={m.id}
             >
-              {p.simulado && !text.includes('Caso simulado') && <strong>Caso simulado</strong>}
               <Respuesta text={text} />
               {!!fuentes.length && <SourceList fuentes={fuentes} />}
-              {tele && m.metadata?.mode === 'llm' && (
-                <details>
-                  <summary>Detalles técnicos de la IA</summary>
-                  <ModelBadge telemetry={tele} className="max-w-full" />
-                </details>
-              )}
               <div className="actions no-print">
                 <button
                   className="link"
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(
-                        (text.includes('Caso simulado') ? '' : etiqueta(p)) +
+
                           text +
                           '\n' +
                           fuentes.map((f) => f.url).join('\n'),
@@ -335,28 +198,10 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
         })}
       </div>
       {copied === 'error' && <p role="alert">No se pudo copiar.</p>}
-      {!messages.length && (
-        <div className="actions">
-          {preguntas.map((q) => (
-            <button
-              key={q}
-              className="btn outline compact"
-              disabled={busy || listeningToAudio}
-              onClick={() => {
-                escribir(q)
-                document.getElementById('pregunta')?.focus()
-              }}
-            >
-              {q}
-            </button>
-          ))}
-        </div>
-      )}
       <div role="status">
         {busy ? (
           <>
-            <p>Preparando la respuesta…</p>
-            {hayPerfil && <p className="notice">{plan.cuenta[0]}</p>}
+            <p>Estoy revisando tu consulta…</p>
           </>
         ) : (
           messages.at(-1)?.role === 'assistant' && <a href="#ultima">Leer la última respuesta</a>
@@ -367,21 +212,20 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
           {failure} {messages.at(-1)?.role === 'assistant' ? 'La respuesta puede estar incompleta.' : ''}
         </p>
       )}
-      <form
-        className="stack"
-        onSubmit={(e) => {
-          e.preventDefault()
-          void send()
-        }}
-      >
+      <div className="stack no-print">
         <label>
-          Escribí tu pregunta
+          Tu mensaje
           <textarea
             rows={3}
             maxLength={MAX_CHAT_INPUT_LENGTH}
             id="pregunta"
             value={draft}
             readOnly={listeningToAudio}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing || listeningToAudio) return
+              e.preventDefault()
+              if (!e.repeat) void send()
+            }}
             onChange={(e) => escribir(e.target.value)}
           />
         </label>
@@ -393,8 +237,7 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
           onListeningChange={setListeningToAudio}
         />
         <p className="muted">
-          Al enviar, el servidor procesa tu conversación y el perfil disponible. Si hay IA activa, también los procesa
-          su proveedor. No incluyas nombres, DNI, CUIL ni claves.
+          No incluyas nombres, DNI, CUIL ni claves.
         </p>
         <div className="actions">
           {failure && !draft && messages.some((m) => m.role === 'user') ? (
@@ -410,7 +253,7 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
               Recuperar pregunta
             </button>
           ) : null}
-          <button type="submit" className="btn" disabled={busy || listeningToAudio || !draft.trim()}>
+          <button onClick={send} className="btn" disabled={busy || listeningToAudio || !draft.trim()}>
             {failure ? 'Reintentar' : 'Enviar'}
           </button>
           {busy && !preparing && (
@@ -426,7 +269,8 @@ function ConsultaChat({ plan, modelo, hayPerfil }: { plan: Plan; modelo: string;
             </button>
           )}
         </div>
-      </form>
+      </div>
+      <PlanCompleto compacto/>
     </section>
   )
 }

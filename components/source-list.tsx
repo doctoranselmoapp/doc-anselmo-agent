@@ -6,7 +6,7 @@ export function SourceList({ fuentes }: { fuentes: KnowledgeSource[] }) {
   return (
     <details>
       <summary>Fuentes y vigencia ({fuentes.length})</summary>
-      <p className="muted">Las fechas corresponden a las fichas del corpus. No hay comprobación en vivo.</p>
+      <p className="muted">Las fechas indican cuándo revisamos cada fuente.</p>
       <ul>
         {fuentes.map((f) => {
           const url = safeHttpHref(f.url)

@@ -23,18 +23,7 @@ export function SiteHeader() {
           <DrAnselmoMark /> Dr Anselmo
         </Link>
         <nav aria-label="Principal">
-          {path === '/' ? (
-            <>
-              <a className="desktop" href="#como">
-                Cómo funciona
-              </a>
-              <a className="desktop" href="#preguntas">
-                Preguntas frecuentes
-              </a>
-            </>
-          ) : (
-            <span className="tag">Beta gratuita</span>
-          )}
+          <Link className="desktop" href="/jubilacion">Guías jubilatorias</Link>
           <button
             className="letter"
             aria-label="Letra grande"
@@ -48,9 +37,9 @@ export function SiteHeader() {
             A<span>A</span>
           </button>
           {path !== '/consulta' && (
-            <Link href="/consulta#chat" aria-label="Hablar con Anselmo" className="btn outline compact">
+            <Link href="/consulta#chat" aria-label="Abrir chat" className="btn outline compact">
               <MessageCircle size={21} />
-              Hablar con Anselmo
+              Abrir chat
             </Link>
           )}
         </nav>
