@@ -6,6 +6,7 @@ import type { Perfil } from '@/lib/profile'
 import { ScenarioComparison } from './scenario-comparison'
 import { SourceList } from './source-list'
 import { AnsesNearby } from './anses-nearby'
+import { PlanCompleto } from './plan-completo'
 
 function Indicador({ label, n, max }: { label: string; n?: number | null; max: number | null }) {
   return (
@@ -98,6 +99,7 @@ export function RetirementMap({ plan, confirmar }: { plan: Plan; confirmar: (p: 
           Preguntarle a Anselmo
         </a>
       </div>
+      {!p.simulado && <PlanCompleto compacto />}
       <article id="carpeta" className="panel stack">
         <h2>Mi carpeta previsional</h2>
         <p>
