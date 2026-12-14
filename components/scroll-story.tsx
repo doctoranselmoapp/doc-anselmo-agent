@@ -51,7 +51,7 @@ export function ScrollStory({ formHref, highlight }: { formHref: string; highlig
           <circle cx="66" cy="66" r="25" strokeWidth="3.5" />
         </svg>
         <div className="crop">
-          <Image src="/images/anselmo.webp" alt="" width={745} height={910} priority />
+          <Image src="/images/dr-anselmo.png" alt="" width={864} height={1152} priority />
         </div>
         <svg className="sprig" viewBox="0 0 110 190" fill="#528875">
           <path
