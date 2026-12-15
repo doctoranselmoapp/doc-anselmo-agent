@@ -8,6 +8,7 @@ import {
   REGIMEN_GENERAL,
   REGIMENES_ESPECIALES,
   type Fuente,
+  type RegimenEspecial,
 } from '@/lib/rules/data'
 
 export type EntradaReglas = {
@@ -57,6 +58,51 @@ function round1(n: number): number {
 
 function pesos(n: number): string {
   return '$ ' + n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
+/**
+ * Notas informativas de un régimen especial a partir de los campos opcionales (Ley 24.016, art. 3
+ * para docentes). Solo describen requisitos: no dictaminan elegibilidad, porque el perfil no
+ * registra los años al frente de alumnos ni la zona de la escuela.
+ */
+export function notasRegimenEspecial(r: RegimenEspecial): string[] {
+  const notas: string[] = []
+  const regla = r.regla
+  if (regla) {
+    notas.push(
+      'Según la Ley 24.016, art. 3: ' + regla.totales + ' años de servicios, de los cuales al menos ' +
+        regla.alFrenteDeAlumnos + ' (continuos o discontinuos) al frente de alumnos. Si estuvo menos de ' +
+        regla.alFrenteDeAlumnos + ' años al frente de alumnos, necesita ' + regla.totalesSiFrenteMenor + ' años de servicios.',
+    )
+    if (regla.prorrateo) {
+      notas.push(
+        'Si los servicios docentes no llegan a lo exigido, con un mínimo de 10 años, y se alternan con servicios de otra naturaleza, la ley prevé un prorrateo de antigüedad y edad según cada clase de servicios. El cálculo exacto lo hace ANSES.',
+      )
+    }
+    if (regla.acumulaServiciosDocentes) {
+      notas.push(
+        'Los servicios docentes provinciales, municipales o en la enseñanza privada, debidamente reconocidos, se acumulan si hay al menos 10 años de servicios docentes de los indicados en el art. 3.',
+      )
+    }
+  }
+  const cd = r.computoDiferencial
+  if (cd) {
+    notas.push(
+      'Los servicios en ' + cd.aplicaA.join(' o ') + ' se computan a razón de ' + cd.aniosComputables +
+        ' años por cada ' + cd.aniosEfectivos + ' de servicios efectivos.',
+    )
+  }
+  if (r.requiereRevisionHumana) {
+    if (r.id === 'docente') {
+      notas.push(
+        'Vigencia: según el Decreto 137/2005, el régimen de la Ley 24.016 se aplica a través del suplemento "Régimen Especial para Docentes", que toma los requisitos de edad y años de servicios del art. 3. Confirmá tu caso en ANSES o en la caja que corresponda.',
+      )
+    }
+    notas.push(
+      'El perfil no registra cuántos años fueron al frente de alumnos, así que esta cuenta no determina si cumplís el régimen: es orientativa y requiere revisión.',
+    )
+  }
+  return notas
 }
 
 export function evaluarRequisitosGenerales(entrada: EntradaReglas): ResultadoReglas {
@@ -164,16 +210,20 @@ export function evaluarRequisitosGenerales(entrada: EntradaReglas): ResultadoReg
   for (const r of REGIMENES_ESPECIALES) {
     if (!r.actividades.some(a => actividades.has(a))) continue
     const edadMin = sexo ? r.edad[sexo] : null
+    const notaBase =
+      'Los años tienen que ser en esa actividad. El motor no sabe cuántos de tus años de aportes corresponden a ella: confirmalo con tu certificación de servicios.'
+    const notasExtra = notasRegimenEspecial(r)
     regimenesEspeciales.push({
       id: r.id,
       nombre: r.nombre,
       requisitos: 'Edad: ' + r.edad.mujer + ' mujeres / ' + r.edad.varon + ' varones. ' + r.servicios + '.',
       edadMinima: edadMin,
       cumpleEdad: edadMin !== null && entrada.edad !== undefined ? entrada.edad >= edadMin : null,
-      nota:
-        'Los años tienen que ser en esa actividad. El motor no sabe cuántos de tus años de aportes corresponden a ella: confirmalo con tu certificación de servicios.',
-      fuente: FUENTES.actividadesEspeciales,
+      nota: [notaBase, ...notasExtra].join(' '),
+      fuente: r.regla && r.id === 'docente' ? FUENTES.docente : FUENTES.actividadesEspeciales,
     })
+    if (r.regla && r.id === 'docente') addFuente(FUENTES.docente)
+    if (r.requiereRevisionHumana && r.id === 'docente') addFuente(FUENTES.decreto137)
     addFuente(FUENTES.actividadesEspeciales)
   }
 
