@@ -11,7 +11,8 @@ fuentes:
   - https://www.arca.gob.ar/autonomos/documentos/Valores-autonomos-desde-noviembre-2026.pdf
   - https://arca.gob.ar/monotributo/categorias.asp
   - https://arca.gob.ar/monotributo/monotributo-social/que-es-y-quienes-pueden-acceder/
-verificado: 2026-12-12
+  - https://www.argentina.gob.ar/normativa/nacional/ley-26565-161802/texto
+verificado: 2026-12-15
 confianza: alta
 notas_vigencia: "Montos de autónomos vigentes desde el 15/11/2026; montos de monotributo vigentes desde el 1/08/2026 (se actualizan en febrero y agosto)."
 ---
@@ -39,6 +40,7 @@ Los mismos que el régimen general: 60 años las mujeres, 65 los varones y 30 a�
 ## Monotributistas: componente previsional
 - La cuota mensual del monotributo tiene tres partes: impuesto integrado, **aporte al SIPA** y obra social ([ARCA, categorías vigentes desde 1/08/2026](https://arca.gob.ar/monotributo/categorias.asp)).
 - Aporte SIPA desde el 1/08/2026: categoría A **$ 18.246,86**; D $ 24.286,58; G $ 41.141,46; K **$ 158.049,02** ([ARCA](https://arca.gob.ar/monotributo/categorias.asp)).
+- Por los períodos de monotributo, la ley da derecho a la **PBU** (y a invalidez o pensión calculadas sobre la PBU), **no** a la PC ni a la PAP ([Ley 26.565, art. 42](https://www.argentina.gob.ar/normativa/nacional/ley-26565-161802/texto)). Se aplica el haber mínimo garantizado ([art. 44](https://www.argentina.gob.ar/normativa/nacional/ley-26565-161802/texto)). Por eso, quien se jubila solo con años de monotributo suele cobrar el **haber mínimo** ($ 453.796,70 en diciembre de 2026, ficha montos-vigentes).
 - Cada mes pagado cuenta como un mes de aportes. El monto que se aporta es bajo, así que en general el haber queda cerca del mínimo. Para cobrar más hace falta aportar más (por ejemplo, como autónomo en una categoría alta). Esto es orientación, no un cálculo oficial.
 - No pagan el componente SIPA, entre otros, quienes ya aportan obligatoriamente a otro régimen previsional (por ejemplo, una caja profesional) y los menores de 18 ([ARCA, referencias de la tabla](https://arca.gob.ar/monotributo/categorias.asp)).
 

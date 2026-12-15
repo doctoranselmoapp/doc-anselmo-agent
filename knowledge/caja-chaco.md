@@ -7,7 +7,7 @@ provincias: [chaco]
 fuentes:
   - https://mapadelestado.chaco.gob.ar/files/documentacion/L.800.H.pdf
   - https://www.insssep.gob.ar/
-verificado: 2026-12-14
+verificado: 2026-12-15
 confianza: alta
 notas_vigencia: "Texto de la Ley 800-H publicado en el Mapa del Estado de Chaco (consulta 14/12/2026)."
 ---
@@ -16,8 +16,9 @@ notas_vigencia: "Texto de la Ley 800-H publicado en el Mapa del Estado de Chaco 
 
 ## Jubilación ordinaria
 - **60 años sin distinción de sexo**, **30 años de servicios con aportes** en uno o más regímenes de reciprocidad y **al menos 20 años de aportes al InSSSeP** ([Ley 800-H, art. 73](https://mapadelestado.chaco.gob.ar/files/documentacion/L.800.H.pdf)).
-- Si sobra edad o servicios, se compensa 1 año faltante por cada 2 sobrantes del otro requisito ([Ley 800-H](https://mapadelestado.chaco.gob.ar/files/documentacion/L.800.H.pdf)).
-- **Edad avanzada:** 70 años y 15 años de servicios ([Ley 800-H, art. 74](https://mapadelestado.chaco.gob.ar/files/documentacion/L.800.H.pdf)).
+- **Compensación (art. 66):** se compensa **1 año faltante por cada 2 años sobrantes** del otro requisito, también por meses y días. Vale en los dos sentidos: la edad que sobra cubre servicios que faltan y los servicios que sobran cubren edad que falta ([Ley 800-H, art. 66](https://mapadelestado.chaco.gob.ar/files/documentacion/L.800.H.pdf)).
+- Ejemplo simulado: varón de 61 años con 28 años de servicios. Le sobra 1 año de edad, que compensa solo **6 meses**; todavía le faltan 1,5 años de servicios, así que **no cumple**. Siguiendo en actividad, a los 62 con 29 años le sobran 2 de edad y compensan el año que falta. Un año de edad sobrante nunca cubre dos años de servicios.
+- **Edad avanzada:** 70 años y 15 años de servicios en reciprocidad, con al menos 5 años de servicios en los 8 anteriores al cese; de los 15, **10 con aportes al InSSSeP** ([Ley 800-H, art. 74](https://mapadelestado.chaco.gob.ar/files/documentacion/L.800.H.pdf)).
 
 ## Docentes (jubilación ordinaria docente móvil)
 - Con **más de 10 años al frente de grado**: **30 años de servicios docentes**, 15 con aportes al InSSSeP, **sin límite de edad** ([Ley 800-H, art. 122](https://mapadelestado.chaco.gob.ar/files/documentacion/L.800.H.pdf)).

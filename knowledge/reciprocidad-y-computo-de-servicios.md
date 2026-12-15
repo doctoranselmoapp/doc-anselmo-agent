@@ -7,7 +7,8 @@ provincias: [todas]
 fuentes:
   - https://www.caja-abogados.org.ar/wp-content/uploads/2023/01/REGIMEN-DE-RECIPROCIDAD-JUBILATORIA.pdf
   - https://www.argentina.gob.ar/servicio/tramitar-reconocimiento-de-servicios-en-anses
-verificado: 2026-12-12
+  - https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm
+verificado: 2026-12-15
 confianza: alta
 notas_vigencia: "Decreto-Ley 9316/46 y Resolución SSS 363/81. Revisar si la caja de tu provincia o profesión está adherida."
 ---
@@ -17,6 +18,10 @@ notas_vigencia: "Decreto-Ley 9316/46 y Resolución SSS 363/81. Revisar si la caj
 ## Qué es
 - Si trabajaste en varias cajas (ANSES, una provincia, una caja profesional), podés **sumar los años** para jubilarte ([Res. SSS 363/81](https://www.caja-abogados.org.ar/wp-content/uploads/2023/01/REGIMEN-DE-RECIPROCIDAD-JUBILATORIA.pdf)).
 - Una sola caja, la **otorgante**, te da la jubilación. Las demás le pagan su parte.
+
+## No existe una "caja privada"
+- Los años en **relación de dependencia en el sector privado**, como **autónomo** o como **monotributista** van al SIPA, que administra **ANSES** ([Ley 24.241, art. 2](https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm)). En reciprocidad, esos años son "años en ANSES".
+- Ejemplo simulado: varón de 63 con 12 años en la Caja de Santa Fe y 18 años privados (ANSES). Las dos cajas tienen 10 años o más, así que puede elegir la otorgante; lo habitual es la de más años (ANSES). Las dos piden 65 años a los varones, así que con prorrata la edad sigue siendo 65. Paso concreto: pedir la certificación de servicios en la Caja de Santa Fe y presentarla en la otorgante.
 
 ## Quién es la caja otorgante
 - Podés elegir entre las cajas donde tengas **al menos 10 años con aportes**. Si ninguna llega a 10, es la caja donde tengas más tiempo ([Res. 363/81, art. 3](https://www.caja-abogados.org.ar/wp-content/uploads/2023/01/REGIMEN-DE-RECIPROCIDAD-JUBILATORIA.pdf)).

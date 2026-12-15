@@ -6,7 +6,7 @@ aplica_a: [empleados-publicos-provinciales, docentes-provinciales, docente, poli
 provincias: [la-pampa]
 fuentes:
   - https://www.isslapampa.gob.ar/jubilacion-ordinaria/
-verificado: 2026-12-14
+verificado: 2026-12-15
 confianza: alta
 notas_vigencia: "Requisitos publicados por el ISS La Pampa (consulta 14/12/2026)."
 ---
@@ -17,6 +17,12 @@ notas_vigencia: "Requisitos publicados por el ISS La Pampa (consulta 14/12/2026)
 - **Edad mínima:** 60 años las mujeres y 65 los varones en el régimen civil; **55 años para ambos sexos** en el **régimen docente** y en el diferencial por tareas riesgosas ([ISS La Pampa](https://www.isslapampa.gob.ar/jubilacion-ordinaria/)).
 - **Puntos:** sumar **90 puntos las mujeres y 95 los varones**. Los puntos son la edad más los años de servicios con aportes en uno o más regímenes ([ISS La Pampa](https://www.isslapampa.gob.ar/jubilacion-ordinaria/)).
 - Hay que **cesar** en toda actividad en relación de dependencia (con excepciones como la docencia universitaria) ([ISS La Pampa](https://www.isslapampa.gob.ar/jubilacion-ordinaria/)).
+
+- Hay que cumplir **las dos condiciones a la vez**: la edad mínima **y** los puntos. Llegar a 55 años no alcanza si no se suman los puntos ([ISS La Pampa](https://www.isslapampa.gob.ar/jubilacion-ordinaria/)).
+- Ejemplo simulado: docente mujer de 52 años con 25 años de servicios: 77 puntos. A los 55, con 28 años de servicios, tendría 83 puntos y todavía no llega a 90. Siguiendo en actividad, llegaría a 90 puntos cerca de los 58 años y medio, con unos 31 años y medio de servicios.
+
+## Cuánto se cobra
+- **82%** del promedio actualizado de las remuneraciones de los **últimos 10 años**, más **1% por cada punto** que supere los 90 (mujeres) o 95 (varones) ([ISS La Pampa](https://www.isslapampa.gob.ar/jubilacion-ordinaria/)).
 
 ## Caja otorgante
 - El ISS otorga si tenés más años con aportes en el ISS que en otro organismo de reciprocidad ([ISS La Pampa](https://www.isslapampa.gob.ar/jubilacion-ordinaria/)).

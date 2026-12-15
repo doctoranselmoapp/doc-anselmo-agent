@@ -7,7 +7,7 @@ provincias: [todas]
 fuentes:
   - https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion
   - https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado
-verificado: 2026-12-12
+verificado: 2026-12-15
 confianza: alta
 notas_vigencia: "Vigente al 12/12/2026 según argentina.gob.ar (art. 22 bis Ley 24.241, incorporado por Decreto 475/2021). No se encontró norma que lo derogue."
 ---
@@ -29,6 +29,8 @@ Según [argentina.gob.ar](https://www.argentina.gob.ar/servicio/tramitar-el-reco
 - Mujer de 60 años o más, sin jubilación otorgada ni en trámite ([argentina.gob.ar](https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado)).
 - Documentación: DNI, partidas de nacimiento, CUD si hay hijo con discapacidad, sentencia de adopción si corresponde.
 - Revisar en Mi ANSES que los hijos estén cargados en "Datos personales y familiares".
+
+- Ejemplo simulado: una madre con **un hijo con discapacidad** por el que cobró la **AUH** 12 meses o más suma 1 (por hijo) + 1 (discapacidad) + 2 (AUH) = **4 años**, si es mujer de 60 o más sin jubilación otorgada ni en trámite.
 
 ## Combinación
 - Es compatible y se puede complementar con la **moratoria 24.476** ([argentina.gob.ar](https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado)).

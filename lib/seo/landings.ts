@@ -33,7 +33,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'docentes',
     docs: ['docentes'],
-    verificado: '2026-12-12',
+    verificado: '2026-12-15',
     tema: 'especial',
     nombreCorto: 'Docentes',
     h1: 'Jubilación docente: requisitos del régimen especial (82% móvil)',
@@ -106,7 +106,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'autonomos-monotributistas',
     docs: ['autonomos-y-monotributistas'],
-    verificado: '2026-12-12',
+    verificado: '2026-12-15',
     tema: 'aportes',
     nombreCorto: 'Autónomos y monotributistas',
     h1: 'Jubilación de autónomos y monotributistas: qué cuenta y qué no',
@@ -251,7 +251,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'mujeres-con-hijos',
     docs: ['tareas-de-cuidado'],
-    verificado: '2026-12-12',
+    verificado: '2026-12-15',
     tema: 'aportes',
     nombreCorto: 'Mujeres con hijos',
     h1: 'Años de aportes por tareas de cuidado: cuántos te reconocen por cada hijo',
@@ -387,7 +387,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'servicio-domestico',
     docs: ['casas-particulares'],
-    verificado: '2026-12-12',
+    verificado: '2026-12-15',
     tema: 'aportes',
     nombreCorto: 'Servicio doméstico',
     h1: 'Jubilación de trabajadoras y trabajadores de casas particulares',

@@ -9,7 +9,7 @@ fuentes:
   - https://www.argentina.gob.ar/normativa/nacional/decreto-137-2005-103976/texto
   - https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-docente-y-docente-de-frontera
   - https://servicios.infoleg.gob.ar/infolegInternet/anexos/155000-159999/157398/norma.htm
-verificado: 2026-12-12
+verificado: 2026-12-15
 confianza: alta
 notas_vigencia: "Ley 24.016 vigente (restituida por Decreto 137/2005) y Ley 26.508 vigente al 12/12/2026. Hay propuestas de reforma de regímenes especiales en estudio, sin ley aprobada a esa fecha. Docentes provinciales de provincias con caja propia se rigen por su caja (ver cajas-provinciales)."
 ---
@@ -31,6 +31,8 @@ notas_vigencia: "Ley 24.016 vigente (restituida por Decreto 137/2005) y Ley 26.5
 - **82% móvil** de la remuneración del cargo u horas que tenía al cese, o del cargo de mayor jerarquía que haya tenido al menos **24 meses** ([Ley 24.016, art. 4](https://www.argentina.gob.ar/normativa/nacional/ley-24016-415/texto)).
 - ANSES paga la diferencia entre el haber de la Ley 24.241 y el 82% como suplemento "Régimen Especial para Docentes" ([Decreto 137/2005, art. 2](https://www.argentina.gob.ar/normativa/nacional/decreto-137-2005-103976/texto)).
 - El porcentaje no sube aunque tengas más edad o años (art. 5).
+- El suplemento **no** completa hasta la jubilación mínima: completa la diferencia entre el haber de la Ley 24.241 y el **82%** del cargo ([Decreto 137/2005, art. 2](https://www.argentina.gob.ar/normativa/nacional/decreto-137-2005-103976/texto)).
+- El **bono extraordinario** (diciembre de 2026: hasta $ 70.000) es aparte. Lo cobran solo los haberes bajos y completa hasta "mínimo + $ 70.000". No es un tope ni parte del 82% (ficha montos-vigentes).
 
 ## Docentes de frontera
 - Escuelas de zonas de frontera (Decreto-Ley 19.524/72), nivel primario o preprimario, o enseñanza diferenciada: **sin límite de edad, con 25 años al frente directo de alumnos** ([ANSES](https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/actividades-especiales/jubilacion-docente-y-docente-de-frontera)).
@@ -50,6 +52,8 @@ notas_vigencia: "Ley 24.016 vigente (restituida por Decreto 137/2005) y Ley 26.5
 - Pedir certificación de servicios "al frente de alumnos" discriminada.
 
 ## Errores comunes
+- Ofrecer un trámite para "anticipar" la edad docente: la ley no lo prevé. La moratoria sirve para completar años de aportes, no para bajar la edad mínima.
+- Volver a preguntar si estuvo al frente de alumnos cuando la persona ya dijo que es maestra de grado o profesora con cursos a cargo: eso ya indica frente a alumnos. Lo que falta acreditar es la certificación.
 - No pedir que la certificación diga qué años fueron frente a alumnos.
 - Docentes con años en una provincia con caja propia y años en CABA o privados: hay que ver qué caja es la otorgante (ficha reciprocidad-y-computo-de-servicios).
 - Renunciar antes de tener los requisitos: el 82% exige cesar en el cargo, pero con los requisitos ya cumplidos.
