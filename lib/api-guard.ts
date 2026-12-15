@@ -60,11 +60,24 @@ export function isAllowedPublicChatRequest(request: Request, context = 'chat-api
   return false
 }
 
+/** Sec-Fetch-Site del navegador; no reemplaza la cuota por IP pero bloquea muchos clientes script. */
+function secFetchSiteAllowed(request: Request): boolean {
+  if (process.env.NODE_ENV !== 'production') return true
+  const site = request.headers.get('sec-fetch-site')?.trim().toLowerCase()
+  if (!site) return true
+  return site === 'same-origin'
+}
+
 /**
- * Escrituras desde el navegador (POST). Exige Origin o Referer permitidos; no confía en Sec-Fetch-Site sin ellos.
+ * Escrituras desde el navegador (POST). Exige Origin o Referer permitidos y, si el navegador envía
+ * Sec-Fetch-Site, que sea same-origin. Los límites de abuso del chat no deben depender solo de esto.
  */
 export function isAllowedStateChangingRequest(request: Request, context = 'state-changing'): boolean {
   if (process.env.NODE_ENV !== 'production' && process.env.ANSELMO_SKIP_ORIGIN_CHECK === '1') return true
+  if (!secFetchSiteAllowed(request)) {
+    logChatGuardRejection(request, context, 'rejected: sec-fetch-site not same-origin')
+    return false
+  }
   if (originOrRefererAllowed(request)) return true
   logChatGuardRejection(request, context, 'rejected: state-changing without matching origin or referer')
   return false

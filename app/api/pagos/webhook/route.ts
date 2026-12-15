@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server'
+import { rateLimitKeyFromRequest } from '@/lib/chat-rate-limit'
 import { pagosHabilitados } from '@/lib/pagos/config'
+import { permitirWebhookPago } from '@/lib/pagos/rate-limit'
+import { readWebhookPaymentCache, writeWebhookPaymentCache } from '@/lib/pagos/webhook-payment-cache'
 import { evaluarPago, obtenerPago, validarFirmaWebhook } from '@/lib/pagos/mercadopago'
 
 export const dynamic = 'force-dynamic'
@@ -13,6 +16,8 @@ export async function POST(request: Request) {
   if (!process.env.MP_ACCESS_TOKEN?.trim())
     return NextResponse.json({ error: 'pagos_no_configurados' }, { status: 503 })
   if (!pagosHabilitados()) return NextResponse.json({ ok: true, ignorado: true })
+  if (!permitirWebhookPago(rateLimitKeyFromRequest(request)))
+    return NextResponse.json({ error: 'Demasiados intentos. Probá en unos minutos.' }, { status: 429 })
 
   const url = new URL(request.url)
   let body: { type?: string; action?: string; data?: { id?: unknown } } = {}
@@ -35,16 +40,24 @@ export async function POST(request: Request) {
     if (!ok) return NextResponse.json({ error: 'firma inválida' }, { status: 401 })
   }
 
-  if (tipo !== 'payment' || !/^\d{1,20}$/.test(dataId))
-    return NextResponse.json({ ok: true, ignorado: true })
+  if (tipo !== 'payment') return NextResponse.json({ ok: true, ignorado: true })
+  if (!/^\d{1,20}$/.test(dataId))
+    return NextResponse.json({ error: 'id de pago inválido' }, { status: 400 })
+
   try {
-    const pago = await obtenerPago(dataId)
+    let fromCache = false
+    let pago = readWebhookPaymentCache(dataId)
+    if (pago === undefined) {
+      pago = await obtenerPago(dataId)
+      writeWebhookPaymentCache(dataId, pago)
+    } else fromCache = true
     const r = evaluarPago(pago)
     console.info('[pagos] webhook', {
       id: dataId,
       status: pago?.status ?? 'no_encontrado',
       habilita: r.ok,
       firma: secret ? 'verificada' : 'sin_secreto',
+      cache: fromCache ? 'hit' : 'miss',
     })
   } catch (e) {
     console.error('[pagos] webhook', e instanceof Error ? e.message : 'error')

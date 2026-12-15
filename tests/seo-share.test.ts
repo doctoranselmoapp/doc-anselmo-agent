@@ -26,10 +26,16 @@ test('hay una guía por cada régimen pedido y los slugs son únicos', () => {
   assert.deepEqual(GUIAS.map((g) => g.slug).sort(), [
     'autonomos-monotributistas',
     'docentes',
+    'docentes-cordoba-57',
+    'monotributo-cuanto-cobras',
+    'moratoria-24-476-por-edad',
     'moratoria-plan-de-pagos',
     'mujeres-con-hijos',
+    'puam-requisitos-monto',
+    'reciprocidad-caja-otorgante',
     'regimen-general',
     'servicio-domestico',
+    'tareas-cuidado-adopcion-discapacidad',
   ])
   assert.equal(new Set(GUIAS.map((g) => g.slug)).size, GUIAS.length)
 })
@@ -64,6 +70,8 @@ test('el sitemap lista la portada, el índice y todas las guías con URL absolut
   assert.ok(urls.includes(SITE_URL + '/'))
   assert.ok(urls.includes(SITE_URL + '/jubilacion'))
   for (const g of GUIAS) assert.ok(urls.includes(SITE_URL + '/jubilacion/' + g.slug))
+  assert.ok(urls.includes(SITE_URL + '/privacidad'))
+  assert.ok(urls.includes(SITE_URL + '/terminos'))
   const r = robots()
   assert.equal(r.sitemap, SITE_URL + '/sitemap.xml')
 })

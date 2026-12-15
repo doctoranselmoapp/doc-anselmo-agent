@@ -7,14 +7,14 @@ import { checkBootstrapRateLimit, rateLimitKeyFromRequest } from '@/lib/chat-rat
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
-  if (!isAllowedPublicChatRequest(request, 'GET /api/chat/session')) {
-    logChatGuardRejection(request, 'GET /api/chat/session', 'blocked before handler')
-    return NextResponse.json({ error: 'Solicitud inválida' }, { status: 403 })
-  }
   const ipKey = rateLimitKeyFromRequest(request)
   const rate = checkBootstrapRateLimit('session:' + ipKey)
   if (!rate.allowed) {
     return NextResponse.json({ error: 'Demasiadas solicitudes' }, { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } })
+  }
+  if (!isAllowedPublicChatRequest(request, 'GET /api/chat/session')) {
+    logChatGuardRejection(request, 'GET /api/chat/session', 'blocked before handler')
+    return NextResponse.json({ error: 'Solicitud inválida' }, { status: 403 })
   }
 
   let sid = readBrowserSessionId(request)

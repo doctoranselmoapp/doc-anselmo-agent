@@ -9,6 +9,11 @@ import { bootstrapSigningReady } from '@/lib/signing'
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
+  const ipKey = rateLimitKeyFromRequest(request)
+  const rate = checkBootstrapRateLimit(ipKey)
+  if (!rate.allowed) {
+    return NextResponse.json({ error: 'Demasiadas solicitudes' }, { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } })
+  }
   if (!isAllowedPublicChatRequest(request, 'GET /api/chat/bootstrap')) {
     logChatGuardRejection(request, 'GET /api/chat/bootstrap', 'blocked before handler')
     return NextResponse.json({ error: 'Solicitud inválida' }, { status: 403 })
@@ -19,11 +24,6 @@ export async function GET(request: Request) {
   let browserSessionId = readBrowserSessionId(request)
   const newSession = !browserSessionId
   if (!browserSessionId) browserSessionId = randomBytes(24).toString('base64url')
-  const ipKey = rateLimitKeyFromRequest(request)
-  const rate = checkBootstrapRateLimit(ipKey)
-  if (!rate.allowed) {
-    return NextResponse.json({ error: 'Demasiadas solicitudes' }, { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } })
-  }
   const origin = requestOrigin(request)
   const { token, expiresInSec } = issueChatBootstrapToken(origin, browserSessionId)
   const res = NextResponse.json({ token, expiresInSec })

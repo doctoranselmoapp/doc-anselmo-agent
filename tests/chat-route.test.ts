@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { isFollowUpTurn, parseChatMessages } from '../lib/chat-messages'
+import { isAllowedStateChangingRequest } from '../lib/api-guard'
+import { checkChatBurstLimits } from '../lib/chat-abuse-limits'
 import { checkChatRateLimit, resetRateLimitForTests } from '../lib/chat-rate-limit'
 import { buildAbuseRefusal, isPromptAbuse } from '../lib/chat-security'
 import { buildEmptyStreamFallback } from '../lib/demo-reply'
@@ -58,6 +60,38 @@ test('rate limit bloquea tras el tope', () => {
   const blocked = checkChatRateLimit(key, 2000)
   assert.equal(blocked.allowed, false)
   if (!blocked.allowed) assert.ok(blocked.retryAfterSec >= 1)
+})
+
+test('la ráfaga del chat se cuenta por IP aunque el Origin sea inválido', () => {
+  resetRateLimitForTests()
+  const req = new Request('https://evil.example/api/chat', {
+    method: 'POST',
+    headers: { origin: 'https://evil.example', 'cf-connecting-ip': '203.0.113.9' },
+  })
+  for (let i = 0; i < 15; i++) assert.equal(checkChatBurstLimits(req, 1_000 + i).allowed, true)
+  assert.equal(checkChatBurstLimits(req, 2_000).allowed, false)
+})
+
+test('sec-fetch-site cross-site rechaza escrituras en producción', () => {
+  const env = process.env.NODE_ENV
+  Reflect.set(process.env, 'NODE_ENV', 'production')
+  const cross = new Request('https://dr-anselmo.apps.grok.bot/api/chat', {
+    method: 'POST',
+    headers: {
+      origin: 'https://dr-anselmo.apps.grok.bot',
+      'sec-fetch-site': 'cross-site',
+    },
+  })
+  assert.equal(isAllowedStateChangingRequest(cross, 'test'), false)
+  const same = new Request('https://dr-anselmo.apps.grok.bot/api/chat', {
+    method: 'POST',
+    headers: {
+      origin: 'https://dr-anselmo.apps.grok.bot',
+      'sec-fetch-site': 'same-origin',
+    },
+  })
+  assert.equal(isAllowedStateChangingRequest(same, 'test'), true)
+  Reflect.set(process.env, 'NODE_ENV', env)
 })
 
 test('safeHttpHref solo permite http y https', () => {

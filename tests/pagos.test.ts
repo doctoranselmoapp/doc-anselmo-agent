@@ -14,6 +14,7 @@ import {
 import { PRODUCTION_APP_ORIGIN } from '../lib/api-guard'
 import { nuevaReferenciaCheckout } from '../lib/pagos/checkout-intent'
 import { resetPagoRateLimitForTests } from '../lib/pagos/rate-limit'
+import { resetWebhookPaymentCacheForTests } from '../lib/pagos/webhook-payment-cache'
 import { checkFreeLlmDailyQuota, resetChatQuotaForTests } from '../lib/chat-quota'
 import { opcionesParaCompletar, pasosDelPlan } from '../lib/informe'
 import { preparar } from '../lib/plan'
@@ -25,6 +26,7 @@ afterEach(() => {
   delete process.env.MP_WEBHOOK_SECRET
   delete process.env.ANSELMO_BOOTSTRAP_SECRET
   resetPagoRateLimitForTests()
+  resetWebhookPaymentCacheForTests()
 })
 
 const DIA = 86400_000
@@ -218,6 +220,18 @@ test('webhook: sin MP_WEBHOOK_SECRET consulta igual el pago en la API de MP', as
   )
   assert.equal(res.status, 200)
   assert.equal(llamadas, 1)
+  const cached = await POST(
+    new Request('http://localhost/api/pagos/webhook?data.id=42&type=payment', {
+      method: 'POST',
+      body: JSON.stringify({ type: 'payment', data: { id: '42' } }),
+    }),
+  )
+  assert.equal(cached.status, 200)
+  assert.equal(llamadas, 1)
+  const sinId = await POST(
+    new Request('http://localhost/api/pagos/webhook?type=payment', { method: 'POST', body: JSON.stringify({ type: 'payment' }) }),
+  )
+  assert.equal(sinId.status, 400)
   delete process.env.MP_ACCESS_TOKEN
   globalThis.fetch = realFetch
   const sinToken = await POST(

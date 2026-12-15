@@ -436,6 +436,352 @@ export const GUIAS: Guia[] = [
     ],
     relacionadas: ['regimen-general', 'moratoria-plan-de-pagos', 'mujeres-con-hijos'],
   },
+  {
+    slug: 'moratoria-24-476-por-edad',
+    docs: ['moratoria-ley-24476'],
+    verificado: '2026-12-12',
+    tema: 'aportes',
+    nombreCorto: 'Moratoria por edad',
+    h1: 'Moratoria 24.476: cuántos años podés incluir según tu edad y año de nacimiento',
+    metaTitle: 'Moratoria 24.476: años que cubre según tu edad',
+    description:
+      'Solo períodos entre 1955 y septiembre de 1993, desde los 18 años. Ejemplos por año de nacimiento y cómo combinarla con tareas de cuidado. Orientación, no cálculo ANSES.',
+    keywords: ['moratoria 24.476 años', 'cuántos años moratoria', 'moratoria por edad', 'comprar aportes 1993', 'moratoria nacimiento 1966'],
+    bajada:
+      'La moratoria no cubre cualquier hueco: el tope histórico es septiembre de 1993 y solo cuenta desde que cumplís 18. Esta guía traduce eso a ejemplos por edad; ANSES define el monto y la evaluación en el trámite.',
+    secciones: [
+      {
+        titulo: 'Regla fija de fechas',
+        items: [
+          L('Solo períodos entre el 1/1/1955 y el 30/9/1993, y desde los 18 años de edad.', 1, 3),
+          L('No se pueden incluir años posteriores a septiembre de 1993.', 1),
+          L('Quien ya tiene la edad para jubilarse (o para pensión por fallecimiento de un trabajador) pero no los 30 años de aportes, y pasa la evaluación socioeconómica de ANSES.', 1),
+        ],
+      },
+      {
+        titulo: 'Cuántos años caben según cuándo naciste',
+        items: [
+          L('Sirve sobre todo a personas nacidas antes de 1975: el último mes comprable es 9/1993.', 1),
+          L('Ejemplo simulado: nacida en 1966 → desde 1984 hasta 9/1993, como máximo unos 9 años y 9 meses.', 1),
+          L('Ejemplo simulado: nacida en 1975 → desde 1993 solo un tramo muy corto hasta 9/1993; quien nació después de 1975 en la práctica no tiene ventana en la moratoria 24.476.', 1),
+        ],
+      },
+      {
+        titulo: 'Cómo se paga y qué más suma',
+        items: [
+          L('De contado o en hasta 60 cuotas ajustadas por movilidad; las cuotas se descuentan del haber. A verificar el monto por período en el trámite.', 1),
+          L('Se puede combinar con el reconocimiento de aportes por tareas de cuidado (mujeres con hijos).', 6),
+        ],
+      },
+    ],
+    errores: [
+      'Esperar comprar años de los 2000 o 2010: el corte es septiembre de 1993.',
+      'Pedir la moratoria sin tener ya la edad de jubilación.',
+      'Asumir que entra sin la evaluación socioeconómica de ANSES.',
+    ],
+    faq: [
+      { q: '¿Cuántos años de moratoria puedo tener si nací en 1966?', a: 'Como máximo los meses entre cumplir 18 (1984) y 30/9/1993: unos 9 años y 9 meses, si calificás y pasás la evaluación. Es un ejemplo orientativo; ANSES confirma en el trámite.' },
+      { q: '¿La moratoria reemplaza los aportes por hijos?', a: 'No. Son vías distintas y se pueden complementar: primero tareas de cuidado y después moratoria para los años que falten.' },
+    ],
+    fuentes: [
+      { titulo: 'ANSES: moratorias previsionales', url: 'https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/moratorias-previsionales' },
+      { titulo: 'Resolución ANSES 152/2025', url: 'https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-152-2025-410302/texto' },
+      { titulo: 'Ley 24.476 (texto actualizado)', url: 'https://www.argentina.gob.ar/normativa/nacional/ley-24476-30341/actualizacion' },
+      { titulo: 'Resolución ANSES 76/2023', url: 'https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-76-2023-381881/texto' },
+      { titulo: 'Ley 27.705', url: 'https://www.argentina.gob.ar/normativa/nacional/ley-27705-380615/texto' },
+      { titulo: 'argentina.gob.ar: reconocimiento de aportes por tareas de cuidado', url: 'https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado' },
+    ],
+    relacionadas: ['moratoria-plan-de-pagos', 'mujeres-con-hijos', 'regimen-general'],
+  },
+  {
+    slug: 'tareas-cuidado-adopcion-discapacidad',
+    docs: ['tareas-de-cuidado'],
+    verificado: '2026-12-15',
+    tema: 'aportes',
+    nombreCorto: 'Hijos adoptados y discapacidad',
+    h1: 'Tareas de cuidado: años por hijo adoptado, con discapacidad y con AUH',
+    metaTitle: 'Aportes por hijo adoptado y discapacidad (cuidado)',
+    description:
+      'Cuántos años suma cada caso (hijo, adopción, discapacidad, AUH 12 meses) y qué papeles pedir antes de iniciar la jubilación. Solo mujeres de 60 o más.',
+    keywords: ['tareas de cuidado adopción', 'aportes hijo discapacidad', 'AUH años jubilación', 'Decreto 475/2021', 'reconocimiento aportes hijos'],
+    bajada:
+      'El reconocimiento por tareas de cuidado suma años distintos según cada hijo. Pedilo antes de otorgar la jubilación: después ANSES no lo abre. No es un trámite automático ni una garantía de los 30 años.',
+    secciones: [
+      {
+        titulo: 'Tabla de años por hijo',
+        items: [
+          L('1 año por cada hijo.', 1),
+          L('2 años por cada hijo adoptado.', 1),
+          L('1 año adicional por cada hijo con discapacidad.', 1),
+          L('2 años adicionales por hijo si cobraste la AUH al menos 12 meses.', 1),
+          L('También se reconocen las licencias y excedencias por maternidad que hayas usado.', 1),
+        ],
+      },
+      {
+        titulo: 'Ejemplo simulado (un hijo con discapacidad y AUH)',
+        items: [
+          L('Madre con un hijo con discapacidad por el que cobró la AUH 12 meses o más: 1 (hijo) + 1 (discapacidad) + 2 (AUH) = 4 años, si es mujer de 60 o más sin jubilación otorgada ni en trámite.', 1),
+        ],
+      },
+      {
+        titulo: 'Papeles y compatibilidad',
+        items: [
+          L('DNI, partidas de nacimiento, CUD si hay discapacidad y sentencia de adopción si corresponde.', 1),
+          L('Revisá en Mi ANSES que los hijos figuren en Datos personales y familiares.', 1),
+          L('Es compatible y complementaria con la moratoria de la Ley 24.476.', 1),
+        ],
+      },
+    ],
+    errores: [
+      'Iniciar la jubilación sin tramitar el reconocimiento: con jubilación otorgada ya no se puede pedir.',
+      'Suponer que aplica a varones: la página oficial está dirigida a mujeres.',
+      'No llevar CUD o sentencia de adopción y perder años que sí correspondían.',
+    ],
+    faq: [
+      { q: '¿Cuántos años da un hijo adoptado con discapacidad?', a: '2 años por adopción, más 1 adicional por discapacidad, y hasta 2 más si cobraste la AUH al menos 12 meses por ese hijo. Los plazos no se duplican mágicamente: cada regla suma lo que dice la norma.' },
+      { q: '¿Se suma con la moratoria?', a: 'Sí. Primero pedís tareas de cuidado y, si aún faltan años, evaluás la moratoria 24.476 con sus límites de fecha.' },
+    ],
+    fuentes: [
+      { titulo: 'Ley 24.241 (texto actualizado)', url: 'https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion' },
+      { titulo: 'argentina.gob.ar: reconocimiento de aportes por tareas de cuidado', url: 'https://www.argentina.gob.ar/servicio/tramitar-el-reconocimiento-de-aportes-por-tareas-de-cuidado' },
+    ],
+    relacionadas: ['mujeres-con-hijos', 'moratoria-24-476-por-edad', 'moratoria-plan-de-pagos'],
+  },
+  {
+    slug: 'docentes-cordoba-57',
+    docs: ['caja-cordoba'],
+    verificado: '2026-12-15',
+    tema: 'cajas',
+    nombreCorto: 'Docentes Córdoba',
+    h1: 'Jubilación docente en Córdoba: 57 años las mujeres (Ley 8024)',
+    metaTitle: 'Jubilación docente Córdoba: edad 57 y 25 años',
+    description:
+      'Requisitos de la Caja de Jubilaciones de Córdoba para docentes provinciales: edad, años al frente de alumnos, prorrateo con ANSES y trámite en la Caja.',
+    keywords: ['jubilación docente Córdoba', 'caja jubilaciones Córdoba', 'Ley 8024 docente', '57 años docente mujer', 'prorrateo docente Córdoba'],
+    bajada:
+      'Las docentes mujeres de la provincia se jubilan a los 57 si cumplen los años de servicio en la Caja de Córdoba, no a los 60 del régimen general. Si también aportaste a ANSES, la edad se prorratea.',
+    secciones: [
+      {
+        titulo: 'Requisitos docentes (Ley 8024, art. 19)',
+        items: [
+          L('60 años los varones y 57 las mujeres.', 1),
+          L('25 años de servicios, al menos 10 al frente de alumnos.', 1),
+          L('Con menos de 10 años al frente de alumnos se piden 30 años de servicios docentes.', 1),
+          L('Personal docente provincial y de institutos privados adscriptos que aportan a la Caja.', 1),
+        ],
+      },
+      {
+        titulo: 'Si también tenés años en ANSES u otra caja',
+        items: [
+          L('La edad se aumenta o disminuye en proporción al tiempo en cada régimen (art. 20).', 1),
+          L('Ejemplo simulado: docente mujer con 20 años docentes en la Caja (10+ al frente) y 10 en comercio por ANSES: la edad queda cerca de 58, no 60 ni 57 a secas. La Caja hace el cálculo.', 1),
+          L('Los años de otras cajas se suman por reciprocidad; pedí reconocimiento de servicios en ANSES y presentalo en la Caja.', 1),
+        ],
+      },
+      {
+        titulo: 'Haber y trámite',
+        items: [
+          L('82% del promedio actualizado de las últimas 120 remuneraciones con aportes a la Caja, menos el aporte personal (art. 46).', 1),
+          L('El trámite se inicia en la Caja de Jubilaciones de Córdoba.', 2),
+        ],
+      },
+    ],
+    errores: [
+      'Aplicar la edad general de 60 a una docente cordobesa: la mujer docente es 57.',
+      'Iniciar solo en ANSES sin mirar si la Caja provincial es la otorgante.',
+      'No certificar qué años fueron al frente de alumnos.',
+    ],
+    faq: [
+      { q: '¿A qué edad se jubila una docente mujer en Córdoba?', a: '57 años con 25 años de servicios y al menos 10 al frente de alumnos, según la Ley 8024. Si hubo menos de 10 al frente, se piden 30 años docentes.' },
+      { q: '¿Y si trabajé también en el privado por ANSES?', a: 'Se prorratea la edad y los años se suman por reciprocidad. Tramitás en la Caja con las certificaciones de ANSES.' },
+    ],
+    fuentes: [
+      { titulo: 'Ley 8024 Córdoba (texto actualizado)', url: 'https://www.argentina.gob.ar/normativa/provincial/ley-8024-123456789-0abc-defg-420-8002ovorpyel/actualizacion' },
+      { titulo: 'Caja de Jubilaciones de Córdoba: jubilación ordinaria', url: 'https://cajajubilaciones.cba.gov.ar/tramite/jubilacion-ordinaria/' },
+    ],
+    relacionadas: ['docentes', 'reciprocidad-caja-otorgante', 'regimen-general'],
+  },
+  {
+    slug: 'reciprocidad-caja-otorgante',
+    docs: ['reciprocidad-y-computo-de-servicios'],
+    verificado: '2026-12-15',
+    tema: 'cajas',
+    nombreCorto: 'Reciprocidad',
+    h1: 'Reciprocidad: qué caja te jubila cuando aportaste a ANSES y a una provincia',
+    metaTitle: 'Reciprocidad jubilatoria: qué caja otorga',
+    description:
+      'Cómo elegir la caja otorgante (10 años de aportes), prorrateo de edad, haber proporcional y qué pasa con años de monotributo o relación de dependencia.',
+    keywords: ['reciprocidad jubilación', 'caja otorgante ANSES', 'sumar años cajas', 'Decreto 9316 reciprocidad', 'jubilación provincia y nación'],
+    bajada:
+      'Si mezclaste ANSES, una caja provincial o una profesional, los años se pueden sumar, pero una sola caja otorga el beneficio. Elegir mal el inicio del trámite puede demorar meses.',
+    secciones: [
+      {
+        titulo: 'Qué es la reciprocidad',
+        items: [
+          L('Podés sumar años de distintas cajas adheridas para llegar a los requisitos.', 1),
+          L('Una sola caja otorgante paga la jubilación; las demás le pagan su parte proporcional.', 1),
+        ],
+      },
+      {
+        titulo: 'Quién es la caja otorgante',
+        items: [
+          L('Podés elegir entre cajas donde tengas al menos 10 años con aportes; si ninguna llega a 10, la de mayor tiempo.', 1),
+          L('La regla práctica de argentina.gob.ar: tramitar en la caja donde tenés más años de aportes.', 2),
+          L('Los años en relación de dependencia privada, autónomo o monotributo van al SIPA (ANSES); en reciprocidad son años en ANSES.', 3),
+        ],
+      },
+      {
+        titulo: 'Edad y haber',
+        items: [
+          L('La edad se calcula en proporción a los años en cada caja.', 1),
+          L('Ejemplo simulado: 15 años en caja que pide 60 y 15 en otra que pide 65 → edad proporcional 62,5 años.', 1),
+          L('Cada caja paga en proporción al tiempo trabajado en ella.', 1),
+        ],
+      },
+      {
+        titulo: 'Pasos',
+        items: [
+          L('Pedir certificación de servicios en cada caja donde aportaste.', 1),
+          L('Elegir la otorgante e iniciar el trámite allí con todas las certificaciones.', 1),
+        ],
+      },
+    ],
+    errores: [
+      'Iniciar en ANSES cuando la provincia tiene más años (o al revés) sin comparar haber y edad prorrateada.',
+      'Creer que existe una "caja privada" aparte de ANSES para empleados en blanco.',
+      'Olvidar que alguna caja profesional puede no estar adherida: A verificar con cada caja.',
+    ],
+    faq: [
+      { q: '¿Dónde tramito si tengo años en Santa Fe y en ANSES?', a: 'Donde tengas al menos 10 años podés elegir otorgante; si ambas superan 10, suele ser la de más tiempo. Certificás en una y presentás en la otorgante.' },
+      { q: '¿Cuentan los años de monotributo?', a: 'Sí, como años en ANSES dentro del sistema de reciprocidad.' },
+    ],
+    fuentes: [
+      { titulo: 'Régimen de reciprocidad jubilatoria (Res. SSS 363/81)', url: 'https://www.caja-abogados.org.ar/wp-content/uploads/2023/01/REGIMEN-DE-RECIPROCIDAD-JUBILATORIA.pdf' },
+      { titulo: 'argentina.gob.ar: reconocimiento de servicios en ANSES', url: 'https://www.argentina.gob.ar/servicio/tramitar-reconocimiento-de-servicios-en-anses' },
+      { titulo: 'Ley 24.241 (texto actualizado), InfoLEG', url: 'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm' },
+    ],
+    relacionadas: ['regimen-general', 'docentes-cordoba-57', 'autonomos-monotributistas'],
+  },
+  {
+    slug: 'monotributo-cuanto-cobras',
+    docs: ['autonomos-y-monotributistas'],
+    verificado: '2026-12-15',
+    tema: 'aportes',
+    nombreCorto: 'Monotributo y haber',
+    h1: 'Jubilación con monotributo: qué parte del haber te reconoce la ley',
+    metaTitle: 'Jubilación monotributo: qué cobrás (PBU y mínimo)',
+    description:
+      'Por qué años solo de monotributo suelen dar el haber mínimo garantizado, sin PC ni PAP, y qué cambia si también aportaste como autónomo o en relación de dependencia.',
+    keywords: ['cuánto cobra monotributista jubilado', 'jubilación monotributo haber mínimo', 'Ley 26.565 PBU', 'monotributo jubilación ANSES', 'solo monotributo jubilación'],
+    bajada:
+      'Cada mes pagado de monotributo cuenta como aporte, pero la ley limita cómo se arma el haber si todos tus años son monotributo. No hay una cifra única: depende de PBU, mínimo vigente y si hubo otros regímenes.',
+    secciones: [
+      {
+        titulo: 'Requisitos (iguales al régimen general)',
+        items: [
+          L('60 años las mujeres, 65 los varones y 30 años de aportes.', 1),
+          L('Compensación de edad: 2 años de más por cada año de aportes que falte.', 1),
+        ],
+      },
+      {
+        titulo: 'Qué haber arma el monotributo solo',
+        items: [
+          L('Por períodos de monotributo la ley da derecho a la PBU (y prestaciones calculadas sobre la PBU), no a la PC ni a la PAP.', 6),
+          L('Se aplica el haber mínimo garantizado; quien se jubila solo con años de monotributo suele cobrar cerca del haber mínimo vigente del mes.', 6),
+          L('El componente previsional del monotributo es bajo: cada mes pagado cuenta, pero no construye PC/PAP como un autónomo en categoría alta.', 4),
+        ],
+      },
+      {
+        titulo: 'Cómo mejorar el haber',
+        items: [
+          L('Aportar también como autónomo en categorías más altas aumenta el promedio que usa PC y PAP (orientación, no cálculo oficial).', 1),
+          L('Revisá en SICAM (ARCA) que no falten meses impagos.', 1),
+        ],
+      },
+    ],
+    errores: [
+      'Esperar un haber alto con 30 años solo en categoría A de monotributo.',
+      'Contar dos veces meses en los que fuiste empleado y monotributista a la vez.',
+      'No regularizar deudas de autónomo antes del trámite cuando ANSES indica plan de facilidades.',
+    ],
+    faq: [
+      { q: '¿Los monotributistas cobran el mínimo?', a: 'En general, si todos los años son monotributo, el haber queda cerca del mínimo garantizado porque no hay PC ni PAP. ANSES liquida con la PBU del mes.' },
+      { q: '¿Puedo sumar años de empleo en blanco?', a: 'Sí. Esos años sí aportan PC y PAP y cambian el resultado frente a solo monotributo.' },
+    ],
+    fuentes: [
+      { titulo: 'ANSES: monotributistas y autónomos', url: 'https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/monotributistas-y-autonomos' },
+      { titulo: 'Ley 24.241 (texto actualizado), InfoLEG', url: 'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm' },
+      { titulo: 'ARCA: categorías y aportes de autónomos 2026', url: 'https://www.arca.gob.ar/autonomos/categorias-y-aportes/2026.asp' },
+      { titulo: 'ARCA: valores autónomos desde noviembre de 2026', url: 'https://www.arca.gob.ar/autonomos/documentos/Valores-autonomos-desde-noviembre-2026.pdf' },
+      { titulo: 'ARCA: categorías del monotributo', url: 'https://arca.gob.ar/monotributo/categorias.asp' },
+      { titulo: 'Ley 26.565 (monotributo y SIPA)', url: 'https://www.argentina.gob.ar/normativa/nacional/ley-26565-161802/texto' },
+    ],
+    relacionadas: ['autonomos-monotributistas', 'regimen-general', 'reciprocidad-caja-otorgante'],
+  },
+  {
+    slug: 'puam-requisitos-monto',
+    docs: ['puam'],
+    verificado: '2026-12-12',
+    tema: 'aportes',
+    nombreCorto: 'PUAM 2026',
+    h1: 'PUAM 2026: requisitos, monto y diferencia con la jubilación',
+    metaTitle: 'PUAM 2026: requisitos y cuánto paga (80% mínimo)',
+    description:
+      'Pensión Universal para el Adulto Mayor desde los 65 sin otra jubilación. Residencia, evaluación socioeconómica, incompatibilidad con trabajar y vínculo con moratoria.',
+    keywords: ['PUAM 2026', 'requisitos PUAM', 'monto PUAM diciembre 2026', 'pensión adulto mayor', 'PUAM vs moratoria'],
+    bajada:
+      'La PUAM es para quien cumplió 65 y no tiene derecho a jubilación ni pensión. Paga el 80% del haber mínimo del mes (se actualiza por resolución). No reemplaza una jubilación si podés obtenerla.',
+    secciones: [
+      {
+        titulo: 'Qué es',
+        items: [
+          L('Pensión para personas de 65 años o más sin ninguna jubilación ni pensión.', 1),
+          L('Incluye PAMI y asignaciones familiares según las condiciones de ANSES.', 1),
+        ],
+      },
+      {
+        titulo: 'Requisitos',
+        items: [
+          L('65 años o más (varones y mujeres).', 1),
+          L('Argentino o naturalizado con 10 años de residencia antes de pedirla, o extranjero con 20 años de residencia.', 1),
+          L('No cobrar ni tener derecho a otra jubilación, pensión ni seguro de desempleo; mantener residencia en el país.', 1),
+          L('Evaluación socioeconómica y patrimonial.', 4),
+        ],
+      },
+      {
+        titulo: 'Cuánto paga',
+        items: [
+          L('El 80% del haber mínimo según la Ley 27.260.', 2),
+          L('El monto del mes se publica por resolución de ANSES (diciembre de 2026: ver Res. ANSES 327/2026 en la fuente oficial).', 3),
+          L('Cobra el bono cuando corresponda según las normas del mes.', 1),
+        ],
+      },
+      {
+        titulo: 'Trabajo y relación con moratoria',
+        items: [
+          L('Incompatible con trabajar, salvo bajo monotributo social.', 2),
+          L('Entre 60 y 64, las mujeres sin aportes suelen mirar tareas de cuidado y moratoria 24.476; la PUAM es desde 65.', 1),
+          L('La jubilación por moratoria, si se obtiene, paga el haber contributivo (al menos el mínimo) menos cuotas; la PUAM paga el 80% del mínimo.', 1),
+        ],
+      },
+    ],
+    errores: [
+      'Pedir PUAM teniendo derecho a jubilación por reciprocidad o convenio sin revisar antes.',
+      'Seguir trabajando en blanco después de otorgada (fuera del monotributo social).',
+      'Elegir PUAM sin comparar con moratoria cuando todavía se pueden completar años contributivos.',
+    ],
+    faq: [
+      { q: '¿Desde qué edad se pide la PUAM?', a: 'Desde los 65 años, hombres y mujeres, si no tenés otra jubilación ni pensión y cumplís residencia y evaluación.' },
+      { q: '¿La PUAM paga lo mismo que una jubilación mínima?', a: 'No: la ley fija el 80% del haber mínimo. El número exacto del mes está en la resolución de movilidad de ANSES.' },
+    ],
+    fuentes: [
+      { titulo: 'argentina.gob.ar: tramitar la PUAM', url: 'https://www.argentina.gob.ar/servicio/tramitar-la-pension-universal-para-adulto-mayor-puam' },
+      { titulo: 'Ley 27.260 (texto actualizado)', url: 'https://www.argentina.gob.ar/normativa/nacional/ley-27260-263691/actualizacion' },
+      { titulo: 'Resolución ANSES 327/2026 (Boletín Oficial)', url: 'https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201' },
+      { titulo: 'Derecho Fácil: PUAM', url: 'https://www.argentina.gob.ar/justicia/derechofacil/leysimple/pension-universal-para-el-adulto-mayor' },
+    ],
+    relacionadas: ['moratoria-plan-de-pagos', 'regimen-general', 'mujeres-con-hijos'],
+  },
 ]
 
 export const slugsGuias = GUIAS.map((g) => g.slug)

@@ -11,10 +11,7 @@ import { readBrowserSessionId } from '@/lib/browser-session'
 import { validateChatBootstrapToken } from '@/lib/chat-bootstrap'
 import { tryAcquireGlobalLlmSlot } from '@/lib/chat-llm-budget'
 import { isFollowUpTurn, parseChatMessages, textOfMessage } from '@/lib/chat-messages'
-import { checkFreeLlmDailyQuota } from '@/lib/chat-quota'
-import { PASE_LLM_POR_DIA } from '@/lib/pagos/config'
-import { leerPaseDeRequest } from '@/lib/pagos/pase'
-import { checkChatRateLimit, rateLimitKeyFromRequest } from '@/lib/chat-rate-limit'
+import { checkChatBurstLimits, checkChatLlmDailyQuota } from '@/lib/chat-abuse-limits'
 import { buildAbuseRefusal, isPromptAbuse } from '@/lib/chat-security'
 import { respuestaEnContexto, armarContexto } from '@/lib/consulta'
 import { proximaPregunta, cuentaBreve, buildSimulatedReply } from '@/lib/demo-reply'
@@ -115,20 +112,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 })
   }
 
+  const burst = checkChatBurstLimits(request)
+  if (!burst.allowed) {
+    return NextResponse.json(
+      { error: ERROR_LIMITE },
+      { status: 429, headers: { 'Retry-After': String(burst.retryAfterSec) } },
+    )
+  }
+
   if (!isAllowedStateChangingRequest(request, 'POST /api/chat')) {
     logChatGuardRejection(request, 'POST /api/chat', 'blocked before handler')
     return NextResponse.json({ error: 'Solicitud inválida' }, { status: 403 })
   }
 
   if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 })
-  const rateKey = rateLimitKeyFromRequest(request)
-  const rate = checkChatRateLimit(rateKey)
-  if (!rate.allowed) {
-    return NextResponse.json(
-      { error: ERROR_LIMITE },
-      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } },
-    )
-  }
 
   const siteOrigin = requestOrigin(request)
   const browserSessionId = readBrowserSessionId(request)
@@ -175,13 +172,11 @@ export async function POST(request: Request) {
   }
   const status = resolveLlmStatus()
   const chain = getModelChain()
-  // Con pase pago (cookie firmada) el cupo diario se cuenta por pago y es más amplio.
-  const pase = leerPaseDeRequest(request)
+  const abuseKeys = burst.keys
+  const pase = abuseKeys.pasePaymentId ? { paymentId: abuseKeys.pasePaymentId } : null
   if (status.mode === 'demo' || chain.length === 0)
     return simulatedResponse(buildSimulatedReply(ctx), ctx.fuentes, status.mode === 'demo' ? status.reason : undefined)
-  const dailyQuotaOk = pase
-    ? checkFreeLlmDailyQuota('pase:' + pase.paymentId, Date.now(), PASE_LLM_POR_DIA).allowed
-    : checkFreeLlmDailyQuota(rateKey).allowed
+  const dailyQuotaOk = checkChatLlmDailyQuota(abuseKeys)
   const globalLlmOk = !dailyQuotaOk || tryAcquireGlobalLlmSlot()
   if (!dailyQuotaOk || !globalLlmOk) {
     const reason = dailyQuotaOk ? 'capacity' : 'daily_quota'

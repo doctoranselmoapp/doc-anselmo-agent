@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import { LegalContact } from '@/components/legal-contact'
 import { PASE_DIAS, PASE_LLM_POR_DIA, formatoPrecio } from '@/lib/pagos/config'
 
 export const metadata = {title:'Términos y condiciones | Dr Anselmo'}
@@ -13,6 +15,8 @@ export default function Terminos(){
     <p>Al vencer el pase volvés al acceso gratuito. Guardamos el acceso en una cookie firmada HttpOnly. Si cambiás de navegador o borrás las cookies, podés <a href="/pago/resultado">recuperar el acceso</a> con el número de operación. Mantenelo privado. Recuperar el pase no recupera el historial ni extiende el plazo. Para reclamos o solicitudes de devolución, abrí el detalle de la operación en Mercado Pago y usá sus opciones de ayuda. Se mantienen tus derechos como consumidor.</p>
     <h2>Datos y privacidad</h2>
     <p>Compartí solo datos generales, también si consultás por otra persona. No envíes nombres, DNI, CUIL, claves, datos bancarios ni documentos. El servidor procesa los mensajes y envía contexto a Groq o, si hace falta por capacidad, a Nebius Token Factory, para generar respuestas. Si dictás, tu navegador puede procesar la voz mediante servicios externos. Mercado Pago procesa el cobro y verificamos el identificador, importe y estado de la operación.</p>
-    <p>No usamos una base de datos de conversaciones. Conservamos hasta 60 mensajes recientes en la sesión de esta pestaña para continuar después del pago. Usá «Borrar conversación» antes de dejar un dispositivo compartido. La preferencia de letra se guarda en el navegador. Las cookies técnicas y los contadores temporales sirven para validar sesiones y limitar abusos. Registramos eventos de navegación sin el contenido del caso. El alojamiento y los proveedores pueden conservar registros según sus propias políticas.</p>
+    <p>No usamos una base de datos de conversaciones. Conservamos hasta 60 mensajes recientes en la sesión de esta pestaña para continuar después del pago. Usá «Borrar conversación» antes de dejar un dispositivo compartido. La preferencia de letra se guarda en el navegador. Las cookies técnicas y los contadores temporales sirven para validar sesiones y limitar abusos. Registramos eventos de navegación sin el contenido del caso. El alojamiento y los proveedores pueden conservar registros según sus propias políticas. Detalle en la <Link href="/privacidad">Política de privacidad</Link>.</p>
+    <h2>Contacto</h2>
+    <LegalContact />
   </article>
 }
