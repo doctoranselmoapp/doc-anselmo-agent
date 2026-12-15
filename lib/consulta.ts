@@ -14,6 +14,7 @@ import {
 } from '@/lib/rules/engine'
 
 import { desglose } from './rules/scenarios'
+import { motorCuidados, motorMoratoria, motorProrrata } from './rules/motores'
 const ACTIVIDAD_KEYWORDS: [RegExp, string][] = [
   [/construccion/, 'construccion'],
   [/insalubre|diferencial/, 'diferencial'],
@@ -371,9 +372,11 @@ export function armarContexto(params: {
       hits.some(h => h.docId === 'convenios-internacionales')) {
     respuestaFija = 'Por el convenio entre Argentina y Paraguay, podés pedir que se sumen los períodos de aportes reconocidos en ambos países para evaluar si alcanzás el mínimo. Cada país paga su parte proporcional.\n\nReuní los certificados de trabajo y aportes de Paraguay. En el AMBA, consultá en la UDAI Organismos Externos de ANSES (Perón 332, CABA, de 8 a 14 h). En el interior, pedí turno en cualquier oficina de ANSES.'
   }
+  let prorrataIps = false
   if (reciprocidad && cajas.size === 2 && cajas.has('ANSES') && cajas.has('Provincial')) {
     const calculo = contextoProrrata(entrada, params.textosUsuario)
     if (calculo) {
+      prorrataIps = true
       parts.push(calculo.contexto)
       if (params.textosUsuario.length === 1 || /\b(?:anses|ips|edad|prorrata|otorgante)\b|donde tramito|puedo jubilar|\d+ anos/.test(consulta))
         respuestaFija = calculo.respuesta
@@ -441,19 +444,25 @@ export function armarContexto(params: {
     parts.push('Tratá por separado la edad y la caja otorgante. Para cada régimen verificá sexo, actividad y jurisdicción antes de ponderar. Sin resultado del motor explicá el método sin cifras de edad. En reciprocidad nacional y provincial indicá que se puede elegir entre las cajas con al menos 10 años en cada una y aplicá el umbral a cada tramo. Si ninguna llega, corresponde la de más tiempo. Limitate a las cajas del relato. No introduzcas cajas profesionales por aparecer en una fuente.')
   if (vistos.has('pension-por-fallecimiento'))
     parts.push('En pensión por fallecimiento del SIPA, separá jubilado de trabajador activo. Para un jubilado la base es el haber que cobraba el fallecido. Nunca uses la mínima ni el haber propio. Distinguí si hay hijos con derecho antes de elegir porcentaje. Respetá la diferencia entre espera mínima y plazo máximo del canal digital.')
-  if (cuidados && vistos.has('tareas-de-cuidado') && !provincial && !reciprocidad && !internacional && !invalidez) {
-    const total = entrada.hijos
-    const cantidad = consulta.match(/\b(\d{1,2}|un[oa]?|dos|tres|cuatro|cinco) (?:(?:lo|la|los|las) )?adopt(?:e|ad[oa]s?)\b|\badopte a (\d{1,2}|un[oa]?|dos|tres|cuatro|cinco)\b/)
-    const valor = cantidad?.[1] ?? cantidad?.[2]
-    const adoptados = valor && (Number(valor) || ['', 'un', 'dos', 'tres', 'cuatro', 'cinco'].indexOf(valor.replace(/^un[oa]$/, 'un')))
-    if (total && adoptados && adoptados > 0 && adoptados <= total && entrada.sexo === 'mujer' &&
-        !/auh|discapacidad|ademas|otros? |otras? |no adopte|\by (?:\d+|un[oa]?|dos|tres|cuatro|cinco) adopt/.test(consulta)) {
-      const credito = total + adoptados
-      const aportes = entrada.aniosAportes
-      parts.push(`MOTOR CUIDADOS. Si los ${adoptados} adoptados están incluidos en los ${total} hijos, son ${total - adoptados} nacidos con vida y ${adoptados} adoptados. Crédito potencial desde los 60 años sujeto a reconocimiento de ANSES: ${credito} años.` +
-        (aportes != null && entrada.edad != null && entrada.edad <= 60
-          ? ` Con los ${aportes} años declarados y ese crédito, faltarían ${Math.max(0, 30 - aportes - credito)} años para 30 sin nuevos aportes.` : ''))
+  if (!entrada.sexo)
+    parts.push('Sexo sin declarar. Si cambia el resultado, exponé ambas variantes en condicional. No elijas una por la actividad, la edad, tener hijos ni el género del empleador.')
+  if (reciprocidad)
+    parts.push('Abrí con la prorrata de ambos requisitos. Cada tramo conserva su régimen, incluso si combina docencia y servicios comunes. Identificá ambos tramos. Si hay elección, nombrá todas las cajas habilitadas en igualdad de condiciones. Prohibido recomendar una por antigüedad, último empleo o especialidad.')
+  // Motores deterministas: el modelo explica estos resultados sin recalcular.
+  const datosMotor = { texto: relato, sexo: entrada.sexo, edad: entrada.edad, aniosAportes: entrada.aniosAportes, hijos: entrada.hijos }
+  if (!provincial && !reciprocidad && !internacional && !invalidez) {
+    const mc = motorCuidados(datosMotor)
+    if (mc) {
+      parts.push(mc)
+      const i = parts.findIndex(x => x.startsWith('MOTOR NACIONAL'))
+      if (i >= 0) parts[i] = parts[i].split('\n').filter(l => !l.startsWith('Cuidados: estimación base')).join('\n')
     }
+    const mm = motorMoratoria(datosMotor)
+    if (mm) parts.push(mm)
+  }
+  if (reciprocidad && !prorrataIps) {
+    const mp = motorProrrata(datosMotor)
+    if (mp) parts.push(mp)
   }
   return {
     entrada,

@@ -344,7 +344,7 @@ test('cuidados distingue el subconjunto adoptado y evita mostrar el déficit bru
   ] as const) {
     const ctx = consultar(texto)
     assert.equal(cuentaBreve(ctx), '')
-    assert.match(ctx.texto, new RegExp('MOTOR CUIDADOS.*ANSES: ' + credito + ' años.*faltarían ' + falta))
+    assert.match(ctx.texto, new RegExp('MOTOR CUIDADOS.*Crédito potencial: ' + credito + ' años.*Faltarían ' + falta))
   }
 })
 
