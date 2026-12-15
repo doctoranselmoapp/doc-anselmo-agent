@@ -6,7 +6,7 @@ import { SITE_NAME, SITE_URL } from '@/lib/seo/site'
 
 const title = 'Guías de jubilación en Argentina por régimen y situación'
 const description =
-  'Docentes, monotributistas y autónomos, moratoria, mujeres con hijos, régimen general y servicio doméstico: requisitos y pasos, con fuentes oficiales.'
+  'Docentes, monotributistas, moratoria, mujeres con hijos, pensión por fallecimiento, invalidez, aportes en el exterior y más: requisitos y pasos con fuentes oficiales.'
 export const metadata: Metadata = {
   title,
   description,

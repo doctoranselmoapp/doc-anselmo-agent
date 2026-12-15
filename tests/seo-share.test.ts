@@ -25,15 +25,21 @@ test('el origen del SEO coincide con el del guard de la API', () => {
 test('hay una guía por cada régimen pedido y los slugs son únicos', () => {
   assert.deepEqual(GUIAS.map((g) => g.slug).sort(), [
     'autonomos-monotributistas',
+    'como-iniciar-jubilacion-anses-turno-documentos',
     'docentes',
     'docentes-cordoba-57',
+    'haber-minimo-bono-diciembre-2026',
+    'jubilacion-aportes-exterior-convenios',
+    'jubilado-seguir-trabajando',
     'monotributo-cuanto-cobras',
     'moratoria-24-476-por-edad',
     'moratoria-plan-de-pagos',
     'mujeres-con-hijos',
+    'pension-por-fallecimiento-requisitos',
     'puam-requisitos-monto',
     'reciprocidad-caja-otorgante',
     'regimen-general',
+    'retiro-por-invalidez-discapacidad',
     'servicio-domestico',
     'tareas-cuidado-adopcion-discapacidad',
   ])
@@ -60,7 +66,12 @@ for (const g of GUIAS) {
       for (const l of [...(s.parrafos ?? []), ...(s.items ?? [])])
         for (const n of l.f ?? []) assert.ok(n >= 1 && n <= g.fuentes.length, g.slug + ': referencia fuera de rango ' + n)
     const todo = JSON.stringify([g.bajada, g.secciones, g.errores, g.faq])
-    assert.ok(!/\$ ?\d/.test(todo), g.slug + ': no se hardcodean montos en pesos')
+    if (g.slug === 'haber-minimo-bono-diciembre-2026') {
+      assert.match(g.h1 + g.metaTitle, /diciembre de 2026|diciembre 2026/, 'los montos tienen que decir de qué mes son')
+      assert.match(todo, /enero de 2027/, 'tiene que avisar que los montos cambian')
+    } else {
+      assert.ok(!/\$ ?\d/.test(todo), g.slug + ': no se hardcodean montos en pesos')
+    }
     for (const r of g.relacionadas) assert.ok(guiaPorSlug(r), 'relacionada inexistente ' + r)
   })
 }

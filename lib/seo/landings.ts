@@ -1,7 +1,7 @@
 /**
  * Guías por régimen o situación (landings SEO).
  * Todo el contenido sale de las fichas de /knowledge (cada una con fecha de verificación y fuentes oficiales).
- * Regla: sin montos en pesos ni plazos inventados. Lo que no está confirmado se marca "A verificar".
+ * Regla: sin montos en pesos ni plazos inventados (única excepción: haber-minimo-bono-diciembre-2026, que fija el mes y cita la resolución). Lo que no está confirmado se marca "A verificar".
  */
 export type Fuente = { titulo: string; url: string }
 /** Un texto con referencias a `fuentes` (índices base 1). */
@@ -382,7 +382,7 @@ export const GUIAS: Guia[] = [
       { titulo: 'argentina.gob.ar: certificación de servicios', url: 'https://www.argentina.gob.ar/servicio/obtener-la-certificacion-de-servicios' },
       { titulo: 'argentina.gob.ar: solicitar turnos en ANSES', url: 'https://www.argentina.gob.ar/servicio/solicitar-turnos-en-anses' },
     ],
-    relacionadas: ['autonomos-monotributistas', 'moratoria-plan-de-pagos', 'mujeres-con-hijos'],
+    relacionadas: ['autonomos-monotributistas', 'moratoria-plan-de-pagos', 'mujeres-con-hijos', 'como-iniciar-jubilacion-anses-turno-documentos'],
   },
   {
     slug: 'servicio-domestico',
@@ -780,7 +780,416 @@ export const GUIAS: Guia[] = [
       { titulo: 'Resolución ANSES 327/2026 (Boletín Oficial)', url: 'https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201' },
       { titulo: 'Derecho Fácil: PUAM', url: 'https://www.argentina.gob.ar/justicia/derechofacil/leysimple/pension-universal-para-el-adulto-mayor' },
     ],
-    relacionadas: ['moratoria-plan-de-pagos', 'regimen-general', 'mujeres-con-hijos'],
+    relacionadas: ['moratoria-plan-de-pagos', 'regimen-general', 'mujeres-con-hijos', 'haber-minimo-bono-diciembre-2026'],
+  },
+  {
+    slug: 'pension-por-fallecimiento-requisitos',
+    docs: ['pension-por-fallecimiento'],
+    verificado: '2026-12-12',
+    tema: 'familiar',
+    nombreCorto: 'Pensión por fallecimiento',
+    h1: 'Pensión por fallecimiento (viudez): quién cobra, requisitos y porcentajes',
+    metaTitle: 'Pensión por fallecimiento: quién cobra y qué porcentaje',
+    description:
+      'Quién puede pedir la pensión (cónyuge, conviviente, hijos), cuánto se cobra sobre el haber del fallecido y qué se exige si era jubilado o trabajaba. Fuentes oficiales.',
+    keywords: ['pensión por fallecimiento', 'pensión viudez ANSES', 'pensión conviviente años de convivencia', 'porcentaje pensión 70%', 'pensión derivada jubilado'],
+    bajada:
+      'Cuando muere un jubilado o un trabajador con aportes, su familia puede tener derecho a una pensión. Acá está quién califica y qué porcentaje del haber corresponde, según la Ley 24.241 y argentina.gob.ar. Es orientación: ANSES define cada caso.',
+    secciones: [
+      {
+        titulo: 'Quién puede cobrarla',
+        items: [
+          L('Cónyuge (viuda o viudo).', 1, 2),
+          L('Conviviente: tiene que probar 5 años de convivencia antes del fallecimiento, o 2 años si tienen hijos reconocidos por ambos.', 1, 2),
+          L('Hijos solteros menores de 18 años que no cobren otra prestación. Sin límite de edad si están incapacitados para trabajar y estaban a cargo.', 1, 2),
+        ],
+      },
+      {
+        titulo: 'Qué porcentaje se cobra',
+        parrafos: [L('Son porcentajes sobre el haber de la persona fallecida, según el art. 98 de la Ley 24.241.', 1)],
+        items: [
+          L('70% para cónyuge o conviviente si no hay hijos con derecho.', 1),
+          L('50% para cónyuge o conviviente si hay hijos con derecho, más 20% para cada hijo.', 1),
+          L('Si no hay cónyuge o conviviente, el 50% se reparte entre los hijos. La suma nunca supera el 100%.', 1),
+        ],
+      },
+      {
+        titulo: 'Si la persona fallecida era jubilada',
+        items: [
+          L('Se pide pasados 10 días hábiles del fallecimiento.', 2),
+          L('Cónyuge o conviviente pueden hacerlo por Mi ANSES dentro de los 6 meses.', 2),
+        ],
+      },
+      {
+        titulo: 'Si la persona fallecida trabajaba',
+        parrafos: [L('Tenía que cumplir alguna de estas condiciones:', 3)],
+        items: [
+          L('30 años de aportes; o', 3),
+          L('aportante regular: 30 meses de aportes en los últimos 36; o', 3),
+          L('aportante irregular con derecho: 18 meses en los últimos 36, o 12 meses en los últimos 60 y la mitad de los años exigidos.', 3),
+          L('Si no cumplía, el familiar puede completar años con moratoria.', 3),
+        ],
+      },
+    ],
+    errores: [
+      'Convivientes: no reunir pruebas de la convivencia. La ley exige acreditar 5 años (o 2 con hijos reconocidos por ambos).',
+      'Asumir que la pensión es igual al haber completo: depende de quiénes sean los beneficiarios (70%, 50% o 20% por hijo).',
+      'No revisar si la persona fallecida cumplía el mínimo de aportes cuando trabajaba: ahí puede entrar la moratoria.',
+    ],
+    faq: [
+      { q: '¿Cuántos años de convivencia piden para cobrar la pensión?', a: 'Según la Ley 24.241 y argentina.gob.ar, 5 años de convivencia antes del fallecimiento, o 2 años si tienen hijos reconocidos por ambos.' },
+      { q: '¿Qué porcentaje cobra la viuda o el viudo?', a: 'El 70% del haber del fallecido si no hay hijos con derecho; el 50% si los hay (y 20% para cada hijo). ANSES calcula el monto en cada caso.' },
+      { q: '¿Cuánto tiempo tengo para pedirla por Mi ANSES si era jubilado?', a: 'Se pide pasados 10 días hábiles del fallecimiento y, para hacerlo por Mi ANSES, cónyuge o conviviente tienen 6 meses según argentina.gob.ar.' },
+    ],
+    fuentes: [
+      { titulo: 'Ley 24.241, arts. 53 y 98 (Infoleg)', url: 'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm' },
+      { titulo: 'argentina.gob.ar: pensión derivada por fallecimiento de un jubilado', url: 'https://www.argentina.gob.ar/servicio/tramitar-la-pension-derivada-por-fallecimiento-de-un-jubilado' },
+      { titulo: 'argentina.gob.ar: pensión por fallecimiento de un trabajador', url: 'https://www.argentina.gob.ar/servicio/solicitar-la-pension-por-fallecimiento-de-un-trabajador' },
+    ],
+    relacionadas: ['moratoria-24-476-por-edad', 'regimen-general', 'como-iniciar-jubilacion-anses-turno-documentos'],
+  },
+  {
+    slug: 'haber-minimo-bono-diciembre-2026',
+    docs: ['montos-vigentes'],
+    verificado: '2026-12-12',
+    tema: 'aportes',
+    nombreCorto: 'Haber mínimo y bono (dic. 2026)',
+    h1: 'Haber mínimo, PUAM y bono de diciembre de 2026: montos vigentes en ANSES',
+    metaTitle: 'Haber mínimo y bono diciembre 2026: montos ANSES',
+    description:
+      'Haber mínimo, máximo, PBU y PUAM de diciembre de 2026 según la Resolución ANSES 327/2026, y cómo funciona el bono del Decreto 1432/2026. Montos de un solo mes.',
+    keywords: ['haber mínimo diciembre 2026', 'bono jubilados diciembre 2026', 'PUAM diciembre 2026', 'Resolución ANSES 327/2026', 'Decreto 1432/2026'],
+    bajada:
+      'Estos son los montos de diciembre de 2026, tomados del Boletín Oficial. Cambian todos los meses por la movilidad, así que sirven solo para ese mes: para enero de 2027 va a haber una nueva resolución de ANSES. El monto exacto que cobra cada persona lo define ANSES.',
+    secciones: [
+      {
+        titulo: 'Montos desde diciembre de 2026 (Resolución ANSES 327/2026)',
+        items: [
+          L('Haber mínimo garantizado: $453.796,70 por mes.', 1, 2),
+          L('Haber máximo: $3.053.622,04.', 1, 2),
+          L('PBU (Prestación Básica Universal): $207.591,27.', 1, 2),
+          L('PUAM (Pensión Universal para el Adulto Mayor): $363.037,36, que es el 80% del haber mínimo.', 1, 2),
+          L('La movilidad de diciembre de 2026 fue 2,17%, calculada sobre el IPC de octubre de 2026.', 1),
+        ],
+      },
+      {
+        titulo: 'Bono de diciembre de 2026 (Decreto 1432/2026)',
+        items: [
+          L('El decreto fija un bono de hasta $70.000 que se paga en diciembre de 2026.', 3),
+          L('Lo cobran jubilados y pensionados de ANSES, titulares de PUAM y de pensiones no contributivas.', 3),
+          L('Si cobrás el haber mínimo o menos, cobrás el bono entero. Si cobrás más, el bono completa hasta el haber mínimo más $70.000, o sea hasta $523.796,70 en diciembre de 2026.', 3),
+          L('Es solo de diciembre: cada bono sale por un decreto nuevo y no se paga automáticamente en los meses siguientes.', 3),
+        ],
+      },
+      {
+        titulo: 'Cómo se actualizan los haberes',
+        items: [
+          L('Desde el DNU 274/2024 (art. 32 de la Ley 24.241), los haberes se actualizan todos los meses por la inflación (IPC de INDEC) de dos meses antes.', 4),
+          L('La movilidad nunca puede bajar el haber.', 4),
+        ],
+      },
+      {
+        titulo: 'Qué pasa en enero de 2027',
+        items: [
+          L('Los montos de enero de 2027 los fija una nueva resolución de ANSES. Esta guía no los incluye: revisalos en el Boletín Oficial cuando se publique.', 1),
+        ],
+      },
+    ],
+    errores: [
+      'Pensar que el haber mínimo es lo que cobra todo el mundo: cada persona cobra según su historia de aportes, con piso en el mínimo y techo en el máximo.',
+      'Tomar estos montos como vigentes después de diciembre de 2026: cambian todos los meses.',
+      'Confundir la PBU con la jubilación: la PBU es solo una parte del haber.',
+      'Creer que el bono se repite todos los meses: cada bono se fija por un decreto.',
+    ],
+    faq: [
+      { q: '¿Cuál es el haber mínimo de diciembre de 2026?', a: 'Según la Resolución ANSES 327/2026, el haber mínimo garantizado es de $453.796,70 por mes. Es un monto de diciembre de 2026 y cambia con la movilidad.' },
+      { q: '¿Cuánto es el bono de diciembre de 2026?', a: 'El Decreto 1432/2026 fija un bono de hasta $70.000 solo para diciembre de 2026. Quien cobra más que el mínimo recibe lo que falta para llegar a $523.796,70.' },
+      { q: '¿Cuánto paga la PUAM en diciembre de 2026?', a: 'La Resolución ANSES 327/2026 fija la PUAM en $363.037,36, el 80% del haber mínimo, más el bono si corresponde.' },
+    ],
+    fuentes: [
+      { titulo: 'Resolución ANSES 327/2026 (Boletín Oficial, 01/12/2026)', url: 'https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201' },
+      { titulo: 'argentina.gob.ar: Resolución ANSES 327/2026', url: 'https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-327-2026-432767' },
+      { titulo: 'Decreto 1432/2026 (Boletín Oficial, 30/11/2026)', url: 'https://www.boletinoficial.gob.ar/detalleAviso/primera/351018/20261130' },
+      { titulo: 'Ley 24.241 (texto actualizado)', url: 'https://www.argentina.gob.ar/normativa/nacional/ley-24241-639/actualizacion' },
+    ],
+    relacionadas: ['puam-requisitos-monto', 'monotributo-cuanto-cobras', 'regimen-general'],
+  },
+  {
+    slug: 'como-iniciar-jubilacion-anses-turno-documentos',
+    docs: ['tramite-jubilacion-anses'],
+    verificado: '2026-12-12',
+    tema: 'aportes',
+    nombreCorto: 'Cómo iniciar la jubilación',
+    h1: 'Cómo iniciar la jubilación en ANSES: Mi ANSES, turno y documentación',
+    metaTitle: 'Cómo iniciar la jubilación en ANSES: turno y documentos',
+    description:
+      'Paso a paso para empezar el trámite: Clave de la Seguridad Social, historia laboral, certificación de servicios, turno y qué llevar. El trámite es gratuito.',
+    keywords: ['cómo jubilarse ANSES', 'turno ANSES jubilación', 'documentación jubilación', 'historia laboral Mi ANSES', 'reconocimiento de servicios'],
+    bajada:
+      'Antes de sacar turno conviene revisar tus aportes y juntar pruebas de lo que falte. Esta guía resume los pasos que publican ANSES y argentina.gob.ar. Las páginas oficiales no informan un plazo de resolución, así que no prometemos tiempos.',
+    secciones: [
+      {
+        titulo: 'Paso 0: CUIL y Clave de la Seguridad Social',
+        items: [
+          L('Para casi todo necesitás tu CUIL y la Clave de la Seguridad Social, que se crea en Mi ANSES.', 1),
+        ],
+      },
+      {
+        titulo: 'Paso 1: revisá tu historia laboral',
+        items: [
+          L('En Mi ANSES: Trabajo > Consultar Historia Laboral. Muestra los aportes que declararon tus empleadores, tus pagos como autónomo o monotributista y la información de provincias transferidas.', 2),
+          L('Ese cálculo es solo informativo. Para certificarlo oficialmente hay que pedir un Reconocimiento de Servicios.', 2),
+          L('Revisá también que tus datos personales y familiares (hijos, cónyuge) estén bien cargados.', 2),
+        ],
+      },
+      {
+        titulo: 'Paso 2: si faltan aportes, juntá pruebas',
+        items: [
+          L('La certificación de servicios la da cada empleador y el empleador tiene que entregarla dentro de los 30 días de terminada la relación laboral.', 3),
+          L('Si la empresa cerró o no te la da, se pueden presentar recibos de sueldo, comprobantes de obra social, telegramas reclamando aportes o una declaración jurada.'),
+        ],
+      },
+      {
+        titulo: 'Paso 3: Reconocimiento de Servicios (opcional)',
+        items: [
+          L('Es una resolución firmada por ANSES que certifica tus aportes en el ámbito nacional. Se puede pedir en cualquier momento de la vida laboral, por Atención Virtual o con turno.', 4),
+        ],
+      },
+      {
+        titulo: 'Paso 4: turno y qué llevar',
+        items: [
+          L('Sacá turno por internet en cualquier oficina de ANSES.', 5),
+          L('Llevá tu DNI, el formulario PS 6.18 (Solicitud de prestaciones previsionales) y la documentación de aportes faltantes.', 6),
+          L('Mujeres con hijos: partidas de nacimiento, CUD si hay un hijo con discapacidad y sentencia de adopción si corresponde, para tareas de cuidado.', 6),
+          L('Si tenés aportes en regímenes especiales (docente, insalubre, etc.), llevá las certificaciones de esa actividad.', 6),
+          L('El trámite es gratuito.', 6),
+        ],
+      },
+      {
+        titulo: 'Apoderados y gestores',
+        items: [
+          L('Podés nombrar un apoderado ante ANSES: familiares, tutores o curadores, abogados y gestores registrados en ANSES, o representantes consulares. Se usa la Carta Poder PS 6.4 y el apoderado tiene que ser mayor de 18 años.', 7),
+        ],
+      },
+    ],
+    errores: [
+      'Esperar a cumplir la edad para recién mirar la historia laboral.',
+      'Dar por hecho que el empleador aportó: verificalo en Mi ANSES.',
+      'Darle tu clave de la Seguridad Social a desconocidos o pagarle a gestores que no estén registrados en ANSES.',
+      'No avisar de aportes en cajas provinciales o profesionales.',
+    ],
+    faq: [
+      { q: '¿Se paga por iniciar la jubilación en ANSES?', a: 'No: el trámite es gratuito según ANSES. Si nombrás a un apoderado, tiene que ser alguien registrado en ANSES si es abogado o gestor.' },
+      { q: '¿Qué llevo al turno de ANSES para jubilarme?', a: 'DNI, el formulario PS 6.18 y la documentación de los aportes que falten. Según el caso, también partidas de nacimiento, CUD o certificaciones de regímenes especiales.' },
+      { q: '¿Cuánto tarda la resolución de la jubilación?', a: 'Las páginas oficiales consultadas no publican un plazo, así que no podemos darte uno. Lo mejor es empezar a juntar papeles uno o dos años antes de cumplir la edad.' },
+    ],
+    fuentes: [
+      { titulo: 'Mi ANSES', url: 'https://www.anses.gob.ar/mi-anses' },
+      { titulo: 'argentina.gob.ar: consultar tu historia laboral', url: 'https://www.argentina.gob.ar/servicio/consultar-tu-historia-laboral' },
+      { titulo: 'argentina.gob.ar: obtener la certificación de servicios', url: 'https://www.argentina.gob.ar/servicio/obtener-la-certificacion-de-servicios' },
+      { titulo: 'argentina.gob.ar: reconocimiento de servicios en ANSES', url: 'https://www.argentina.gob.ar/servicio/tramitar-reconocimiento-de-servicios-en-anses' },
+      { titulo: 'argentina.gob.ar: solicitar turnos en ANSES', url: 'https://www.argentina.gob.ar/servicio/solicitar-turnos-en-anses' },
+      { titulo: 'ANSES: cómo iniciar mi jubilación', url: 'https://www.anses.gob.ar/jubilaciones-y-pensiones/como-iniciar-mi-jubilacion' },
+      { titulo: 'argentina.gob.ar: designar un apoderado', url: 'https://www.argentina.gob.ar/servicio/designar-un-apoderado-para-titulares-de-jubilaciones-yo-pensiones' },
+    ],
+    relacionadas: ['regimen-general', 'moratoria-24-476-por-edad', 'tareas-cuidado-adopcion-discapacidad'],
+  },
+  {
+    slug: 'retiro-por-invalidez-discapacidad',
+    docs: ['invalidez-y-discapacidad'],
+    verificado: '2026-12-12',
+    tema: 'especial',
+    nombreCorto: 'Retiro por invalidez',
+    h1: 'Retiro por invalidez y jubilación por discapacidad o ceguera: requisitos',
+    metaTitle: 'Retiro por invalidez y jubilación por discapacidad',
+    description:
+      'Incapacidad del 66% o más, aportes requeridos y qué pasa si trabajás. También la jubilación por discapacidad (Ley 20.475) y por ceguera (Ley 20.888).',
+    keywords: ['retiro por invalidez', 'retiro por invalidez ANSES requisitos', 'incapacidad 66%', 'jubilación por discapacidad', 'jubilación ceguera'],
+    bajada:
+      'Son tres vías distintas: el retiro por invalidez (para quien no llegó a la edad jubilatoria), la jubilación de trabajadores con discapacidad y la de personas con ceguera. Acá están los requisitos que publican la ley, ANSES y argentina.gob.ar. La evaluación médica y la condición de aportante las define ANSES.',
+    secciones: [
+      {
+        titulo: 'Retiro por invalidez',
+        items: [
+          L('Es para quien tiene una incapacidad física o intelectual del 66% o más, definida por una comisión o junta médica.', 1, 2),
+          L('No tiene que haber llegado a la edad jubilatoria.', 2),
+          L('Tiene que ser aportante regular o aportante irregular con derecho.', 2),
+          L('Es incompatible con trabajar en relación de dependencia.', 2),
+          L('Se pide por Atención Virtual (opción Retiro por Invalidez) o con turno, con el formulario PS 6.284, estudios y certificados médicos originales.', 2),
+        ],
+      },
+      {
+        titulo: 'Jubilación de trabajadores con discapacidad (Ley 20.475)',
+        items: [
+          L('Según ANSES: 45 años de edad en relación de dependencia o 50 como autónomo, con 20 años de aportes, y haber trabajado los últimos 10 años con una disminución de capacidad mayor al 33%.', 3),
+        ],
+      },
+      {
+        titulo: 'Jubilación por ceguera (Ley 20.888)',
+        items: [
+          L('La ley dice que quien tiene ceguera congénita puede jubilarse a los 45 años de edad y/o 20 años de servicio. También cubre a quien adquirió la ceguera 5 años antes de llegar a esos topes.', 4),
+          L('argentina.gob.ar lo explica como 45 años de edad o 20 años de aportes. A verificar con ANSES si exige las dos condiciones o una sola en cada caso.', 5),
+        ],
+      },
+    ],
+    errores: [
+      'Pedir una prestación sin revisar antes la condición de aportante: puede definir cuál vía te corresponde.',
+      'Dejar de aportar estando enfermo sin consultar: puede afectar la condición de aportante. Consultalo con ANSES.',
+      'Trabajar en relación de dependencia con un retiro por invalidez, que es incompatible.',
+    ],
+    faq: [
+      { q: '¿Qué porcentaje de incapacidad se necesita para el retiro por invalidez?', a: '66% o más, definido por una comisión o junta médica, según la Ley 24.241 (art. 48) y argentina.gob.ar.' },
+      { q: '¿Puedo trabajar si cobro un retiro por invalidez?', a: 'No en relación de dependencia: según argentina.gob.ar, el retiro por invalidez es incompatible con ese tipo de trabajo.' },
+    ],
+    fuentes: [
+      { titulo: 'Ley 24.241, art. 48 (Infoleg)', url: 'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm' },
+      { titulo: 'argentina.gob.ar: obtener el retiro por invalidez', url: 'https://www.argentina.gob.ar/servicio/obtener-el-retiro-por-invalidez' },
+      { titulo: 'ANSES: jubilación de trabajadoras o trabajadores con discapacidad', url: 'https://www.anses.gob.ar/jubilaciones-y-pensiones/trabajadores-con-discapacidad/jubilacion-trabajadoras-o-trabajadores-minusvalidos' },
+      { titulo: 'Ley 20.888 (jubilación por ceguera)', url: 'https://www.argentina.gob.ar/normativa/nacional/ley-20888-109620/texto' },
+      { titulo: 'argentina.gob.ar: jubilación para trabajadores con ceguera', url: 'https://www.argentina.gob.ar/servicio/solicitar-la-jubilacion-para-trabajadores-con-ceguera' },
+    ],
+    relacionadas: ['como-iniciar-jubilacion-anses-turno-documentos', 'jubilado-seguir-trabajando', 'pension-por-fallecimiento-requisitos'],
+  },
+  {
+    slug: 'jubilacion-aportes-exterior-convenios',
+    docs: ['convenios-internacionales'],
+    verificado: '2026-12-15',
+    tema: 'aportes',
+    nombreCorto: 'Aportes en el exterior',
+    h1: 'Jubilación con aportes en el exterior: convenios internacionales de ANSES',
+    metaTitle: 'Jubilación con aportes en el exterior: convenios ANSES',
+    description:
+      'Si trabajaste en otro país, los convenios permiten sumar años para llegar al mínimo. Países con convenio, dónde se pide y quién paga cada parte.',
+    keywords: ['jubilación aportes exterior', 'convenio internacional ANSES', 'jubilación España Argentina', 'convenio MERCOSUR jubilación', 'totalización de aportes'],
+    bajada:
+      'Si aportaste en Argentina y en otro país con convenio, los años se suman para alcanzar el mínimo, y cada país paga la parte proporcional a lo que cotizaste allí. Esta guía resume la información de ANSES y argentina.gob.ar. Verificá siempre tu caso con el organismo de cada país.',
+    secciones: [
+      {
+        titulo: 'Para qué sirven los convenios',
+        items: [
+          L('Permiten sumar (totalizar) los años de los dos países para llegar al mínimo. Cada país paga la parte proporcional a lo que trabajaste allí.', 1),
+          L('Ejemplo simulado: 15 años en Argentina y 15 en España; cada país paga su proporción.', 1),
+          L('ANSES liquida la parte argentina; no calcula la parte española ni la de otro país.', 1),
+        ],
+      },
+      {
+        titulo: 'Países con convenio',
+        items: [
+          L('Bilaterales: Bélgica, Bolivia, Brasil, Chile, Colombia, Corea del Sur, Ecuador, El Salvador, Eslovenia, España, Francia, Grecia, Israel, Italia, Luxemburgo, Paraguay, Perú, Portugal, República Dominicana y Uruguay.', 1),
+          L('Multilaterales: Convenio Iberoamericano de Seguridad Social (1978), Acuerdo Multilateral del MERCOSUR (vigente desde el 1/6/2005) y Convenio Multilateral Iberoamericano (vigente para Argentina desde el 1/8/2016).', 1),
+          L('Si tu país no figura en la lista de ANSES, no hay totalización: cada país aplica sus reglas por separado.', 1),
+        ],
+      },
+      {
+        titulo: 'Dónde se pide',
+        items: [
+          L('La documentación se presenta ante el organismo del lugar de residencia o del último país donde hubo aportes con convenio. No se inicia en consulados.', 3),
+          L('En Argentina (AMBA): UDAI Organismos Externos, Perón 332, CABA, de 8 a 14 h. En el interior, cualquier oficina de ANSES con turno.', 1),
+          L('Desde el exterior: contacto de ANSES para residentes, +54 11 4015 5825 y ResidentesExterior@anses.gob.ar.', 1),
+          L('España: si vivís en Argentina, se pide en ANSES; si vivís en España, en un Centro de Atención e Información de la Seguridad Social del INSS (o el Instituto Social de la Marina si eras trabajador del mar). Si vivís en un tercer país, se pide donde estuviste asegurado por última vez.', 2),
+        ],
+      },
+      {
+        titulo: 'Qué juntar',
+        items: [
+          L('Los certificados de trabajo y aportes del otro país, por ejemplo la vida laboral en España.', 1),
+        ],
+      },
+    ],
+    errores: [
+      'Creer que hay que tener los años mínimos en cada país: los años se suman.',
+      'No pedir la parte del otro país: se inicia en un solo organismo, pero cada país paga su parte.',
+      'Ir al consulado: ninguna fuente oficial consultada lo menciona como vía de inicio.',
+    ],
+    faq: [
+      { q: '¿Puedo sumar aportes de España y de Argentina para jubilarme?', a: 'Sí: hay convenio con España. Los años se suman para llegar al mínimo y cada país paga la parte proporcional a lo cotizado allí, según ANSES.' },
+      { q: '¿Dónde inicio el trámite si viví en otro país?', a: 'Ante el organismo del lugar donde vivís o del último país donde hubo aportes con convenio, según argentina.gob.ar. No se inicia en consulados.' },
+    ],
+    fuentes: [
+      { titulo: 'ANSES: prestaciones por convenio internacional', url: 'https://www.anses.gob.ar/jubilaciones-y-pensiones/regimenes-jubilatorios/como-obtener-mi-jubilacion/prestaciones-por-convenio-internacional' },
+      { titulo: 'Seguridad Social de España: convenio con Argentina', url: 'https://www.seg-social.es/wps/portal/wss/internet/InformacionUtil/32078/32253/1387/1393?changeLanguage=es' },
+      { titulo: 'argentina.gob.ar: prestaciones por convenio internacional', url: 'https://www.argentina.gob.ar/servicio/tramitar-prestaciones-por-convenio-internacional-de-seguridad-social' },
+    ],
+    relacionadas: ['regimen-general', 'como-iniciar-jubilacion-anses-turno-documentos', 'reciprocidad-caja-otorgante'],
+  },
+  {
+    slug: 'jubilado-seguir-trabajando',
+    docs: ['jubilacion-y-trabajo'],
+    verificado: '2026-12-12',
+    tema: 'aportes',
+    nombreCorto: 'Jubilado que trabaja',
+    h1: 'Jubilarse y seguir trabajando: qué es compatible y qué no',
+    metaTitle: 'Jubilado que trabaja: compatibilidad y reglas ANSES',
+    description:
+      'Podés cobrar tu jubilación y volver a trabajar, pero hay excepciones (invalidez, PUAM, tareas insalubres). Intimación a los 70 y qué pasó con la jubilación anticipada.',
+    keywords: ['jubilado trabajar', 'compatibilidad jubilación trabajo', 'reingreso laboral jubilado', 'intimación jubilarse 70 años', 'jubilación anticipada'],
+    bajada:
+      'Quien cobra una jubilación del régimen general puede volver a trabajar, pero hay casos en que no es compatible. Esta guía resume la Ley 24.241, la Ley 27.426 y argentina.gob.ar. Si tenés un régimen especial, confirmá tu caso con ANSES o tu caja.',
+    secciones: [
+      {
+        titulo: 'Régimen general: sí se puede',
+        items: [
+          L('Quien cobra una jubilación del régimen general puede volver a trabajar en relación de dependencia o como autónomo y cobrar su haber sin límite.', 1, 2),
+          L('Tenés que avisar a ANSES (declaración de reingreso) y seguir aportando. Esos aportes no mejoran tu jubilación.', 1),
+        ],
+      },
+      {
+        titulo: 'Excepciones',
+        items: [
+          L('Retiro por invalidez: incompatible con trabajar en relación de dependencia.', 2),
+          L('Tareas penosas o insalubres: no podés volver a hacer la tarea que te dio el beneficio; si lo hacés se suspende el haber. Solo podés volver como autónomo.', 1, 2),
+          L('Si cobrás una jubilación y trabajás en la administración pública al mismo tiempo, tenés que elegir una de las dos.', 1),
+          L('PUAM: incompatible con trabajar, salvo monotributo social.'),
+        ],
+      },
+      {
+        titulo: 'Intimación del empleador a jubilarse (Ley 27.426)',
+        items: [
+          L('El empleador privado puede intimarte a jubilarte recién desde que cumplas 70 años y tengas los requisitos para la PBU. Tiene que mantenerte hasta que obtengas el beneficio, con un máximo de 1 año.', 3),
+          L('Vos podés jubilarte antes de los 70 si querés.', 3),
+          L('No aplica al sector público.', 3),
+        ],
+      },
+      {
+        titulo: 'Jubilación anticipada',
+        items: [
+          L('El Decreto 674/2021 creó la Prestación Anticipada para desocupados con 30 años de aportes a quienes les faltaban hasta 5 años de edad, y el Decreto 558/2023 la prorrogó 2 años.', 4, 5),
+          L('Según medios, se podía pedir hasta el 30/9/2025 y no encontramos una norma posterior que la prorrogue. A verificar si aparece una norma nueva: hoy no hay una jubilación anticipada general.'),
+          L('Sí existen regímenes con edad menor, como actividades especiales, tareas insalubres y discapacidad.'),
+        ],
+      },
+      {
+        titulo: 'Prestación por edad avanzada',
+        items: [
+          L('Es para personas de 70 años o más, con 10 años de aportes, de los cuales al menos 5 en los 8 años anteriores al cese. Los autónomos necesitan además 5 años de antigüedad en la afiliación.', 2),
+        ],
+      },
+      {
+        titulo: 'Retiros voluntarios y prejubilaciones privadas',
+        items: [
+          L('Son acuerdos entre la empresa y el trabajador (por ejemplo, pagos mensuales hasta la edad jubilatoria). No son una jubilación ni las otorga ANSES.'),
+          L('Verificá si la empresa sigue haciendo aportes mientras dure: si no, te pueden faltar años. A verificar caso por caso con un abogado laboral o previsionalista.'),
+        ],
+      },
+    ],
+    errores: [
+      'Dejar de trabajar a los 60 o 65 sin tener los 30 años de aportes: quedan menos herramientas para completarlos.',
+      'Firmar un retiro voluntario sin pactar los aportes.',
+      'No avisar a ANSES del reingreso laboral.',
+    ],
+    faq: [
+      { q: '¿Puedo seguir trabajando si ya cobro la jubilación?', a: 'Sí, en el régimen general: podés trabajar en relación de dependencia o como autónomo y cobrar tu haber. Tenés que avisar a ANSES y seguir aportando, aunque esos aportes no mejoran la jubilación.' },
+      { q: '¿Desde qué edad pueden obligarme a jubilarme?', a: 'Según la Ley 27.426, el empleador privado puede intimarte recién desde los 70 años, si reunís los requisitos para la PBU, y debe mantenerte hasta que obtengas el beneficio, con un máximo de 1 año.' },
+      { q: '¿Existe hoy la jubilación anticipada?', a: 'La Prestación Anticipada del Decreto 674/2021 se podía pedir hasta el 30/9/2025 según medios y no encontramos una prórroga. Confirmalo con ANSES.' },
+    ],
+    fuentes: [
+      { titulo: 'argentina.gob.ar: volver a la actividad laboral siendo jubilado', url: 'https://www.argentina.gob.ar/servicio/volver-la-actividad-laboral-siendo-jubilado' },
+      { titulo: 'Ley 24.241, arts. 34 y 34 bis (Infoleg)', url: 'https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/639/texact.htm' },
+      { titulo: 'Ley 27.426 (Infoleg)', url: 'https://servicios.infoleg.gob.ar/infolegInternet/anexos/305000-309999/305214/norma.htm' },
+      { titulo: 'Decreto 674/2021', url: 'https://www.argentina.gob.ar/normativa/nacional/decreto-674-2021-354718/texto' },
+      { titulo: 'Decreto 558/2023 (Boletín Oficial)', url: 'https://www.boletinoficial.gob.ar/detalleAviso/primera/297637/20231102' },
+    ],
+    relacionadas: ['retiro-por-invalidez-discapacidad', 'puam-requisitos-monto', 'regimen-general'],
   },
 ]
 
