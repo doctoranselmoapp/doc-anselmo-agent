@@ -72,6 +72,40 @@ export const MORATORIAS = {
 } as const
 
 /** Tabla de argentina.gob.ar "actividades especiales" (corpus regimenes/actividades-especiales.md). */
+
+/**
+ * REVISAR TIPO: en casos como la ley 24016 art.3 hay casos en que se computan anios dependiendo de la zona 
+ * (por ejemplo, si fue en zona desfavorable, se computan 4 anios por cada tres de servicio). Mi propuesta:
+ * 
+ * {
+    id: 'docente',
+    nombre: 'Régimen docente',
+
+    edad: {
+      mujer: 57,
+      varon: 60,
+    },
+
+    requisitos: {
+      serviciosTotales: 25,
+      serviciosAlFrenteDeAlumnos: 10,
+      alternativaServiciosTotales: 30,
+    },
+
+    computoDiferencial: {
+      aplicaA: [
+        'escuelas de ubicación muy desfavorable',
+        'escuelas de educación especial',
+      ],
+      aniosEfectivos: 3,
+      aniosComputables: 4,
+    },
+
+    actividades: ['docente'],
+    requiereRevisionHumana: true,
+  }
+ */
+
 export type RegimenEspecial = {
   id: string
   nombre: string
