@@ -1,4 +1,4 @@
-import { coincidencia, tema } from './relevance'
+import { coincidencia, prioridades, tema } from './relevance'
 import MiniSearch from 'minisearch'
 import { MINISEARCH_OPTIONS } from '@/lib/knowledge/options'
 import { normalizeText } from '@/lib/knowledge/text'
@@ -40,6 +40,10 @@ export function createSearcher(index: KnowledgeIndexFile): KnowledgeSearcher {
     search(query, ctx = {}, limit = 4) {
       if (!mini || !query.trim()) return []
       const q = tema([query, ctx.provincia, ...(ctx.aplicaA ?? [])].join(' '))
+      const destacados = prioridades(index.chunks, query, [ctx.provincia, ...(ctx.aplicaA ?? [])].join(' '))
+      const hits = destacados.slice(0, limit).map((chunk, i) => ({ ...chunk, score: destacados.length - i }))
+      if (hits.length >= limit || destacados.some(c => c.docId.startsWith('caja-') || c.docId === 'ciudad-de-buenos-aires-empleados'))
+        return hits
       const results = mini.search(tema(query), {
         prefix: (term) => term.length >= 4,
         fuzzy: (term) => (term.length >= 6 ? 0.2 : false),
@@ -58,14 +62,13 @@ export function createSearcher(index: KnowledgeIndexFile): KnowledgeSearcher {
           return boost
         },
       })
-      const hits: KnowledgeHit[] = []
       const perDoc = new Map<string, number>()
       for (const r of results) {
         const chunk = byId.get(String(r.id))
         if (!chunk || r.score <= 0 || !coincidencia(chunk.docId, chunk.jerarquia, q)) continue
-        if (hits.length && r.score < hits[0].score * 0.18) continue
+        if (destacados.includes(chunk) || r.score < results[0].score * 0.18) continue
         if (chunk.docId === 'montos-vigentes' && !/monto|haber|cuanto cob|bono|minima/.test(q)) continue
-        const n = perDoc.get(chunk.docId) ?? 0
+        const n = perDoc.get(chunk.docId) ?? destacados.filter(c => c.docId === chunk.docId).length
         if (n >= 2) continue
         perDoc.set(chunk.docId, n + 1)
         hits.push({ ...chunk, score: r.score })

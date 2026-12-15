@@ -205,7 +205,6 @@ export async function POST(request: Request) {
 
   const stream = createUIMessageStream<AnselmoUIMessage>({
     execute: async ({ writer }) => {
-      const provincial = ctx.entrada.cajas?.includes('Provincial')
       for (const resolved of chain) {
         if (request.signal.aborted) return
         const startedAt = performance.now()
@@ -258,8 +257,7 @@ export async function POST(request: Request) {
         }
         const limited = isRateLimit(streamError)
         respuesta = respuesta.trim().replace(/avísame/gi, m => m.replace('í', 'i').replace('Í', 'I'))
-        const real = !streamError && /[\p{L}\p{N}]/u.test(respuesta) &&
-          !(provincial && /24\.?016/.test(respuesta))
+        const real = !streamError && /[\p{L}\p{N}]/u.test(respuesta)
         const attempt = {
           model: resolved.modelId,
           elapsedMs: Math.round(performance.now() - startedAt),
@@ -281,9 +279,7 @@ export async function POST(request: Request) {
         }
         const delta = real
           ? etiqueta(perfil) + [cuenta, respuesta.trim()].filter(Boolean).join('\n\n')
-          : provincial
-            ? etiqueta(perfil) + 'No puedo confirmar los requisitos de tu régimen. Consultá en tu caja provincial qué servicios te reconoce.'
-            : etiqueta(perfil) + [cuenta, ctx.aclaracion || 'No pude confirmar ese punto. Consultá en ANSES o en tu caja cómo se aplica a tu caso.'].filter(Boolean).join('\n\n')
+          : etiqueta(perfil) + [cuenta, ctx.aclaracion || 'No pude confirmar ese punto. Consultá en ANSES o en tu caja cómo se aplica a tu caso.'].filter(Boolean).join('\n\n')
         const id = 'reply'
         writer.write({ type: 'start', messageMetadata: metadata })
         writer.write({ type: 'text-start', id })

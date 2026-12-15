@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "verificado": "2026-12-12",
+  "verificado": "2026-12-14",
   "formato": "markdown con frontmatter YAML; chunking por encabezados H2/H3",
   "archivos": [
     {
@@ -475,6 +475,235 @@
       ],
       "provincias": [
         "todas"
+      ]
+    },
+    {
+      "archivo": "caja-buenos-aires-ips.md",
+      "id": "caja-buenos-aires-ips",
+      "titulo": "Provincia de Buenos Aires: IPS (Instituto de Previsión Social) — requisitos, docentes y haber",
+      "ambito": "provincial",
+      "aplica_a": [
+        "empleados-publicos-provinciales",
+        "empleados-municipales",
+        "docentes-provinciales",
+        "docente",
+        "ips"
+      ],
+      "provincias": [
+        "buenos-aires"
+      ]
+    },
+    {
+      "archivo": "caja-cordoba.md",
+      "id": "caja-cordoba",
+      "titulo": "Córdoba: Caja de Jubilaciones, Pensiones y Retiros (Ley 8024) — requisitos, docentes y haber",
+      "ambito": "provincial",
+      "aplica_a": [
+        "empleados-publicos-provinciales",
+        "empleados-municipales",
+        "docentes-provinciales",
+        "docente"
+      ],
+      "provincias": [
+        "cordoba"
+      ]
+    },
+    {
+      "archivo": "caja-santa-fe.md",
+      "id": "caja-santa-fe",
+      "titulo": "Santa Fe: Caja de Jubilaciones y Pensiones (Ley 6915) — requisitos y régimen docente",
+      "ambito": "provincial",
+      "aplica_a": [
+        "empleados-publicos-provinciales",
+        "empleados-municipales",
+        "docentes-provinciales",
+        "docente"
+      ],
+      "provincias": [
+        "santa-fe"
+      ]
+    },
+    {
+      "archivo": "caja-entre-rios.md",
+      "id": "caja-entre-rios",
+      "titulo": "Entre Ríos: Caja de Jubilaciones y Pensiones — requisitos, docentes y reforma Ley 11.302",
+      "ambito": "provincial",
+      "aplica_a": [
+        "empleados-publicos-provinciales",
+        "empleados-municipales",
+        "docentes-provinciales",
+        "docente"
+      ],
+      "provincias": [
+        "entre-rios"
+      ]
+    },
+    {
+      "archivo": "caja-la-pampa.md",
+      "id": "caja-la-pampa",
+      "titulo": "La Pampa: Instituto de Seguridad Social (NJF 1170) — edades, sistema de puntos y docentes",
+      "ambito": "provincial",
+      "aplica_a": [
+        "empleados-publicos-provinciales",
+        "docentes-provinciales",
+        "docente",
+        "policias-provinciales"
+      ],
+      "provincias": [
+        "la-pampa"
+      ]
+    },
+    {
+      "archivo": "caja-chubut.md",
+      "id": "caja-chubut",
+      "titulo": "Chubut: Instituto de Seguridad Social y Seguros (Ley XVIII-32) — requisitos y docentes",
+      "ambito": "provincial",
+      "aplica_a": [
+        "empleados-publicos-provinciales",
+        "docentes-provinciales",
+        "docente"
+      ],
+      "provincias": [
+        "chubut"
+      ]
+    },
+    {
+      "archivo": "caja-neuquen.md",
+      "id": "caja-neuquen",
+      "titulo": "Neuquén: ISSN (Ley 611) — requisitos generales y docentes",
+      "ambito": "provincial",
+      "aplica_a": [
+        "empleados-publicos-provinciales",
+        "docentes-provinciales",
+        "docente"
+      ],
+      "provincias": [
+        "neuquen"
+      ]
+    },
+    {
+      "archivo": "caja-tierra-del-fuego.md",
+      "id": "caja-tierra-del-fuego",
+      "titulo": "Tierra del Fuego: Caja de Previsión Social (Ley 561) — requisitos, docentes y bonificación",
+      "ambito": "provincial",
+      "aplica_a": [
+        "empleados-publicos-provinciales",
+        "docentes-provinciales",
+        "docente"
+      ],
+      "provincias": [
+        "tierra-del-fuego"
+      ]
+    },
+    {
+      "archivo": "caja-santa-cruz.md",
+      "id": "caja-santa-cruz",
+      "titulo": "Santa Cruz: Caja de Previsión Social (Ley 1782) — requisitos y docentes",
+      "ambito": "provincial",
+      "aplica_a": [
+        "empleados-publicos-provinciales",
+        "docentes-provinciales",
+        "docente"
+      ],
+      "provincias": [
+        "santa-cruz"
+      ]
+    },
+    {
+      "archivo": "caja-chaco.md",
+      "id": "caja-chaco",
+      "titulo": "Chaco: InSSSeP (Ley 800-H, ex 4044) — requisitos generales y docentes",
+      "ambito": "provincial",
+      "aplica_a": [
+        "empleados-publicos-provinciales",
+        "empleados-municipales",
+        "docentes-provinciales",
+        "docente"
+      ],
+      "provincias": [
+        "chaco"
+      ]
+    },
+    {
+      "archivo": "caja-formosa.md",
+      "id": "caja-formosa",
+      "titulo": "Formosa: Caja de Previsión Social — requisitos y trámite",
+      "ambito": "provincial",
+      "aplica_a": [
+        "empleados-publicos-provinciales",
+        "docentes-provinciales"
+      ],
+      "provincias": [
+        "formosa"
+      ]
+    },
+    {
+      "archivo": "caja-corrientes.md",
+      "id": "caja-corrientes",
+      "titulo": "Corrientes: IPS (Instituto de Previsión Social) — requisitos y trámite",
+      "ambito": "provincial",
+      "aplica_a": [
+        "empleados-publicos-provinciales",
+        "docentes-provinciales"
+      ],
+      "provincias": [
+        "corrientes"
+      ]
+    },
+    {
+      "archivo": "caja-misiones.md",
+      "id": "caja-misiones",
+      "titulo": "Misiones: IPS (Ley XIX-Nº 2) — requisitos generales y docentes",
+      "ambito": "provincial",
+      "aplica_a": [
+        "empleados-publicos-provinciales",
+        "docentes-provinciales",
+        "docente"
+      ],
+      "provincias": [
+        "misiones"
+      ]
+    },
+    {
+      "archivo": "ciudad-de-buenos-aires-empleados.md",
+      "id": "ciudad-de-buenos-aires-empleados",
+      "titulo": "Ciudad de Buenos Aires (CABA): empleados y docentes porteños se jubilan por ANSES",
+      "ambito": "nacional",
+      "aplica_a": [
+        "empleados-publicos",
+        "docente",
+        "docentes-caba"
+      ],
+      "provincias": [
+        "caba"
+      ]
+    },
+    {
+      "archivo": "extranjeros.md",
+      "id": "extranjeros",
+      "titulo": "Extranjeros: cómo jubilarse en Argentina (ANSES, PUAM y convenios)",
+      "ambito": "nacional",
+      "aplica_a": [
+        "extranjeros",
+        "inmigrantes"
+      ],
+      "provincias": [
+        "todas"
+      ]
+    },
+    {
+      "archivo": "casos-provincia-y-nacion.md",
+      "id": "casos-provincia-y-nacion",
+      "titulo": "Casos combinados: años en una caja provincial y en ANSES",
+      "ambito": "nacional",
+      "aplica_a": [
+        "docente",
+        "empleados-publicos-provinciales",
+        "reciprocidad"
+      ],
+      "provincias": [
+        "todas",
+        "buenos-aires"
       ]
     }
   ]

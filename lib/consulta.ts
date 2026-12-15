@@ -1,3 +1,4 @@
+import { exterior, retiro } from './knowledge/relevance'
 // Arma el contexto de cada consulta: perfil + datos del mensaje -> motor de
 // reglas + búsqueda en la base de conocimiento. Lo usan el chat real y el demo.
 import { normalizeText } from '@/lib/knowledge/text'
@@ -30,7 +31,7 @@ const ACTIVIDAD_KEYWORDS: [RegExp, string][] = [
   [/medic[oa]/, 'profesional_medico'],
   [/ingenier|arquitect/, 'profesional_ingeniero_arquitecto'],
   [/contador|ciencias economicas/, 'profesional_contador'],
-  [/exterior|otro pais|espana|italia/, 'aportes_exterior'],
+  [exterior, 'aportes_exterior'],
 ]
 
 const PROVINCIA_KEYWORDS: [RegExp, string][] = [
@@ -79,7 +80,8 @@ export function extraerDatosDelTexto(texto: string): EntradaReglas {
     ...tramos.matchAll(/(?<![.,\d])(\d{1,2}(?:[.,]\d{1,2})?)(?:\s+anos)?\s+(?:frente al?|en|como|trabajados)\b/g),
   ]
   const valor = (m: RegExpMatchArray) => Number(m[1].replace(',', '.'))
-  if (/\b(sin aportes|cero aportes|no (?:tengo|tiene) aportes|nunca aporte)\b/.test(t)) out.aniosAportes = 0
+  const aporteExplicito = totales.length || /\baport[eo]\s+\d/.test(t)
+  if (!aporteExplicito && /\b(sin aportes|cero aportes|no (?:tengo|tiene) aportes|nunca aporte)\b/.test(t)) out.aniosAportes = 0
   else if (totales.length === 1 || (totales.length && /de los cuales|incluidos|en total/.test(t)))
     out.aniosAportes = valor(totales[0])
   else if (!totales.length && periodos.length === 1) out.aniosAportes = valor(periodos[0])
@@ -183,12 +185,12 @@ export type ContextoConsulta = {
   /** Texto compacto para inyectar en el prompt de sistema. */
   texto: string
   aclaracion?: string
+  consultaEspecial?: boolean
   pregunta?: string
   seguimiento?: boolean
   sinReferencia?: boolean
 }
 
-const MAX_CHUNK_IN_PROMPT = 420
 const MAX_HITS = 5
 
 export function resumirReglas(r: ResultadoReglas): string {
@@ -243,46 +245,32 @@ export function armarContexto(params: {
   const entrada = entradaDesdePerfil(params.perfil, params.textosUsuario)
   const reglas = evaluarRequisitosGenerales(entrada)
   const aplicaA = [...perfilKeywords(params.perfil), ...(entrada.actividades ?? [])]
-  const searchCtx = { aplicaA, provincia: entrada.jurisdicciones?.[0] }
-  // 1) La pregunta sola (lo que pregunta ahora), 2) pregunta + perfil, 3) la caja provincial si aplica.
-  const actividades = entrada.actividades ?? []
-  const queries: [string, number][] = [[params.pregunta, 2]]
-  if (entrada.hijos && /hij|crié|cuidad/i.test(params.pregunta))
-    queries.unshift(['reconocimiento de aportes por tareas de cuidado hijos', 1])
-  if (actividades.some((a) => a.startsWith('profesional_')) && searchCtx.provincia) {
-    queries.unshift([actividades.join(' ') + ' ' + searchCtx.provincia, 1])
-  }
-  if (aplicaA.length)
-    queries.push([[...new Set(aplicaA.map((a) => a.replace(/_/g, ' ')))].join(' ') + ' requisitos jubilacion', 2])
-  if (searchCtx.provincia && actividades.some((a) => a === 'docente' || a.startsWith('empleado_publico'))) {
-    queries.push([
-      'caja provincial ' +
-        searchCtx.provincia +
-        ' ' +
-        actividades.map((a) => a.replace(/_/g, ' ')).join(' ') +
-        ' requisitos',
-      2,
-    ])
-  }
-  queries.push([[params.pregunta, ...aplicaA].join(' '), 2])
-  const sinReferencia = !params.searcher.search(params.pregunta, searchCtx, 3).some((h) => h.fuentes.length)
-  const provincial = entrada.cajas?.includes('Provincial')
-  const ips = provincial && params.textosUsuario.some(t => /\bips\b/i.test(t))
-  if (ips) queries.unshift(['Buenos Aires IPS requisitos', 3])
+  const sigla = params.textosUsuario.slice().reverse().map(t => t.match(/\b(ips|issn|issys|insssep|cpsptf)\b/i)?.[0]).find(Boolean)
+  const searchCtx = { aplicaA: [...aplicaA, sigla ?? '', ...(entrada.cajas ?? [])], provincia: entrada.jurisdicciones?.[0] }
+  const consulta = normalizeText(params.pregunta)
+  const invalidez = retiro.test(consulta)
+  const internacional = exterior.test(consulta)
+  const consultaEspecial = invalidez || internacional
+  const queries: [string, number][] = [[params.pregunta, MAX_HITS]]
+  if (aplicaA.length) queries.push([aplicaA.join(' ') + ' requisitos jubilacion', 2])
   const hits: KnowledgeHit[] = []
   for (const [q, n] of queries) {
     let added = 0
     for (const h of params.searcher.search(q, searchCtx, n + 3)) {
       if (hits.length >= MAX_HITS || added >= n) break
+      if (consultaEspecial && !(
+        (invalidez && h.docId === 'invalidez-y-discapacidad' && /invalidez/i.test(h.seccion)) ||
+        (internacional && ['extranjeros', 'convenios-internacionales'].includes(h.docId))
+      )) continue
       if (!entrada.simulado && /caso simulado/i.test(h.jerarquia)) continue
-      if (provincial && (h.ambito !== 'provincial' ||
-        !(ips ? /\bIPS\b/i.test(h.seccion) : searchCtx.provincia && normalizeText(h.seccion).includes(normalizeText(searchCtx.provincia))) ||
-        /24\.?016/.test(h.text))) continue
       if (hits.some((x) => x.id === h.id)) continue
       hits.push(h)
       added++
     }
+    if (hits.length) break
   }
+  const provincial = entrada.cajas?.includes('Provincial') || hits.some(h => h.docId.startsWith('caja-'))
+  const sinReferencia = !hits.some(h => h.fuentes.length)
   const relevantes = sourcesFromHits(hits)
   const fuentes = mergeSources(relevantes.slice(0, 2), provincial ? [] : reglas.fuentes, relevantes).slice(
     0,
@@ -296,41 +284,41 @@ export function armarContexto(params: {
       (perfilTxt || 'usá los datos del diálogo'),
   )
 
+  if (invalidez)
+    parts.push('Respondé sobre retiro por invalidez con su ficha. Omití la comparación ordinaria y la pregunta sobre sexo.')
+  if (internacional)
+    parts.push('Revisá primero el convenio aplicable y explicá la totalización condicional antes de evaluar alternativas. No presupongas aportes por nacionalidad.')
+  if (/moratoria|24\.?476/.test(consulta))
+    parts.push('Compará las fechas declaradas con el período permitido por la ficha, sin garantizar admisión. Omití formularios y descargas.')
   if (provincial)
-    parts.push(
-      'NO VERIFICADO: requisitos y trámites de esta caja provincial. Empezá diciendo que no tenés los requisitos verificados y recomendá confirmarlos en ' +
-      (ips ? 'el IPS' : 'su caja') +
-      '. No des cifras, listas de documentación ni instrucciones de trámite. Ofrecé ordenar períodos y empleadores, identificar servicios a certificar o preparar preguntas sobre edad y servicios. Con aportes mixtos, sugerí consultar qué caja otorga la jubilación.',
-    )
-  else parts.push('MOTOR NACIONAL: cálculos y reglas bajo supuestos declarados. No verifica vigencia de moratorias ni trámites:\n' + resumirReglas(reglas))
+    parts.push('Separá las reglas de cada caja. Si solo conocés la provincia, respondé condicionalmente. Si dice IPS sin provincia, aclarale que asumís el bonaerense. No apliques el régimen general a docentes.')
+  else if (!consultaEspecial) parts.push('MOTOR NACIONAL: cálculos y reglas bajo supuestos declarados. No verifica vigencia de moratorias ni trámites:\n' + resumirReglas(reglas))
   if (!provincial && /puam|pension universal|adulto mayor/i.test(normalizeText(params.pregunta))) {
     parts.push(
       'DATO FIJO PUAM: Pensión Universal para el Adulto Mayor (Ley 27.260). Desde los 65 años, para quien no alcanza una jubilación. Paga el 80% del haber mínimo. Es incompatible con trabajar (salvo monotributo social) y con cobrar otra jubilación o pensión. No deja pensión por fallecimiento.',
     )
   }
-  if (sinReferencia)
-    parts.push(
-      'No hay fuente específica para esta pregunta. Los fragmentos del perfil son solo orientación general. Pedí confirmar en el organismo.',
-    )
   if (!montosDelMes()) parts.push('Los importes de las fichas pueden estar desactualizados. Omití montos.')
-  // La cobertura provincial actual es de referencia, sin requisitos validados.
-  const respaldo = provincial ? [] : hits.filter(h =>
-    h.ambito !== 'provincial' && h.verificado && h.confianza === 'alta' &&
+  const respaldo = hits.filter(h =>
+    (!provincial || h.docId.startsWith('caja-') || h.docId === 'casos-provincia-y-nacion' ||
+      h.docId === 'ciudad-de-buenos-aires-empleados' || h.docId.startsWith('reciprocidad-') ||
+      /^(moratoria-|tareas-de-cuidado|invalidez-|convenios-internacionales|extranjeros)/.test(h.docId)) &&
+    h.verificado && (h.confianza === 'alta' || (h.docId.startsWith('caja-') && h.confianza === 'media')) &&
     h.fuentes.some(f => !f.pendiente && f.url) && !/caso simulado/i.test(h.jerarquia),
   )
-  if (respaldo.length) {
-    parts.push(
-      'FUENTES VERIFICADAS A LA FECHA INDICADA: solo lo explícito y aplicable. Respetá las notas de vigencia.\n' +
-        respaldo.slice(0, 3)
-          .map(h => h.titulo + ' (' + h.verificado + ') ' + h.notas_vigencia +
-            '\n' + fragmento(h, params.pregunta).slice(0, MAX_CHUNK_IN_PROMPT))
-          .join('\n\n'),
-    )
-  } else if (!provincial) {
-    parts.push('Sin fragmentos verificados. Para lo que no cubre el motor, indicá que lo confirme en ANSES.')
+  if (!respaldo.length)
+    parts.push('Sin fragmentos verificados. Para lo que no cubre el motor, pedí confirmar en el organismo correspondiente.')
+  for (const h of respaldo) {
+    parts.push([
+      h.titulo + ' — ' + h.jerarquia,
+      'Verificación: ' + h.verificado + '. Confianza ' + h.confianza + '. ' + h.notas_vigencia,
+      fragmento(h, params.pregunta),
+      'Fuente: ' + h.fuentes[0].url,
+    ].join('\n'))
   }
   return {
     entrada,
+    consultaEspecial,
     reglas,
     hits,
     fuentes,

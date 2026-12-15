@@ -16,6 +16,7 @@ export function avisoCuidados(ctx: ContextoConsulta) {
 }
 
 export function proximaPregunta(ctx: ContextoConsulta, anterior = '') {
+  if (ctx.consultaEspecial) return ''
   const p = ctx.entrada
   const tercero = p.rol === 'tercero'
   const docente = p.actividades?.includes('docente')
@@ -36,6 +37,7 @@ export function proximaPregunta(ctx: ContextoConsulta, anterior = '') {
 
 export function cuentaBreve(ctx: ContextoConsulta) {
   const r = ctx.reglas
+  if (ctx.consultaEspecial || ctx.hits?.some(h => h.docId.startsWith('caja-'))) return ''
   if (r.estado === 'datos_insuficientes' || r.regimenesEspeciales.length ||
     ctx.entrada.actividades?.some(a => a.startsWith('docente')) ||
     ctx.entrada.cajas?.some(c => c !== 'ANSES')) return ''

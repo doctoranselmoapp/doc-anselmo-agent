@@ -173,7 +173,7 @@ test('el contexto separa límites provinciales, estimaciones y vigencia sin fuen
     searcher: { size: 0, documentos: 0, search: () => [] },
   }).texto
   const ips = contexto('Soy docente del IPS bonaerense', {})
-  assert.match(ips, /NO VERIFICADO.*el IPS/)
+  assert.match(ips, /Sin fragmentos verificados/)
   assert.doesNotMatch(ips, /MOTOR NACIONAL/)
   const madre = contexto('¿Cuánto me reconocen?', { sexo: 'mujer', edad: 61, hijos: 3 })
   assert.match(madre, /estimación base de 3/)
