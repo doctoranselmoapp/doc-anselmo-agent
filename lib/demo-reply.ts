@@ -51,6 +51,7 @@ export function respuestaLocal(ctx: ContextoConsulta) {
   const plan = preparar(p)
   const q = ctx.pregunta ?? ''
   if (ctx.aclaracion) return etiqueta(p) + ctx.aclaracion
+  if (ctx.respuestaFija) return etiqueta(p) + ctx.respuestaFija
   const r = ctx.reglas
   const cuidado = avisoCuidados(ctx)
   const siguiente = proximaPregunta(ctx)

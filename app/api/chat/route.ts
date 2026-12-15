@@ -60,14 +60,14 @@ function textOf(message: UIMessage): string {
 function streamPlainTextReply(
   reply: string,
   sources: KnowledgeSource[],
-  mode: 'simulated' | 'groq' | 'guard',
+  mode: 'simulated' | 'groq' | 'guard' | 'rules',
   extraHeaders?: Record<string, string>,
 ): Response {
   const stream = createUIMessageStream<AnselmoUIMessage>({
     execute: ({ writer }) => {
       const id = 'plain-reply'
       const metadata: AnselmoMessageMetadata = {
-        mode: mode === 'guard' || mode === 'groq' ? 'llm' : mode,
+        mode: mode === 'rules' ? undefined : mode === 'guard' || mode === 'groq' ? 'llm' : mode,
         sources,
       }
       writer.write({ type: 'start', messageMetadata: metadata })
@@ -164,6 +164,7 @@ export async function POST(request: Request) {
   }
 
   const anterior = history.at(-2)
+  if (ctx.respuestaFija) return streamPlainTextReply(etiqueta(perfil) + ctx.respuestaFija, ctx.fuentes, 'rules')
   const siguiente = proximaPregunta(ctx, anterior?.role === 'assistant' ? textOf(anterior) : '')
   const ultimo = history.at(-1)!
   // Solo una cifra interpretada en respuesta a una pregunta concreta evita el pedido.

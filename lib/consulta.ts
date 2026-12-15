@@ -7,6 +7,7 @@ import type { KnowledgeSource } from '@/lib/knowledge/types'
 import { PROVINCIAS, describePerfil, perfilKeywords, sanitizePerfil, type Perfil } from '@/lib/profile'
 import {
   evaluarRequisitosGenerales,
+  prorrataOrdinaria,
   montosDelMes,
   type EntradaReglas,
   type ResultadoReglas,
@@ -185,6 +186,7 @@ export type ContextoConsulta = {
   /** Texto compacto para inyectar en el prompt de sistema. */
   texto: string
   aclaracion?: string
+  respuestaFija?: string
   consultaEspecial?: boolean
   pregunta?: string
   seguimiento?: boolean
@@ -229,6 +231,29 @@ export function resumirReglas(r: ResultadoReglas): string {
   if (r.datosFaltantes.length) lines.push('Datos que faltan: ' + r.datosFaltantes.join('; '))
   return lines.join('\n')
 }
+function contextoProrrata(entrada: EntradaReglas, textos: string[]) {
+  const texto = textos.join('; ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  if (/\b(?:issn|issys|insssep|cpsptf)\b/.test(texto)) return
+  // Acercar la caja al período sin cruzar otra cifra, caja o frase.
+  const periodos = texto.replace(/\b(\d{1,2}(?:[.,]\d+)?\s+anos?)\s+como\s+(?:(?!\b(?:anses|ips)\b)[a-z ]){1,100}?(?:a|al|en)\s+(?:el |la )?(anses|ips)\b/g, '$1 en $2')
+  const tramos = [...periodos.matchAll(/\b(anses|ips)\s*:?\s*(\d{1,2}(?:[.,]\d+)?)\b|(?<![.,\d])(\d{1,2}(?:[.,]\d+)?)(?:\s+anos?)?(?: de aportes?| aportados?)?\s+(?:(?:en|al|a|para)\s+)?(?:el |la )?(anses|ips)\b(?!\s*:?\s*\d)/g)]
+  if (tramos.length !== 2) return
+  const periodo = (caja: string) => {
+    const m = tramos.find(t => (t[1] ?? t[4]) === caja)
+    return m ? Number((m[2] ?? m[3]).replace(',', '.')) : NaN
+  }
+  const p = prorrataOrdinaria(entrada, periodo('anses'), periodo('ips'))
+  if (!p) return
+  const numero = (n: number) => n.toLocaleString('es-AR', { maximumFractionDigits: 1 })
+  const otorgante = p.ips > p.anses ? 'IPS bonaerense' : 'ANSES'
+  const tramite = p.ips === p.anses ? 'Confirmá la caja otorgante con ambas cajas.' :
+    `La caja otorgante sería ${otorgante} por tener más años de aportes. Iniciá allí el trámite.`
+  const resultado = `${numero(p.edad)} años de edad y ${numero(p.servicios)} años de servicios`
+  const respuesta = `Con ${p.anses} años en ANSES y ${p.ips} en el IPS bonaerense, la prorrata da aproximadamente ${resultado}, suponiendo regímenes ordinarios y períodos sin superposición. ${tramite}`
+  const contexto = `MOTOR PRORRATA. Suponiendo regímenes ordinarios, IPS bonaerense y períodos sin superposición, explicá estos resultados sin recalcular. ANSES (peso ${p.anses}/${p.total}): ${p.edadAnses} años de edad y ${p.serviciosAnses} de servicios. IPS (peso ${p.ips}/${p.total}): ${p.provincial.edad} años de edad y ${p.provincial.servicios} de servicios. Promedios ponderados aproximados: ${resultado}.`
+  return { contexto, respuesta }
+}
+
 export function armarContexto(params: {
   perfil: Perfil
   textosUsuario: string[]
@@ -250,15 +275,34 @@ export function armarContexto(params: {
   const consulta = normalizeText(params.pregunta)
   const invalidez = retiro.test(consulta)
   const internacional = exterior.test(consulta)
-  const consultaEspecial = invalidez || internacional
+  const relato = normalizeText(params.textosUsuario.join(' '))
+  const cajas = new Set<string>(entrada.cajas?.filter(c => c !== 'Exterior' && c !== 'Otra'))
+  if (/\banses\b/.test(relato)) cajas.add('ANSES')
+  if (sigla || /caja provincial/.test(relato)) cajas.add('Provincial')
+  if (/caja municipal/.test(relato)) cajas.add('Municipal')
+  const reciprocidad = !invalidez && !internacional && (
+    cajas.size > 1 || /\b(reciprocidad|(?:dos|varias|distintas|diferentes|2) cajas)\b/.test(relato)
+  )
+  const consultaEspecial = invalidez || internacional || reciprocidad
   const queries: [string, number][] = [[params.pregunta, MAX_HITS]]
   if (aplicaA.length) queries.push([aplicaA.join(' ') + ' requisitos jubilacion', 2])
   const hits: KnowledgeHit[] = []
+  if (reciprocidad) {
+    // Reservar espacio para la regla combinada aunque el ranking favorezca una caja.
+    for (const [q, doc] of [
+      ['ANSES + IPS', 'casos-provincia-y-nacion'],
+      ['edad promedio proporción calcula', 'reciprocidad-y-computo-de-servicios'],
+    ]) {
+      const regla = params.searcher.search(q, {}, 12).find(h => h.docId === doc && /en proporción/i.test(h.text))
+      if (regla) hits.push(regla)
+    }
+  }
   for (const [q, n] of queries) {
     let added = 0
     for (const h of params.searcher.search(q, searchCtx, n + 3)) {
       if (hits.length >= MAX_HITS || added >= n) break
-      if (consultaEspecial && !(
+      if (reciprocidad && !h.docId.startsWith('reciprocidad-') && h.docId !== 'casos-provincia-y-nacion') continue
+      if ((invalidez || internacional) && !(
         (invalidez && h.docId === 'invalidez-y-discapacidad' && /invalidez/i.test(h.seccion)) ||
         (internacional && ['extranjeros', 'convenios-internacionales'].includes(h.docId))
       )) continue
@@ -287,9 +331,25 @@ export function armarContexto(params: {
   if (invalidez)
     parts.push('Respondé sobre retiro por invalidez con su ficha. Omití la comparación ordinaria y la pregunta sobre sexo.')
   if (internacional)
-    parts.push('Revisá primero el convenio aplicable y explicá la totalización condicional antes de evaluar alternativas. No presupongas aportes por nacionalidad.')
+    parts.push('Revisá primero el convenio aplicable y explicá la totalización condicional antes de evaluar alternativas. No presupongas aportes por nacionalidad. Si la ficha no identifica al organismo extranjero, decí solo “organismo competente del país”. Omití toda vía de aporte que la ficha no indique expresamente para este caso.')
   if (/moratoria|24\.?476/.test(consulta))
     parts.push('Compará las fechas declaradas con el período permitido por la ficha, sin garantizar admisión. Omití formularios y descargas.')
+  if (reciprocidad)
+    parts.push('Si los períodos corresponden a distintas cajas bajo reciprocidad, explicá primero la prorrata de edad y servicios según el tiempo en cada régimen. No exijas el mínimo íntegro de una sola caja ni calcules faltantes. Del ejemplo docente usá solo la regla proporcional, salvo que coincidan actividad y cajas.')
+  let respuestaFija: string | undefined
+  if (internacional && !invalidez && /\bvivo en argentina\b/.test(consulta) &&
+      /\baportes? (?:aca|en argentina)\b/.test(consulta) && /\d+ (?:anos )?(?:de aportes )?en paraguay\b/.test(consulta) &&
+      hits.some(h => h.docId === 'convenios-internacionales')) {
+    respuestaFija = 'Por el convenio entre Argentina y Paraguay, podés pedir que se sumen los períodos de aportes reconocidos en ambos países para evaluar si alcanzás el mínimo. Cada país paga su parte proporcional.\n\nReuní los certificados de trabajo y aportes de Paraguay. En el AMBA, consultá en la UDAI Organismos Externos de ANSES (Perón 332, CABA, de 8 a 14 h). En el interior, pedí turno en cualquier oficina de ANSES.'
+  }
+  if (reciprocidad && cajas.size === 2 && cajas.has('ANSES') && cajas.has('Provincial')) {
+    const calculo = contextoProrrata(entrada, params.textosUsuario)
+    if (calculo) {
+      parts.push(calculo.contexto)
+      if (params.textosUsuario.length === 1 || /\b(?:anses|ips|edad|prorrata|otorgante)\b|donde tramito|puedo jubilar|\d+ anos/.test(consulta))
+        respuestaFija = calculo.respuesta
+    }
+  }
   if (provincial)
     parts.push('Separá las reglas de cada caja. Si solo conocés la provincia, respondé condicionalmente. Si dice IPS sin provincia, aclarale que asumís el bonaerense. No apliques el régimen general a docentes.')
   else if (!consultaEspecial) parts.push('MOTOR NACIONAL: cálculos y reglas bajo supuestos declarados. No verifica vigencia de moratorias ni trámites:\n' + resumirReglas(reglas))
@@ -318,6 +378,7 @@ export function armarContexto(params: {
   }
   return {
     entrada,
+    respuestaFija: aclaracion ? undefined : respuestaFija,
     consultaEspecial,
     reglas,
     hits,

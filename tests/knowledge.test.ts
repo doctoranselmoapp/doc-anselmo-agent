@@ -1,5 +1,6 @@
 // Tests de la base de conocimiento: parseo, chunking por H2/H3 y búsqueda
 // con normalización de acentos. Usa fixtures y el corpus real.
+import { ANSELMO_SYSTEM_PROMPT } from '../lib/anselmo-prompt'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -165,4 +166,64 @@ test('retiro por invalidez sin entrevista del régimen general', () => {
   assert.equal(proximaPregunta(ctx), '')
   assert.doesNotMatch(ctx.texto, /MOTOR NACIONAL/)
   assert.match(ctx.texto, /Retiro por invalidez[\s\S]*66%/)
+})
+
+
+test('convenio internacional exige respaldo para identificar al emisor', () => {
+  const { texto } = consultar('Soy paraguayo con 18 años de aportes acá y 10 en Paraguay')
+  assert.match(texto, /Países con convenio/)
+  assert.doesNotMatch(texto, /SUNAFIL/i)
+  assert.match(ANSELMO_SYSTEM_PROMPT, /organismos, modalidades y trámites.*nombre.*función.*país/)
+})
+
+test('Santa Fe no permite invertir la compensación para adelantar la edad', () => {
+  const { texto } = consultar('Soy varón de 63 años con 33 años de aportes en la caja de Santa Fe')
+  assert.match(texto, /2 años de edad de más/)
+  assert.doesNotMatch(texto, /MOTOR NACIONAL|modalidad anticipada/i)
+  assert.match(ANSELMO_SYSTEM_PROMPT, /nunca permite adelantar la edad mínima/)
+  assert.match(ANSELMO_SYSTEM_PROMPT, /una o dos frases en prosa/)
+})
+
+test('la reciprocidad desplaza la cuenta individual incluso entre turnos', () => {
+  for (const textosUsuario of [
+    ['Varón de 62 años, ANSES 15 años + IPS 18 años'],
+    ['Aporté 18 años al IPS', 'También tengo 15 en ANSES', '¿Me puedo jubilar?'],
+  ]) {
+    const ctx = armarContexto({ perfil: {}, textosUsuario, pregunta: textosUsuario.at(-1)!, searcher: indiceReal })
+    assert.match(ctx.texto, /prorrata de edad y servicios/)
+    assert.match(ctx.texto, /La edad y los años exigidos se calculan/)
+    assert.match(ctx.texto, /Cómo se calcula la edad/)
+    assert.doesNotMatch(ctx.texto, /Requisitos de edad y servicios \(IPS\)/)
+    assert.doesNotMatch(ctx.texto, /MOTOR NACIONAL/)
+    assert.equal(cuentaBreve(ctx), '')
+  }
+})
+
+test('el motor pondera edad y servicios por los años de cada caja', () => {
+  for (const textosUsuario of [
+    ['ANSES 15 + IPS 18, varón de 62'],
+    ['Soy varón de 62 años, aporté 18 años al IPS', 'También tengo 15 en ANSES'],
+  ]) {
+    const { texto } = armarContexto({ perfil: {}, textosUsuario, pregunta: textosUsuario.at(-1)!, searcher: indiceReal })
+    assert.match(texto, /ANSES \(peso 15\/33\): 65 años de edad y 30 de servicios/)
+    assert.match(texto, /IPS \(peso 18\/33\): 60 años de edad y 35 de servicios/)
+    assert.match(texto, /62,3 años de edad y 32,7 años de servicios/)
+  }
+  assert.match(consultar('Mujer, IPS 10 años y ANSES 30 años').texto, /60 años de edad y 31,3 años de servicios/)
+  for (const caso of ['ANSES 15 + IPS 18', 'Varón ANSES 15 + IPS', 'Docente varón ANSES 15 + IPS 18'])
+    assert.doesNotMatch(consultar(caso).texto, /MOTOR PRORRATA/)
+})
+
+test('un turno con empleos separados entrega la prorrata sin intervención del modelo', () => {
+  const ctx = consultar('Tengo 15 años como empleado en una empresa privada con aportes a ANSES y 18 años como administrativo de la provincia de Buenos Aires en el IPS. Soy varón de 62. ¿Dónde tramito y qué edad necesito?')
+  assert.match(ctx.texto, /ANSES \(peso 15\/33\).*IPS \(peso 18\/33\)/)
+  assert.match(ctx.respuestaFija ?? '', /62,3 años de edad y 32,7 años de servicios.*otorgante sería IPS/)
+})
+
+test('un turno con residencia argentina y aportes en Paraguay se limita al convenio', () => {
+  const ctx = consultar('Soy paraguayo, vivo en Argentina hace 25 años, tengo 65 años y 18 años de aportes acá y 10 en Paraguay. ¿Cómo me jubilo?')
+  const respuesta = ctx.respuestaFija ?? ''
+  assert.match(respuesta, /sumen los períodos.*Cada país paga su parte proporcional/)
+  assert.match(respuesta, /ANSES.*Perón 332/)
+  assert.doesNotMatch(respuesta, /PUAM|prorrata|exterior/i)
 })

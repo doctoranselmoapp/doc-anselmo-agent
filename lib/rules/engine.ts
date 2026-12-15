@@ -299,3 +299,24 @@ export function evaluarRequisitosGenerales(entrada: EntradaReglas): ResultadoReg
 }
 
 export { pesos as formatPesos }
+
+export function prorrataOrdinaria(entrada: EntradaReglas, anses: number, ips: number) {
+  const { sexo, actividades, jurisdicciones } = entrada
+  if (sexo !== 'varon' && sexo !== 'mujer') return
+  if (actividades?.some(a => !['relacion_dependencia', 'autonomo', 'monotributo'].includes(a)) ||
+      jurisdicciones?.some(j => j !== 'Buenos Aires')) return
+  if (![anses, ips].every(n => Number.isFinite(n) && n > 0)) return
+
+  const total = anses + ips
+  const nacional = REGIMEN_GENERAL
+  const provincial = { edad: 60, servicios: 35 }
+  const ponderar = (a: number, b: number) => (anses * a + ips * b) / total
+  return {
+    total, anses, ips,
+    edadAnses: nacional.edadMinima[sexo],
+    serviciosAnses: nacional.aniosAportes,
+    provincial,
+    edad: ponderar(nacional.edadMinima[sexo], provincial.edad),
+    servicios: ponderar(nacional.aniosAportes, provincial.servicios),
+  }
+}
