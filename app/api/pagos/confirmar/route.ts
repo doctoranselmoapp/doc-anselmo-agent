@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
-import { isAllowedPublicChatRequest } from '@/lib/api-guard'
+import { isAllowedStateChangingRequest } from '@/lib/api-guard'
 import { rateLimitKeyFromRequest } from '@/lib/chat-rate-limit'
+import { referenciaCoincideCheckout, referenciaDeCookie } from '@/lib/pagos/checkout-intent'
 import { pagosHabilitados } from '@/lib/pagos/config'
-import { evaluarPago, obtenerPago } from '@/lib/pagos/mercadopago'
+import { emailDelPagador, evaluarPago, obtenerPago } from '@/lib/pagos/mercadopago'
 import { emitirPase, opcionesCookiePase, PASE_COOKIE } from '@/lib/pagos/pase'
-import { permitirPago } from '@/lib/pagos/rate-limit'
+import { permitirConfirmarPago } from '@/lib/pagos/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,30 +19,72 @@ const MENSAJES: Record<string, string> = {
   vencido: 'El acceso de ese pago ya venció.',
 }
 
+function normalizarEmail(input: unknown): string {
+  return typeof input === 'string' ? input.trim().toLowerCase() : ''
+}
+
 /** Verifica el pago contra la API de Mercado Pago (no confía en los parámetros de la URL) y deja la cookie firmada. */
 export async function POST(request: Request) {
-  if (!isAllowedPublicChatRequest(request, 'POST /api/pagos/confirmar'))
+  if (!isAllowedStateChangingRequest(request, 'POST /api/pagos/confirmar'))
     return NextResponse.json({ error: 'Solicitud inválida' }, { status: 403 })
   if (!pagosHabilitados())
     return NextResponse.json({ error: 'Los pagos todavía no están habilitados.' }, { status: 503 })
-  if (!permitirPago('confirmar:' + rateLimitKeyFromRequest(request)))
+  const rateKey = rateLimitKeyFromRequest(request)
+  if (!permitirConfirmarPago(rateKey))
     return NextResponse.json({ error: 'Demasiados intentos. Probá en unos minutos.' }, { status: 429 })
   let paymentId = ''
+  let emailRecuperacion = ''
   try {
-    const body = (await request.json()) as { paymentId?: unknown }
+    const body = (await request.json()) as { paymentId?: unknown; email?: unknown }
     paymentId = String(body?.paymentId ?? '').trim()
+    emailRecuperacion = normalizarEmail(body?.email)
   } catch {
     /* body inválido */
   }
   if (!/^\d{1,20}$/.test(paymentId))
     return NextResponse.json({ error: 'Número de operación inválido.' }, { status: 400 })
+  const cookieHeader = request.headers.get('cookie')
+  const tieneCheckout = referenciaDeCookie(cookieHeader) !== null
+  if (!tieneCheckout && !emailRecuperacion) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          'Iniciá el pago desde este navegador o recuperá el acceso con el mail de Mercado Pago y el número de operación.',
+        requiereEmail: true,
+      },
+      { status: 403 },
+    )
+  }
   try {
-    const r = evaluarPago(await obtenerPago(paymentId))
+    const pago = await obtenerPago(paymentId)
+    const r = evaluarPago(pago)
     if (!r.ok) {
       return NextResponse.json(
         { ok: false, motivo: r.motivo, error: MENSAJES[r.motivo] ?? 'No pudimos confirmar el pago.' },
         { status: r.motivo === 'pendiente' ? 202 : 402 },
       )
+    }
+    const recovery = !referenciaCoincideCheckout(cookieHeader, pago?.external_reference)
+    if (recovery) {
+      if (!emailRecuperacion) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              'Para recuperar el acceso en otro dispositivo, ingresá el mail que usaste en Mercado Pago y el número de operación.',
+            requiereEmail: true,
+          },
+          { status: 403 },
+        )
+      }
+      const mailPago = emailDelPagador(pago)
+      if (!mailPago || mailPago !== emailRecuperacion) {
+        return NextResponse.json(
+          { ok: false, error: 'El mail no coincide con el pagador de esa operación en Mercado Pago.' },
+          { status: 403 },
+        )
+      }
     }
     const { token, exp } = emitirPase(paymentId, r.aprobadoMs)
     const res = NextResponse.json({ ok: true, vence: new Date(exp * 1000).toISOString() })

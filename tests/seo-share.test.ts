@@ -98,7 +98,7 @@ test('la analítica solo acepta eventos conocidos y tokens simples', () => {
 
 test('la ruta de eventos protege el origen, limita el tamaño y no registra IP ni cookies', () => {
   const route = source('../app/api/evento/route.ts')
-  assert.match(route, /isAllowedPublicChatRequest/)
+  assert.match(route, /isAllowedStateChangingRequest/)
   assert.match(route, /MAX_BYTES/)
   assert.doesNotMatch(route, /x-forwarded-for|cookies|user-agent/i)
 })

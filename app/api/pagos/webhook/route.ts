@@ -6,10 +6,14 @@ export const dynamic = 'force-dynamic'
 
 /**
  * Notificaciones de Mercado Pago. Sin base de datos: el desbloqueo se hace al volver del checkout
- * (o con el número de operación). Acá solo validamos la firma, verificamos el pago contra la API y lo registramos
- * sin datos personales, para tener trazabilidad de cobros.
+ * (o con el número de operación). Verificamos firma cuando hay secreto; siempre re-consultamos el pago
+ * en la API de MP (nunca confiamos en el cuerpo del webhook para habilitar acceso).
  */
 export async function POST(request: Request) {
+  if (!process.env.MP_ACCESS_TOKEN?.trim())
+    return NextResponse.json({ error: 'pagos_no_configurados' }, { status: 503 })
+  if (!pagosHabilitados()) return NextResponse.json({ ok: true, ignorado: true })
+
   const url = new URL(request.url)
   let body: { type?: string; action?: string; data?: { id?: unknown } } = {}
   try {
@@ -30,12 +34,18 @@ export async function POST(request: Request) {
     })
     if (!ok) return NextResponse.json({ error: 'firma inválida' }, { status: 401 })
   }
-  if (tipo !== 'payment' || !/^\d{1,20}$/.test(dataId) || !pagosHabilitados())
+
+  if (tipo !== 'payment' || !/^\d{1,20}$/.test(dataId))
     return NextResponse.json({ ok: true, ignorado: true })
   try {
     const pago = await obtenerPago(dataId)
     const r = evaluarPago(pago)
-    console.info('[pagos] webhook', { id: dataId, status: pago?.status ?? 'no_encontrado', habilita: r.ok })
+    console.info('[pagos] webhook', {
+      id: dataId,
+      status: pago?.status ?? 'no_encontrado',
+      habilita: r.ok,
+      firma: secret ? 'verificada' : 'sin_secreto',
+    })
   } catch (e) {
     console.error('[pagos] webhook', e instanceof Error ? e.message : 'error')
     // 500 hace que Mercado Pago reintente más tarde.

@@ -11,6 +11,8 @@ import {
   validarFirmaWebhook,
   type PagoMP,
 } from '../lib/pagos/mercadopago'
+import { PRODUCTION_APP_ORIGIN } from '../lib/api-guard'
+import { nuevaReferenciaCheckout } from '../lib/pagos/checkout-intent'
 import { resetPagoRateLimitForTests } from '../lib/pagos/rate-limit'
 import { checkFreeLlmDailyQuota, resetChatQuotaForTests } from '../lib/chat-quota'
 import { opcionesParaCompletar, pasosDelPlan } from '../lib/informe'
@@ -21,6 +23,7 @@ afterEach(() => {
   globalThis.fetch = realFetch
   delete process.env.MP_ACCESS_TOKEN
   delete process.env.MP_WEBHOOK_SECRET
+  delete process.env.ANSELMO_BOOTSTRAP_SECRET
   resetPagoRateLimitForTests()
 })
 
@@ -133,17 +136,23 @@ test('obtenerPago valida el id antes de llamar a la API', async () => {
 })
 
 test('confirmar: verifica contra la API y deja cookie de pase', async () => {
+  process.env.ANSELMO_BOOTSTRAP_SECRET = 'x'.repeat(40)
+  const intent = nuevaReferenciaCheckout()
   const { POST } = await import('../app/api/pagos/confirmar/route')
-  const req = (id: string) =>
-    new Request('http://localhost:3000/api/pagos/confirmar', {
+  const req = (id: string, body: object = { paymentId: id }, cookie = `anselmo_checkout=${intent.token}`) =>
+    new Request(`${PRODUCTION_APP_ORIGIN}/api/pagos/confirmar`, {
       method: 'POST',
-      headers: { origin: 'http://localhost:3000', 'content-type': 'application/json' },
-      body: JSON.stringify({ paymentId: id }),
+      headers: {
+        origin: PRODUCTION_APP_ORIGIN,
+        'content-type': 'application/json',
+        cookie,
+      },
+      body: JSON.stringify(body),
     })
   const sinToken = await POST(req('1'))
   assert.equal(sinToken.status, 503)
   process.env.MP_ACCESS_TOKEN = 'TEST-token'
-  let pago: PagoMP = aprobado({ id: 777 })
+  let pago: PagoMP = aprobado({ id: 777, external_reference: intent.referencia })
   globalThis.fetch = (async (url: string) => {
     assert.match(String(url), /\/v1\/payments\/777$/)
     return new Response(JSON.stringify(pago))
@@ -153,7 +162,24 @@ test('confirmar: verifica contra la API y deja cookie de pase', async () => {
   const cookie = ok.headers.get('set-cookie') ?? ''
   assert.match(cookie, /anselmo_pase=v1\.777\./)
   assert.match(cookie, /HttpOnly/i)
-  pago = aprobado({ id: 777, status: 'rejected' })
+  let llamadasSinAuth = 0
+  globalThis.fetch = (async () => {
+    llamadasSinAuth++
+    return new Response(JSON.stringify(aprobado()))
+  }) as typeof fetch
+  const sinCheckout = await POST(req('777', { paymentId: '777' }, ''))
+  assert.equal(sinCheckout.status, 403)
+  assert.equal(llamadasSinAuth, 0)
+  pago = aprobado({
+    id: 888,
+    external_reference: intent.referencia,
+    payer: { email: 'payer@example.com' },
+  })
+  globalThis.fetch = (async () => new Response(JSON.stringify(pago))) as typeof fetch
+  const recovery = await POST(req('888', { paymentId: '888', email: 'payer@example.com' }, ''))
+  assert.equal(recovery.status, 200)
+  pago = aprobado({ id: 777, status: 'rejected', external_reference: intent.referencia })
+  globalThis.fetch = (async () => new Response(JSON.stringify(pago))) as typeof fetch
   const no = await POST(req('777'))
   assert.equal(no.status, 402)
   assert.equal(no.headers.get('set-cookie'), null)
@@ -163,6 +189,7 @@ test('confirmar: verifica contra la API y deja cookie de pase', async () => {
 test('webhook: rechaza firma inválida cuando hay MP_WEBHOOK_SECRET', async () => {
   const { POST } = await import('../app/api/pagos/webhook/route')
   process.env.MP_WEBHOOK_SECRET = 'secreto'
+  process.env.MP_ACCESS_TOKEN = 'TEST-token'
   const r = await POST(
     new Request('http://localhost/api/pagos/webhook?data.id=1&type=payment', {
       method: 'POST',
@@ -171,9 +198,32 @@ test('webhook: rechaza firma inválida cuando hay MP_WEBHOOK_SECRET', async () =
     }),
   )
   assert.equal(r.status, 401)
+})
+
+test('webhook: sin MP_WEBHOOK_SECRET consulta igual el pago en la API de MP', async () => {
+  const { POST } = await import('../app/api/pagos/webhook/route')
+  process.env.MP_ACCESS_TOKEN = 'TEST-token'
   delete process.env.MP_WEBHOOK_SECRET
-  const ign = await POST(new Request('http://localhost/api/pagos/webhook', { method: 'POST', body: '{}' }))
-  assert.equal(ign.status, 200)
+  let llamadas = 0
+  globalThis.fetch = (async (url: string) => {
+    assert.match(String(url), /\/v1\/payments\/42$/)
+    llamadas++
+    return new Response(JSON.stringify(aprobado({ id: 42 })))
+  }) as typeof fetch
+  const res = await POST(
+    new Request('http://localhost/api/pagos/webhook?data.id=42&type=payment', {
+      method: 'POST',
+      body: JSON.stringify({ type: 'payment', data: { id: '42' } }),
+    }),
+  )
+  assert.equal(res.status, 200)
+  assert.equal(llamadas, 1)
+  delete process.env.MP_ACCESS_TOKEN
+  globalThis.fetch = realFetch
+  const sinToken = await POST(
+    new Request('http://localhost/api/pagos/webhook?data.id=1&type=payment', { method: 'POST', body: '{}' }),
+  )
+  assert.equal(sinToken.status, 503)
 })
 
 test('cupo de IA: con pase es más amplio que el gratis', () => {

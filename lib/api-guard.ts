@@ -41,22 +41,32 @@ export function logChatGuardRejection(request: Request, context: string, reason:
   })
 }
 
+function originOrRefererAllowed(request: Request): boolean {
+  const origin = request.headers.get('origin')
+  const referer = request.headers.get('referer')
+  if (startsWithAllowedOrigin(origin)) return true
+  if (startsWithAllowedOrigin(referer)) return true
+  return false
+}
+
 /**
- * Acepta si Origin o Referer corresponden a un origen permitido, o Sec-Fetch-Site es same-origin.
- * No usa Host ni X-Forwarded-Host.
+ * Lecturas del sitio (GET session/bootstrap). Acepta Origin o Referer permitidos.
+ * No usa Sec-Fetch-Site ni Host / X-Forwarded-Host.
  */
 export function isAllowedPublicChatRequest(request: Request, context = 'chat-api'): boolean {
   if (process.env.NODE_ENV !== 'production' && process.env.ANSELMO_SKIP_ORIGIN_CHECK === '1') return true
+  if (originOrRefererAllowed(request)) return true
+  logChatGuardRejection(request, context, 'rejected: no matching origin or referer')
+  return false
+}
 
-  const origin = request.headers.get('origin')
-  const referer = request.headers.get('referer')
-  const fetchSite = request.headers.get('sec-fetch-site')
-
-  if (startsWithAllowedOrigin(origin)) return true
-  if (startsWithAllowedOrigin(referer)) return true
-  if (fetchSite === 'same-origin') return true
-
-  logChatGuardRejection(request, context, 'rejected: no matching origin, referer, or sec-fetch-site')
+/**
+ * Escrituras desde el navegador (POST). Exige Origin o Referer permitidos; no confía en Sec-Fetch-Site sin ellos.
+ */
+export function isAllowedStateChangingRequest(request: Request, context = 'state-changing'): boolean {
+  if (process.env.NODE_ENV !== 'production' && process.env.ANSELMO_SKIP_ORIGIN_CHECK === '1') return true
+  if (originOrRefererAllowed(request)) return true
+  logChatGuardRejection(request, context, 'rejected: state-changing without matching origin or referer')
   return false
 }
 

@@ -6,7 +6,7 @@ import {
 } from 'ai'
 import { NextResponse } from 'next/server'
 import { ANSELMO_SYSTEM_PROMPT, turnPromptAddendum } from '@/lib/anselmo-prompt'
-import { isAllowedPublicChatRequest, logChatGuardRejection, requestOrigin } from '@/lib/api-guard'
+import { isAllowedStateChangingRequest, logChatGuardRejection, requestOrigin } from '@/lib/api-guard'
 import { readBrowserSessionId } from '@/lib/browser-session'
 import { validateChatBootstrapToken } from '@/lib/chat-bootstrap'
 import { tryAcquireGlobalLlmSlot } from '@/lib/chat-llm-budget'
@@ -20,7 +20,8 @@ import { respuestaEnContexto, armarContexto } from '@/lib/consulta'
 import { proximaPregunta, cuentaBreve, buildSimulatedReply } from '@/lib/demo-reply'
 import { getKnowledgeSearcher } from '@/lib/knowledge'
 import type { KnowledgeSource } from '@/lib/knowledge/types'
-import { getModelChain, resolveLlmStatus } from '@/lib/llm/provider'
+import { ANSELMO_DATOS_VIGENTES_PROMPT } from '@/lib/knowledge/datos-vigentes'
+import { getModelChain, isCompactLlmModel, resolveLlmStatus } from '@/lib/llm/provider'
 import { computeTokensPerSec, type ModelTelemetry } from '@/lib/llm/telemetry'
 import { sanitizePerfil } from '@/lib/profile'
 import { etiqueta } from '@/lib/plan'
@@ -114,7 +115,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 })
   }
 
-  if (!isAllowedPublicChatRequest(request, 'POST /api/chat')) {
+  if (!isAllowedStateChangingRequest(request, 'POST /api/chat')) {
     logChatGuardRejection(request, 'POST /api/chat', 'blocked before handler')
     return NextResponse.json({ error: 'Solicitud inválida' }, { status: 403 })
   }
@@ -197,6 +198,7 @@ export async function POST(request: Request) {
   const cuenta = cuentaBreve(ctx)
   const system = [
     ANSELMO_SYSTEM_PROMPT,
+    ANSELMO_DATOS_VIGENTES_PROMPT,
     turnPromptAddendum(followUp),
     ctx.aclaracion ? 'Hay una contradicción. Pedí aclararla: ' + ctx.aclaracion
       : siguiente && 'Si aporta al caso, esta es una posible pregunta pendiente: ' + siguiente,
@@ -229,14 +231,18 @@ export async function POST(request: Request) {
 
         let respuesta = ''
         try {
+          const compact = resolved.tier === 'compact' || isCompactLlmModel(resolved.modelId)
           const result = streamText({
             model: resolved.model,
             abortSignal: request.signal,
-            system,
+            system: compact
+              ? system +
+                '\n\nModelo compacto de respaldo: respondé solo con DATOS VIGENTES y el contexto del turno; no uses conocimiento general. Si no está respaldado, decilo.'
+              : system,
             messages: modelMessages,
-            maxOutputTokens: 2048,
+            maxOutputTokens: compact ? 1024 : 2048,
             maxRetries: 0,
-            temperature: 0.3,
+            temperature: compact ? 0.1 : 0.3,
             providerOptions: resolved.providerOptions,
             onChunk: ({ chunk }) => {
               if (firstTokenAt === null && (chunk.type === 'text-delta' || chunk.type === 'reasoning-delta'))
@@ -260,7 +266,9 @@ export async function POST(request: Request) {
         respuesta = respuesta.trim().replace(/avísame/gi, m => m.replace('í', 'i').replace('Í', 'I'))
         const real = !streamError && /[\p{L}\p{N}]/u.test(respuesta)
         const attempt = {
-          model: resolved.modelId,
+          provider: resolved.provider,
+          model: responseModel || resolved.modelId,
+          tier: resolved.tier,
           elapsedMs: Math.round(performance.now() - startedAt),
           outcome: request.signal.aborted ? 'aborted' : limited ? '429' : streamError ? 'error' : real ? 'ok' : 'invalid',
         }

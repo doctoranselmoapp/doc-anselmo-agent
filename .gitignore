@@ -34,3 +34,6 @@ next-env.d.ts
 __pycache__/
 .venv/
 *.pyc
+
+# accidental corepack cache from wrong cwd
+/200/

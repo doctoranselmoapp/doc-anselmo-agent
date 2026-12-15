@@ -28,3 +28,23 @@ export function desglose(r: ResultadoReglas) {
     )
   return lines
 }
+
+/** Tabla Markdown GFM para respuestas que piden ver el caso en tabla. */
+export function tablaDesglose(r: ResultadoReglas): string {
+  const filas: [string, string][] = [
+    ['Aportes requeridos', anios(r.aportesRequeridos)],
+    ['Aportes declarados', r.aportesDeclarados === null ? 'A confirmar' : anios(r.aportesDeclarados)],
+    [
+      'Diferencia inicial',
+      r.aportesDeclarados === null
+        ? 'A confirmar'
+        : numero(r.aportesRequeridos) + ' − ' + numero(r.aportesDeclarados) + ' = ' + anios(r.diferenciaInicial),
+    ],
+    ['Compensación por edad', anios(r.compensacionAnios)],
+    ['Años de aportes por cubrir', anios(r.faltanAniosAportes)],
+    ['Estado régimen general', r.resumen],
+  ]
+  return (
+    '| Concepto | Detalle |\n| --- | --- |\n' + filas.map(([a, b]) => `| ${a} | ${b} |`).join('\n')
+  )
+}

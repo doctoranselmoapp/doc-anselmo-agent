@@ -1,4 +1,4 @@
-import { isAllowedPublicChatRequest } from '@/lib/api-guard'
+import { isAllowedStateChangingRequest } from '@/lib/api-guard'
 import { normalizarEvento } from '@/lib/analytics'
 
 export const dynamic = 'force-dynamic'
@@ -6,7 +6,7 @@ const MAX_BYTES = 1024
 
 /** Recibe un evento anónimo y lo escribe en el log del servidor. No guarda la IP de quien consulta ni datos del caso. */
 export async function POST(request: Request) {
-  if (!isAllowedPublicChatRequest(request, 'evento')) return new Response(null, { status: 403 })
+  if (!isAllowedStateChangingRequest(request, 'evento')) return new Response(null, { status: 403 })
   const texto = await request.text()
   if (texto.length > MAX_BYTES) return new Response(null, { status: 413 })
   let json: unknown

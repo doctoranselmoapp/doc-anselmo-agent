@@ -39,5 +39,17 @@ test('selección de proveedor', () => {
   assert.equal(custom.mode === 'groq' && custom.fallbackModel, null)
   assert.equal(custom.mode === 'groq' && custom.baseURL, 'https://x.test/v1')
   assert.deepEqual(getModelChain({ GROQ_API_KEY: 'k' }).map(m => m.modelId), ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'])
+  assert.deepEqual(
+    getModelChain({ GROQ_API_KEY: 'k', NEBIUS_API_KEY: 'nk', NEBIUS_MODEL_ID: 'openai/gpt-oss-120b' }).map(m => [
+      m.provider,
+      m.modelId,
+      m.tier,
+    ]),
+    [
+      ['groq', 'openai/gpt-oss-120b', 'substantive'],
+      ['nebius-token-factory', 'openai/gpt-oss-120b', 'substantive'],
+      ['groq', 'openai/gpt-oss-20b', 'compact'],
+    ],
+  )
   assert.deepEqual(getModelChain({}), [])
 })

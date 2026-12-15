@@ -41,7 +41,7 @@ export function armarPreferencia(origin: string, referencia = REFERENCIA_PREFIJO
   }
 }
 
-export async function crearPreferencia(origin: string, fetchImpl: Fetch = fetch) {
+export async function crearPreferencia(origin: string, referencia?: string, fetchImpl: Fetch = fetch) {
   const res = await fetchImpl(API + '/checkout/preferences', {
     method: 'POST',
     headers: {
@@ -49,7 +49,7 @@ export async function crearPreferencia(origin: string, fetchImpl: Fetch = fetch)
       'Content-Type': 'application/json',
       'X-Idempotency-Key': randomBytes(16).toString('hex'),
     },
-    body: JSON.stringify(armarPreferencia(origin)),
+    body: JSON.stringify(armarPreferencia(origin, referencia)),
     signal: AbortSignal.timeout(10_000),
   })
   if (!res.ok) throw new Error('mercadopago_preference_' + res.status)
@@ -65,6 +65,12 @@ export type PagoMP = {
   transaction_amount?: number
   external_reference?: string | null
   date_approved?: string | null
+  payer?: { email?: string | null }
+}
+
+export function emailDelPagador(pago: PagoMP | null): string | null {
+  const e = pago?.payer?.email?.trim().toLowerCase()
+  return e && e.includes('@') ? e : null
 }
 
 export async function obtenerPago(id: string, fetchImpl: Fetch = fetch): Promise<PagoMP | null> {
