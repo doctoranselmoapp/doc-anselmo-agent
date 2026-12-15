@@ -157,6 +157,8 @@ test('un período informal no borra los aportes autónomos', () => {
   const ctx = consultar('Tengo 66 años, soy varón, aporté 20 años como autónomo a ANSES y trabajé sin aportes entre 1985 y 1992. ¿Puedo usar una moratoria?')
   assert.equal(ctx.entrada.aniosAportes, 20)
   assert.equal(ctx.reglas.faltanAniosAportes, 9.5)
+  assert.match(ctx.respuestaFija ?? "", /1\/1\/1955 al 30\/9\/1993.*1985–1992.*no alcanza.*9,5/)
+  assert.ok(ctx.respuestaFija!.length < 350)
   assert.equal(consultar('Trabajé 20 años como autónomo sin aportes').entrada.aniosAportes, 0)
   assert.match(ctx.texto, /30\/9\/1993/)
 })
@@ -226,4 +228,22 @@ test('un turno con residencia argentina y aportes en Paraguay se limita al conve
   assert.match(respuesta, /sumen los períodos.*Cada país paga su parte proporcional/)
   assert.match(respuesta, /ANSES.*Perón 332/)
   assert.doesNotMatch(respuesta, /PUAM|prorrata|exterior/i)
+})
+
+test('cuidados y AUH dejan un único saldo', () => {
+  const ctx = consultar('Soy mujer, tengo 61 años, 24 años de aportes a ANSES y tuve tres hijos, a uno le cobré la AUH dos años. ¿Me alcanza para jubilarme?')
+  assert.match(ctx.respuestaFija ?? '', /faltarían 6 meses.*5 años a tus 24/)
+  assert.equal(cuentaBreve(ctx), '')
+})
+
+test('diagnóstico sin porcentaje dictaminado', () => {
+  const ctx = consultar('Tengo 52 años, trabajé 20 años en blanco y me diagnosticaron una enfermedad que no me deja trabajar más. ¿Puedo pedir la jubilación por invalidez?')
+  assert.match(ctx.respuestaFija ?? '', /comisión médica debe determinar si alcanza el 66%/)
+})
+
+test('maestra cordobesa no requiere preguntar sexo', () => {
+  const ctx = consultar('Soy maestra en Córdoba, aporto a la Caja de Jubilaciones de Córdoba, tengo 56 años y 26 de servicio, 15 al frente de alumnos. ¿Cuándo me jubilo?')
+  assert.equal(ctx.entrada.sexo, 'mujer')
+  assert.doesNotMatch(proximaPregunta(ctx), /sexo|DNI/)
+  assert.match(ctx.texto, /No preguntes el sexo/)
 })

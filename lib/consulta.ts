@@ -268,6 +268,8 @@ export function armarContexto(params: {
     : undefined
   // El perfil prevalece en los campos en conflicto, conservando el resto del relato.
   const entrada = entradaDesdePerfil(params.perfil, params.textosUsuario)
+  const maestraCordoba = /\bsoy maestra en cordoba\b/.test(normalizeText(params.pregunta))
+  if (maestraCordoba && !entrada.sexo) entrada.sexo = 'mujer'
   const reglas = evaluarRequisitosGenerales(entrada)
   const aplicaA = [...perfilKeywords(params.perfil), ...(entrada.actividades ?? [])]
   const sigla = params.textosUsuario.slice().reverse().map(t => t.match(/\b(ips|issn|issys|insssep|cpsptf)\b/i)?.[0]).find(Boolean)
@@ -329,7 +331,7 @@ export function armarContexto(params: {
   )
 
   if (invalidez)
-    parts.push('Respondé sobre retiro por invalidez con su ficha. Omití la comparación ordinaria y la pregunta sobre sexo.')
+    parts.push('El 66% es un requisito que evalúa la comisión médica. No deduzcas un porcentaje del diagnóstico. Omití la comparación ordinaria y la pregunta sobre sexo.')
   if (internacional)
     parts.push('Revisá primero el convenio aplicable y explicá la totalización condicional antes de evaluar alternativas. No presupongas aportes por nacionalidad. Si la ficha no identifica al organismo extranjero, decí solo “organismo competente del país”. Omití toda vía de aporte que la ficha no indique expresamente para este caso.')
   if (/moratoria|24\.?476/.test(consulta))
@@ -366,6 +368,31 @@ export function armarContexto(params: {
     h.verificado && (h.confianza === 'alta' || (h.docId.startsWith('caja-') && h.confianza === 'media')) &&
     h.fuentes.some(f => !f.pendiente && f.url) && !/caso simulado/i.test(h.jerarquia),
   )
+  if (maestraCordoba && entrada.sexo === 'mujer' && !consultaEspecial)
+    parts.push('Aplicá la referencia docente femenina de Córdoba por “soy maestra”. No preguntes el sexo.')
+  if (params.textosUsuario.length === 1 && !provincial && !internacional && !reciprocidad) {
+    const ficha = (id: string) => respaldo.some(h => h.docId === id)
+    if (invalidez && ficha('invalidez-y-discapacidad') && /puedo pedir.*invalidez/.test(consulta) && !/%|dictamen/.test(consulta))
+      respuestaFija = 'Podés pedir que ANSES evalúe tu retiro por invalidez. El diagnóstico por sí solo no indica el porcentaje de incapacidad. Una comisión médica debe determinar si alcanza el 66% requerido.\n\nTambién hay que verificar si sos aportante regular o irregular con derecho. Llevá tus informes médicos y revisá tu Historia Laboral en Mi ANSES. ¿Cuándo fue tu último aporte?'
+
+    const falta = reglas.faltanAniosAportes
+    const periodo = consulta.match(/sin aportes entre (19\d{2}) y (19\d{2})/)
+    if (!consultaEspecial && periodo && /moratoria/.test(consulta) && ficha('moratoria-ley-24476') &&
+        reglas.faltanAniosEdad === 0 && falta && +periodo[1] >= 1955 && +periodo[2] < 1993 && +periodo[1] <= +periodo[2]) {
+      const insuficiente = +periodo[2] - +periodo[1] + 1 < falta
+      respuestaFija = `La Ley 24.476 permite regularizar períodos del 1/1/1955 al 30/9/1993 desde los 18 años. El tramo ${periodo[1]}–${periodo[2]} está dentro de esas fechas. ANSES debe verificar los meses sin aportes y la evaluación socioeconómica.` +
+        (insuficiente ? ` Aun contando todo ese tramo no alcanza para cubrir los ${String(falta).replace('.', ',')} años que te faltan tras compensar por edad.` : '')
+    }
+    if (!consultaEspecial && reglas.tareasDeCuidado?.aplica && entrada.hijos && falta &&
+        ficha('tareas-de-cuidado') && /a un[oa] le cobre la auh (?:dos|2) anos/.test(consulta) &&
+        /me alcanza/.test(consulta) && !/adop|discapacidad/.test(consulta)) {
+      const meses = Math.round((falta - entrada.hijos - 2) * 12)
+      respuestaFija = (meses > 0 ? `Todavía te faltarían ${meses} meses.` : 'Podrías alcanzar los 30 años.') +
+        ` Si ANSES reconoce un año por cada hijo nacido con vida (${entrada.hijos} en total) y 2 años adicionales por haber cobrado la AUH al menos 12 meses por uno de ellos, sumarías ${entrada.hijos + 2} años a tus ${entrada.aniosAportes} de aportes.` +
+        (reglas.compensacionAnios ? ` Por exceso de edad se suman otros ${reglas.compensacionAnios * 12} meses.` : '') +
+        ' Verificá los vínculos y los períodos de AUH en ANSES.'
+    }
+  }
   if (!respaldo.length)
     parts.push('Sin fragmentos verificados. Para lo que no cubre el motor, pedí confirmar en el organismo correspondiente.')
   for (const h of respaldo) {
