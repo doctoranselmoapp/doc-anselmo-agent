@@ -9,7 +9,7 @@ export function aviso(status: number) {
     : status === 429
       ? 'Se alcanzó el límite de consultas. Esperá unos minutos antes de reintentar.'
       : status === 503
-        ? 'El chat no está disponible ahora. Tu carpeta sigue funcionando.'
+        ? 'El chat no está disponible ahora. Probá de nuevo en unos minutos.'
         : 'Se interrumpió la conexión. Revisá tu red y reintentá.'
 }
 export async function tokenChat() {

@@ -5,6 +5,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { test } from 'node:test'
 import { buildKnowledgeIndex, chunkMarkdownFile, type MarkdownFile } from '../lib/knowledge/build'
+import { cuentaBreve, proximaPregunta } from '../lib/demo-reply'
+import { armarContexto } from '../lib/consulta'
 import { createSearcher, sourcesFromHits } from '../lib/knowledge/search'
 import { normalizeText, processTerm } from '../lib/knowledge/text'
 
@@ -90,7 +92,77 @@ test('corpus real conserva jurisdicción, vigencia y enlaces por sección', () =
   assert.ok(hit.notas_vigencia)
   assert.equal(hit.confianza, 'media')
   const ips = s.search('requisitos docentes PBA')[0]
-  assert.match(ips.seccion, /Buenos Aires.*Requisitos/)
+  assert.equal(ips.docId, 'caja-buenos-aires-ips')
+  assert.match(ips.seccion, /Requisitos/)
   assert.ok(ips.fuentes.every((f) => f.url.includes('ips.gba.gob.ar')))
   assert.equal(s.search('xyzxyzxyz').length, 0)
+})
+
+test('recupera la ficha y la sección aplicables en el corpus real', () => {
+  const searcher = createSearcher(buildKnowledgeIndex(readAll(join(__dirname, '../knowledge'))))
+  const casos = [
+    ['soy docente del IPS, ¿cuándo me jubilo?', 'caja-buenos-aires-ips', /Docentes frente a alumnos/],
+    ['Córdoba docente', 'caja-cordoba', /Docentes/],
+    ['Santa Fe', 'caja-santa-fe', /Requisitos generales/],
+    ['maestra en Santa Fe', 'caja-santa-fe', /Docentes/],
+    ['Chaco', 'caja-chaco', /Jubilación ordinaria/],
+    ['docente InSSSeP', 'caja-chaco', /Docentes/],
+    ['IPS Misiones', 'caja-misiones', /Jubilación ordinaria/],
+    ['IPS Corrientes docente', 'caja-corrientes', /Docentes/],
+    ['docente de la Ciudad de Buenos Aires', 'ciudad-de-buenos-aires-empleados', /Docentes porteños/],
+    ['moratoria', 'moratoria-ley-24476', /Qué es/],
+    ['madre con hijos', 'tareas-de-cuidado', /Cuánto se reconoce/],
+    ['ANSES + IPS', 'casos-provincia-y-nacion', /ANSES \+ IPS/],
+    ['reciprocidad', 'reciprocidad-y-computo-de-servicios', /Qué es/],
+    ['soy extranjero', 'extranjeros', /Jubilación con aportes/],
+    ['retiro por invalidez', 'invalidez-y-discapacidad', /Retiro por invalidez/],
+  ] as const
+  for (const [pregunta, doc, patron] of casos) {
+    const [hit] = searcher.search(pregunta)
+    assert.equal(hit?.docId, doc, pregunta)
+    assert.match(hit.seccion + ' ' + hit.text, patron, pregunta)
+  }
+
+  const contexto = (...textosUsuario: string[]) => armarContexto({
+    perfil: {}, pregunta: textosUsuario.at(-1)!, textosUsuario, searcher,
+  }).texto
+  const ips = contexto('Soy docente del IPS', '¿Cuándo me jubilo?')
+  assert.match(ips, /Docentes frente a alumnos/)
+  assert.match(ips, /Docentes en otras tareas/)
+  assert.doesNotMatch(ips, /NO VERIFICADO|MOTOR NACIONAL|Sin fragmentos verificados/)
+  assert.match(contexto('Córdoba docente'), /al menos 10 al frente de alumnos/)
+  assert.match(contexto('ANSES + IPS'), /reconocimiento de servicios/)
+  const formosa = contexto('Soy docente de Formosa')
+  assert.match(formosa, /Confianza media/)
+  assert.match(formosa, /0800-888-9911/)
+  assert.doesNotMatch(formosa, /Jubilación ordinaria|MOTOR NACIONAL/)
+})
+
+
+const indiceReal = createSearcher(buildKnowledgeIndex(readAll(join(__dirname, '../knowledge'))))
+function consultar(pregunta: string) {
+  return armarContexto({ perfil: {}, pregunta, textosUsuario: [pregunta], searcher: indiceReal })
+}
+
+test('aportes en dos países incluyen convenio y ficha de extranjeros', () => {
+  const ctx = consultar('Soy paraguayo, vivo en Argentina hace 25 años, tengo 65 años y 18 años de aportes acá y 10 en Paraguay. ¿Cómo me jubilo?')
+  assert.match(ctx.texto, /Si trabajaste en tu país de origen/)
+  assert.match(ctx.texto, /Países con convenio[\s\S]*Paraguay/)
+  assert.match(consultar('Aporté en Uruguay y Argentina').texto, /Países con convenio/)
+  assert.equal(cuentaBreve(ctx), '')
+})
+
+test('un período informal no borra los aportes autónomos', () => {
+  const ctx = consultar('Tengo 66 años, soy varón, aporté 20 años como autónomo a ANSES y trabajé sin aportes entre 1985 y 1992. ¿Puedo usar una moratoria?')
+  assert.equal(ctx.entrada.aniosAportes, 20)
+  assert.equal(ctx.reglas.faltanAniosAportes, 9.5)
+  assert.equal(consultar('Trabajé 20 años como autónomo sin aportes').entrada.aniosAportes, 0)
+  assert.match(ctx.texto, /30\/9\/1993/)
+})
+
+test('retiro por invalidez sin entrevista del régimen general', () => {
+  const ctx = consultar('Tengo 52 años, trabajé 20 años en blanco y una enfermedad no me deja trabajar. ¿Puedo pedir la jubilación por invalidez?')
+  assert.equal(proximaPregunta(ctx), '')
+  assert.doesNotMatch(ctx.texto, /MOTOR NACIONAL/)
+  assert.match(ctx.texto, /Retiro por invalidez[\s\S]*66%/)
 })

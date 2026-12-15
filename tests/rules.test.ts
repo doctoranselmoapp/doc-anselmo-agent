@@ -1,7 +1,7 @@
 // Tests del motor de reglas determinístico (régimen general Ley 24.241).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { extraerDatosDelTexto } from '../lib/consulta'
+import { entradaDesdePerfil, respuestaEnContexto, extraerDatosDelTexto } from '../lib/consulta'
 import { MONTOS } from '../lib/rules/data'
 import { evaluarRequisitosGenerales } from '../lib/rules/engine'
 
@@ -128,4 +128,57 @@ test('sin confirmación no se suman años de dos actividades', () => {
   assert.equal(d.aniosAportes, undefined)
   assert.equal(d.edad, 61)
   assert.ok(d.actividades?.includes('docente'))
+})
+
+test('el diálogo conserva los datos a lo largo de varios turnos', () => {
+  const datos = entradaDesdePerfil({}, [
+    'Consulto por mi madre',
+    respuestaEnContexto('61', '¿Qué edad tiene?'),
+    'Mujer',
+    respuestaEnContexto('24 años', '¿Cuántos años de aportes tiene?'),
+    'Docente en Mendoza',
+    'Monotributista en Salta',
+    'ANSES',
+  ])
+  assert.equal(datos.rol, 'tercero')
+  assert.equal(datos.edad, 61)
+  assert.equal(datos.aniosAportes, 24)
+  assert.deepEqual(datos.cajas, ['ANSES'])
+  assert.deepEqual(datos.jurisdicciones, ['Mendoza', 'Salta'])
+  assert.deepEqual(datos.actividades, ['docente', 'monotributo'])
+  assert.equal(respuestaEnContexto('23', '¿En qué trabajaste?'), '23')
+})
+
+test('el chat reúne datos de distintos turnos y distingue tramos sucesivos', () => {
+  const docente = entradaDesdePerfil({}, ['tengo 54', 'llevo 27 años frente al aula, todos con aportes', 'soy mujer'])
+  assert.equal(docente.edad, 54)
+  assert.equal(docente.sexo, 'mujer')
+  assert.equal(docente.aniosAportes, 27)
+  assert.deepEqual(docente.actividades, ['docente'])
+  const mixto = extraerDatosDelTexto('64 años, hombre; aporté como autónomo 18 años y antes 5 en relación de dependencia')
+  assert.equal(mixto.edad, 64)
+  assert.equal(mixto.aniosAportes, 23)
+  const madre = extraerDatosDelTexto('Soy mujer de 60, crié a tres hijos')
+  assert.equal(madre.edad, 60)
+  assert.equal(madre.hijos, 3)
+  assert.equal(madre.sexo, 'mujer')
+})
+
+import { armarContexto } from '../lib/consulta'
+import { sanitizePerfil } from '../lib/profile'
+
+test('el contexto separa límites provinciales, estimaciones y vigencia sin fuentes', () => {
+  const contexto = (pregunta: string, datos: object) => armarContexto({
+    pregunta, textosUsuario: [pregunta], perfil: sanitizePerfil(datos),
+    searcher: { size: 0, documentos: 0, search: () => [] },
+  }).texto
+  const ips = contexto('Soy docente del IPS bonaerense', {})
+  assert.match(ips, /Sin fragmentos verificados/)
+  assert.doesNotMatch(ips, /MOTOR NACIONAL/)
+  const madre = contexto('¿Cuánto me reconocen?', { sexo: 'mujer', edad: 61, hijos: 3 })
+  assert.match(madre, /estimación base de 3/)
+  assert.doesNotMatch(madre, /AUH/)
+  const autonomo = contexto('Soy autónomo', { sexo: 'varon', edad: 65, aniosAportes: 23 })
+  assert.match(autonomo, /Sin fragmentos verificados/)
+  assert.doesNotMatch(autonomo, /24\.476/)
 })

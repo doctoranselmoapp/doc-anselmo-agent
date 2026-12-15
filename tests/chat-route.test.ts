@@ -51,7 +51,7 @@ test('rate limit bloquea tras el tope', () => {
   resetRateLimitForTests()
   const key = 'test-ip'
   let n = 0
-  while (n < 4) {
+  while (n < 15) {
     assert.equal(checkChatRateLimit(key, 1000 + n).allowed, true)
     n++
   }
@@ -74,7 +74,7 @@ test('resolveInsideBase rechaza path traversal', () => {
   assert.ok(resolveInsideBase(base, 'leyes/foo.md')?.includes('leyes/foo.md'))
 })
 
-test('buildEmptyStreamFallback incluye resumen y texto', () => {
+test('buildEmptyStreamFallback evita etiquetas de simulación', () => {
   const ctx = {
     entrada: { sexo: 'mujer', edad: 61, aniosAportes: 27, hijos: 2 },
     reglas: evaluarRequisitosGenerales({ sexo: 'mujer', edad: 61, aniosAportes: 27, hijos: 2 }),
@@ -83,9 +83,10 @@ test('buildEmptyStreamFallback incluye resumen y texto', () => {
     texto: '',
   } satisfies ContextoConsulta
   const fb = buildEmptyStreamFallback(ctx)
-  assert.match(fb, /\*\*Resumen\*\*/)
-  assert.match(fb, /Orientación general/)
-  assert.ok(fb.length > 200)
+  assert.doesNotMatch(fb, /Resumen|respaldo|simulada/)
+  assert.doesNotMatch(fb, /Diferencia inicial|30 − 27/)
+  assert.match(fb, /En qué trabajaste/)
+  assert.match(fb, /Decreto 475\/2021/)
 })
 import { execFileSync } from 'node:child_process'
 import { tokenChat, invalidarToken } from '../lib/chat-client'
@@ -94,7 +95,7 @@ import { requiereRespaldo } from '../lib/anselmo-prompt'
 test('producción simulada, origen, cookie, bootstrap, límite, stream y contradicciones', () => {
   execFileSync(process.execPath, ['--conditions=react-server', '--import', 'tsx', 'tests/production-chat.ts'], {
     env: { ...process.env, NODE_ENV: 'production', LLM_PROVIDER: 'demo' },
-    stdio: 'pipe',
+    stdio: 'inherit',
   })
 })
 test('sesión y bootstrap una vez por token, sin bucles ni duplicados', async (t) => {

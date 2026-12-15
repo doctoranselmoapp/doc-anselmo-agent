@@ -2,13 +2,13 @@
 @import '@fontsource-variable/dm-sans';
 @font-face {
   font-family: Lora;
-  src: url('@fontsource-variable/lora/files/lora-latin-wght-normal.woff2') format('woff2');
+  src: url('../node_modules/@fontsource-variable/lora/files/lora-latin-wght-normal.woff2') format('woff2');
   font-weight: 400 700;
   font-display: swap;
 }
 @font-face {
   font-family: Lora;
-  src: url('@fontsource-variable/lora/files/lora-latin-wght-italic.woff2') format('woff2');
+  src: url('../node_modules/@fontsource-variable/lora/files/lora-latin-wght-italic.woff2') format('woff2');
   font-weight: 400 700;
   font-style: italic;
   font-display: swap;
@@ -698,22 +698,6 @@ fieldset {
   border-style: solid;
   border-color: transparent transparent transparent var(--sky);
 }
-.anses-nearby {
-  padding: 18px;
-  border: 1px solid var(--edge);
-  border-radius: 14px;
-  background: #f8fbfd;
-}
-.anses-nearby h3,
-.anses-nearby p {
-  margin-top: 0;
-}
-.anses-search {
-  display: grid;
-  grid-template-columns: minmax(220px, 1fr) auto auto;
-  align-items: end;
-  gap: 10px;
-}
 .choices {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   gap: 10px;
@@ -845,8 +829,7 @@ progress::-moz-progress-bar {
   }
   .tiles,
   .grid2,
-  .grid3,
-  .anses-search {
+  .grid3 {
     grid-template-columns: 1fr;
   }
   .tiles .entry-link {
@@ -1063,4 +1046,32 @@ html {
   .print-only li + li {
     margin-top: 2pt;
   }
+}
+
+:root {--blue:#14584d;--ink:#133d35;--paper:#fcf9f1}
+.brand {font-family:var(--serif);color:var(--ink)}
+.brand .mark {background:var(--ink)}
+.portada {display:grid;justify-items:center;align-items:center;text-align:center;gap:24px;padding:32px 0}
+.portada img {grid-row:1;width:145px;height:145px;object-fit:cover;object-position:50% 23%;border-radius:50%}
+.rubro {font-size:.82rem;text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:#995029}
+.portada h1 {font:500 clamp(2.65rem,10vw,5.6rem)/1.04 var(--serif);letter-spacing:-.055em;margin:18px 0;color:var(--ink)}
+.portada em {color:#ae542f}
+.intro {font-size:clamp(1.1rem,1.6vw,1.38rem);max-width:43ch}
+.portada .contratar {display:inline-flex;margin:28px auto 10px;border-radius:50px;padding:17px 24px;background:#14584d;color:white;gap:14px}
+.portada .contratar:hover {background:#093b33}
+.precio {font-size:1rem;color:var(--sub)}
+.probar {display:inline-flex;align-items:center;gap:9px;margin-top:24px}
+footer .between {font-size:1rem}
+#chat .reply {background:none;border:0;padding:0}
+#chat h1 {font-size:1.9rem}
+@media(min-width:800px){
+.portada {grid-template-columns:52% 42%;justify-content:space-between;min-height:calc(100svh - 190px);padding:5vh 2%;text-align:left;justify-items:start}
+.portada img {grid-area:1/2;width:100%;height:auto;aspect-ratio:4/5;border-radius:50% 50% 8px 8px / 40% 40% 8px 8px;object-position:center}
+.portada h1 {font-size:clamp(3.6rem,6.6vw,5.8rem)}
+}
+.portada .intro {margin-inline:auto}
+@media(min-width:800px){.portada .intro {margin-inline:0}}
+@media(max-width:540px){
+  .portada .contratar {font-size:1rem;padding:15px 14px;gap:8px}
+  footer .between {flex-direction:column;align-items:flex-start}
 }
