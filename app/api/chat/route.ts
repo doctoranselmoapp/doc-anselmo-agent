@@ -5,7 +5,7 @@ import {
   type UIMessage,
 } from 'ai'
 import { NextResponse } from 'next/server'
-import { ANSELMO_SYSTEM_PROMPT, turnPromptAddendum } from '@/lib/anselmo-prompt'
+import { ANSELMO_SYSTEM_PROMPT, contactoSinRespaldo, turnPromptAddendum } from '@/lib/anselmo-prompt'
 import { isAllowedStateChangingRequest, logChatGuardRejection, requestOrigin } from '@/lib/api-guard'
 import { readBrowserSessionId } from '@/lib/browser-session'
 import { validateChatBootstrapToken } from '@/lib/chat-bootstrap'
@@ -201,7 +201,7 @@ export async function POST(request: Request) {
     ANSELMO_DATOS_VIGENTES_PROMPT,
     turnPromptAddendum(followUp),
     ctx.aclaracion ? 'Hay una contradicción. Pedí aclararla: ' + ctx.aclaracion
-      : siguiente && 'Si aporta al caso, esta es una posible pregunta pendiente: ' + siguiente,
+      : 'No hagas una entrevista. Revisá todos los mensajes antes de preguntar. Si ya hay datos, preferí cerrar con un paso concreto. Omití teléfonos, correos y enlaces. La aplicación muestra las fuentes.',
     cuenta && 'La aplicación ya muestra esta cuenta. No la repitas: ' + cuenta,
     ctx.texto,
   ].filter(Boolean).join('\n\n')
@@ -242,7 +242,7 @@ export async function POST(request: Request) {
             messages: modelMessages,
             maxOutputTokens: compact ? 1024 : 2048,
             maxRetries: 0,
-            temperature: compact ? 0.1 : 0.3,
+            temperature: 0.1,
             providerOptions: resolved.providerOptions,
             onChunk: ({ chunk }) => {
               if (firstTokenAt === null && (chunk.type === 'text-delta' || chunk.type === 'reasoning-delta'))
@@ -264,7 +264,7 @@ export async function POST(request: Request) {
         }
         const limited = isRateLimit(streamError)
         respuesta = respuesta.trim().replace(/avísame/gi, m => m.replace('í', 'i').replace('Í', 'I'))
-        const real = !streamError && /[\p{L}\p{N}]/u.test(respuesta)
+        const real = !streamError && !contactoSinRespaldo(respuesta, ctx.texto + '\n' + ANSELMO_DATOS_VIGENTES_PROMPT) && /[\p{L}\p{N}]/u.test(respuesta)
         const attempt = {
           provider: resolved.provider,
           model: responseModel || resolved.modelId,

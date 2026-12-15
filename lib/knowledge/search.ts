@@ -8,9 +8,10 @@ export type SearchContext = {
   /** Palabras del perfil (actividades, provincia) para dar prioridad a lo que aplica. */
   aplicaA?: string[]
   provincia?: string
+  soloPrioridades?: boolean
 }
 
-export type KnowledgeHit = KnowledgeChunk & { score: number }
+export type KnowledgeHit = KnowledgeChunk & { score: number; prioritario?: boolean }
 
 export type KnowledgeSearcher = {
   size: number
@@ -41,8 +42,8 @@ export function createSearcher(index: KnowledgeIndexFile): KnowledgeSearcher {
       if (!mini || !query.trim()) return []
       const q = tema([query, ctx.provincia, ...(ctx.aplicaA ?? [])].join(' '))
       const destacados = prioridades(index.chunks, query, [ctx.provincia, ...(ctx.aplicaA ?? [])].join(' '))
-      const hits = destacados.slice(0, limit).map((chunk, i) => ({ ...chunk, score: destacados.length - i }))
-      if (hits.length >= limit || destacados.some(c => c.docId.startsWith('caja-') || c.docId === 'ciudad-de-buenos-aires-empleados'))
+      const hits: KnowledgeHit[] = destacados.slice(0, limit).map((chunk, i) => ({ ...chunk, prioritario: true, score: destacados.length - i }))
+      if ((ctx.soloPrioridades && hits.length) || hits.length >= limit || destacados.some(c => c.docId.startsWith('caja-') || c.docId === 'ciudad-de-buenos-aires-empleados'))
         return hits
       const results = mini.search(tema(query), {
         prefix: (term) => term.length >= 4,

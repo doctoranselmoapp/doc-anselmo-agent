@@ -16,6 +16,18 @@ export function tema(text: string) {
     .replace(/_/g, ' ')
     .replace(/\b(?:pba|bonaerenses?)\b/g, 'buenos aires')
     .replace(/ciudad (autonoma )?de buenos aires/g, 'caba')
+    .replace(/\bsantafesin[oa]s?\b/g, 'santa fe')
+    .replace(/\bpampean[oa]s?\b/g, 'la pampa')
+    .replace(/\bfueguin[oa]s?\b/g, 'tierra del fuego')
+    .replace(/\bchaquen[oa]s?\b/g, 'chaco')
+    .replace(/\bcordobes(?:a|es|as)?\b/g, 'cordoba')
+    .replace(/\bentrerrian[oa]s?\b/g, 'entre rios')
+    .replace(/\bcorrentin[oa]s?\b/g, 'corrientes')
+    .replace(/\bchubutenses?\b/g, 'chubut')
+    .replace(/\bneuquin[oa]s?\b/g, 'neuquen')
+    .replace(/\bmisioner[oa]s?\b/g, 'misiones')
+    .replace(/\bformosen[oa]s?\b/g, 'formosa')
+    .replace(/\bsantacrucen[oa]s?\b/g, 'santa cruz')
     .replace(/contador\w*/g, 'ciencias economicas')
 }
 const profesiones =
@@ -50,7 +62,7 @@ const aliases: [RegExp, string][] = [
 ]
 
 export const exterior = /\b(?:exterior|otro pais|convenios? internacionales?|belgica|bolivia|brasil|chile|colombia|corea del sur|ecuador|el salvador|eslovenia|espana|francia|grecia|israel|italia|luxemburgo|paraguay|peru|portugal|republica dominicana|uruguay|paraguay[oa]|bolivian[oa]|chilen[oa]|uruguay[oa]|peruan[oa]|brasilen[oa]|italian[oa]|espanola?)\b/
-export const retiro = /invalidez|incapacidad laboral/
+export const retiro = /invalidez|incapacidad laboral|incapacidad del? \d+|\d+\s*% de incapacidad/
 
 export function prioridades(chunks: KnowledgeChunk[], pregunta: string, perfil: string) {
   const q = tema(pregunta)
@@ -79,17 +91,33 @@ export function prioridades(chunks: KnowledgeChunk[], pregunta: string, perfil: 
       agregar(doc, /que hacer/)
     }
   }
+  const puam = /puam|pension universal|adulto mayor/.test(q)
+  const fallecimiento = /falleci|murio|viud|defuncion|pension (por muerte|derivada)|se murio/.test(q)
+  if (fallecimiento) {
+    const doc = 'pension-por-fallecimiento'
+    agregar(doc, /quien puede/)
+    agregar(doc, /cuanto/)
+    agregar(doc, /era jubilado/)
+    agregar(doc, /trabajaba/)
+  }
+  if (puam) {
+    agregar('puam', /requisitos/)
+    agregar('puam', /trabajo/)
+    agregar('puam', /cuanto/)
+  }
   if (/moratoria|24\.?476|27\.?705/.test(q)) {
     const doc = 'moratoria-ley-24476'
     agregar(doc, /27\.?705|cerr/.test(q) ? /cerrada/ : /^que es/)
+    if (/cuota|descuent|pagar|costo|precio/.test(q)) agregar(doc, /cuanto cuesta/)
     agregar(doc, /periodos/)
     agregar(doc, /quien puede/)
+    if (/vigente|sigue|cerro|prorroga/.test(q)) agregar(doc, /cerrada/)
   }
-  if (/\bhij[oa]s?\b|tareas de cuidado|soy (madre|mama)/.test(q)) {
+  if (!fallecimiento && !puam && /auh|\bhij[oa]s?\b|tareas de cuidado|soy (madre|mama)/.test(q)) {
     agregar('tareas-de-cuidado', /cuanto/)
     agregar('tareas-de-cuidado', /requisitos/)
   }
-  if (exterior.test(todo)) {
+  if (!puam && exterior.test(todo)) {
     agregar('extranjeros', /origen/)
     agregar('convenios-internacionales', /paises con convenio/)
     agregar('convenios-internacionales', /que hacer/)
@@ -97,10 +125,44 @@ export function prioridades(chunks: KnowledgeChunk[], pregunta: string, perfil: 
     agregar('extranjeros', /puam|sin aportes/.test(q) ? /sin aportes/ : /con aportes/)
     agregar('extranjeros', /pais|convenio|exterior/.test(q) ? /origen/ : /sin aportes/)
   }
-  if (retiro.test(q) || /discapacidad|ceguera/.test(q))
+  if (retiro.test(q) || (!seleccion.length && /discapacidad|ceguera/.test(q)))
     agregar('invalidez-y-discapacidad', retiro.test(q) ? /invalidez/ : /ceguera/.test(q) ? /ceguera/ : /discapacidad/)
 
   const explicita = /\b(ips|issn|issys|insssep|cpsptf|cps|caja|municipal|provincial|gcba)\b|emplead[oa] public/.test(todo)
+  if (!mixta && !seleccion.length && (!local || !explicita && /anses|nacional|universitari/.test(todo))) {
+    if (!local && (explicita || /estatal/.test(q)) && PROVINCIAS.some(z => todo.includes(tema(z))))
+      agregar('cajas-provinciales', /quien se jubila/)
+    if (docente && !ips) {
+      if (/universitari/.test(todo)) agregar('docentes', /universitari/)
+      else {
+        agregar('docentes', /requisitos/)
+        if (/frontera/.test(q)) agregar('docentes', /frontera/)
+        if (/mixt|comun/.test(q)) agregar('docentes', /mixtos/)
+        if (/document|certific|papel/.test(q)) agregar('docentes', /documentacion/)
+        agregar('docentes', /cuanto/)
+      }
+    } else if (/domestic|casas? (?:particulares?|de familia)/.test(todo)) {
+      agregar('casas-particulares', /mes cuenta/)
+      agregar('casas-particulares', /requisitos/)
+      agregar('casas-particulares', /que hacer/)
+    } else if (/monotribut|autonom/.test(todo)) {
+      const doc = 'autonomos-y-monotributistas'
+      agregar(doc, /requisitos/)
+      agregar(doc, /monotributo social/.test(todo) ? /social/ : /monotribut/.test(todo) ? /monotributistas/ : /categorias/)
+      agregar(doc, /que hacer/)
+    }
+  }
+  if (!local && !seleccion.length && !explicita && !todo.match(profesiones)) {
+    if (/document|papeles|iniciar|turno|historia laboral/.test(q)) {
+      const doc = 'tramite-jubilacion-anses'
+      agregar(doc, /paso 1/)
+      agregar(doc, /paso 2/)
+      agregar(doc, /paso 4/)
+    } else if (/jubilar|aportes|anos/.test(q) && !/rural|construccion|insalubre|pension|trabajando|haber|monto|bono|pami|militar|policia|diferencial|investigador|profesional/.test(todo)) {
+      agregar('sipa-requisitos-y-calculo', /requisitos generales/)
+      agregar('sipa-requisitos-y-calculo', /compensacion/)
+    }
+  }
   if (/caja profesional|profesional de/.test(todo) && !docente && !ips) return seleccion
   const soloUbicacion = !docente && !explicita && /moratoria|puam|monotribut|autonom|construccion|pension|rural|domestic|pami/.test(todo)
   if (!local || soloUbicacion || (!explicita && (seleccion.length || todo.match(profesiones) ||
