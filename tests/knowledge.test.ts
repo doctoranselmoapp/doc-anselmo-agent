@@ -219,7 +219,7 @@ test('el motor pondera edad y servicios por los años de cada caja', () => {
 test('un turno con empleos separados entrega la prorrata sin intervención del modelo', () => {
   const ctx = consultar('Tengo 15 años como empleado en una empresa privada con aportes a ANSES y 18 años como administrativo de la provincia de Buenos Aires en el IPS. Soy varón de 62. ¿Dónde tramito y qué edad necesito?')
   assert.match(ctx.texto, /ANSES \(peso 15\/33\).*IPS \(peso 18\/33\)/)
-  assert.match(ctx.respuestaFija ?? '', /62,3 años de edad y 32,7 años de servicios.*otorgante sería IPS/)
+  assert.match(ctx.respuestaFija ?? '', /62,3 años de edad y 32,7 años de servicios.*Podés elegir entre ANSES e IPS/)
 })
 
 test('un turno con residencia argentina y aportes en Paraguay se limita al convenio', () => {
@@ -335,4 +335,19 @@ test('compatibilidad laboral y bono recuperan las condiciones específicas', () 
   assert.match(consultar('¿Puedo seguir trabajando jubilado?').texto, /Excepciones/)
   assert.match(consultar('¿Se renueva el bono de la mínima?').texto, /decreto nuevo/)
   assert.equal(consultar('En casas particulares la señora hizo los aportes').entrada.sexo, undefined)
+})
+
+test('cuidados distingue el subconjunto adoptado y evita mostrar el déficit bruto', () => {
+  for (const [texto, credito, falta] of [
+    ['Soy mamá de 4, a uno lo adopté, tengo 59 y 22 años de aportes', 5, 3],
+    ['Soy mujer de 60 años, tengo 5 hijos, dos adoptados y 21 años de aportes', 7, 2],
+  ] as const) {
+    const ctx = consultar(texto)
+    assert.equal(cuentaBreve(ctx), '')
+    assert.match(ctx.texto, new RegExp('MOTOR CUIDADOS.*ANSES: ' + credito + ' años.*faltarían ' + falta))
+  }
+})
+
+test('pensión derivada conserva la base del causante', () => {
+  assert.match(consultar('Falleció mi marido jubilado, cuánto cobro de pensión?').texto, /haber que cobraba el fallecido/)
 })

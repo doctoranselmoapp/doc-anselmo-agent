@@ -5,7 +5,7 @@ import {
   type UIMessage,
 } from 'ai'
 import { NextResponse } from 'next/server'
-import { ANSELMO_SYSTEM_PROMPT, contactoSinRespaldo, turnPromptAddendum } from '@/lib/anselmo-prompt'
+import { ANSELMO_SYSTEM_PROMPT, CONTROL_RESPUESTA, contactoSinRespaldo, turnPromptAddendum } from '@/lib/anselmo-prompt'
 import { isAllowedStateChangingRequest, logChatGuardRejection, requestOrigin } from '@/lib/api-guard'
 import { readBrowserSessionId } from '@/lib/browser-session'
 import { validateChatBootstrapToken } from '@/lib/chat-bootstrap'
@@ -201,9 +201,10 @@ export async function POST(request: Request) {
     ANSELMO_DATOS_VIGENTES_PROMPT,
     turnPromptAddendum(followUp),
     ctx.aclaracion ? 'Hay una contradicción. Pedí aclararla: ' + ctx.aclaracion
-      : 'No hagas una entrevista. Revisá todos los mensajes antes de preguntar. Si ya hay datos, preferí cerrar con un paso concreto. Omití teléfonos, correos y enlaces. La aplicación muestra las fuentes.',
+      : 'No hagas una entrevista. Revisá todos los mensajes antes de preguntar. Si ya hay datos, usalos sin volver a pedirlos. Omití teléfonos, correos y enlaces. La aplicación muestra las fuentes.',
     cuenta && 'La aplicación ya muestra esta cuenta. No la repitas: ' + cuenta,
     ctx.texto,
+    CONTROL_RESPUESTA,
   ].filter(Boolean).join('\n\n')
 
   const stream = createUIMessageStream<AnselmoUIMessage>({

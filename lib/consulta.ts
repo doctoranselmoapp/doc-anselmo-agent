@@ -102,7 +102,8 @@ export function extraerDatosDelTexto(texto: string): EntradaReglas {
     out.aniosAportes = periodos.reduce((a, b) => a + valor(b), 0)
   const cantidades = ['sin', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez']
   const hijos = t.match(/\b(\d{1,2}|sin|una?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+hij[oa]s?\b/)
-  if (hijos) out.hijos = /^\d/.test(hijos[1]) ? Number(hijos[1]) : cantidades.indexOf(hijos[1].replace(/^una$/, 'un'))
+    ?? t.match(/\b(?:mama|madre) de (\d{1,2}|un[oa]?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b(?! anos)/)
+  if (hijos) out.hijos = /^\d/.test(hijos[1]) ? Number(hijos[1]) : cantidades.indexOf(hijos[1].replace(/^un[oa]$/, 'un'))
   const actividades = ACTIVIDAD_KEYWORDS.filter(([re]) => re.test(t)).map(([, id]) => id)
   if (actividades.length)
     out.actividades = actividades.filter((a) => a !== 'docente' || !actividades.includes('docente_universitario'))
@@ -254,11 +255,13 @@ function contextoProrrata(entrada: EntradaReglas, textos: string[]) {
   if (!p) return
   const numero = (n: number) => n.toLocaleString('es-AR', { maximumFractionDigits: 1 })
   const otorgante = p.ips > p.anses ? 'IPS bonaerense' : 'ANSES'
-  const tramite = p.ips === p.anses ? 'Confirmá la caja otorgante con ambas cajas.' :
-    `La caja otorgante sería ${otorgante} por tener más años de aportes. Iniciá allí el trámite.`
+  const tramite = Math.min(p.ips, p.anses) >= 10
+    ? 'Podés elegir entre ANSES e IPS como caja otorgante porque tenés al menos 10 años en cada una.'
+    : p.ips === p.anses ? 'Confirmá la caja otorgante con ambas cajas.'
+    : `La caja otorgante sería ${otorgante} por tener más años de aportes. Iniciá allí el trámite.`
   const resultado = `${numero(p.edad)} años de edad y ${numero(p.servicios)} años de servicios`
   const respuesta = `Con ${p.anses} años en ANSES y ${p.ips} en el IPS bonaerense, la prorrata da aproximadamente ${resultado}, suponiendo regímenes ordinarios y períodos sin superposición. ${tramite}`
-  const contexto = `MOTOR PRORRATA. Suponiendo regímenes ordinarios, IPS bonaerense y períodos sin superposición, explicá estos resultados sin recalcular. ANSES (peso ${p.anses}/${p.total}): ${p.edadAnses} años de edad y ${p.serviciosAnses} de servicios. IPS (peso ${p.ips}/${p.total}): ${p.provincial.edad} años de edad y ${p.provincial.servicios} de servicios. Promedios ponderados aproximados: ${resultado}.`
+  const contexto = `MOTOR PRORRATA. Suponiendo regímenes ordinarios, IPS bonaerense y períodos sin superposición, explicá estos resultados sin recalcular. ANSES (peso ${p.anses}/${p.total}): ${p.edadAnses} años de edad y ${p.serviciosAnses} de servicios. IPS (peso ${p.ips}/${p.total}): ${p.provincial.edad} años de edad y ${p.provincial.servicios} de servicios. Promedios ponderados aproximados: ${resultado}. ${tramite}`
   return { contexto, respuesta }
 }
 
@@ -303,6 +306,8 @@ export function armarContexto(params: {
   const queries: [string, number][] = [[busqueda, MAX_HITS]]
   if (aplicaA.length) queries.push([aplicaA.join(' ') + ' requisitos jubilacion', 2])
   const hits: KnowledgeHit[] = []
+  const cuidados = /\badop(?:t|c)|tareas de cuidado/.test(consulta) && !/pension|fallec/.test(consulta)
+  if (cuidados) queries.unshift(['tareas de cuidado hijos adoptados', MAX_HITS])
   if (reciprocidad) {
     // Reservar espacio para la regla combinada aunque el ranking favorezca una caja.
     for (const [q, doc] of [
@@ -337,7 +342,7 @@ export function armarContexto(params: {
     (h.docId === 'puam' && consultaPuam) ||
     /^(docentes|pension-por-fallecimiento|invalidez-y-discapacidad|casas-particulares|cajas-provinciales)$/.test(h.docId)
   ))
-  const consultaEspecial = invalidez || internacional || reciprocidad || focalizada
+  const consultaEspecial = invalidez || internacional || reciprocidad || focalizada || cuidados
   const sinReferencia = !hits.some(h => h.fuentes.length)
   const relevantes = sourcesFromHits(hits)
   const fuentes = mergeSources(relevantes.slice(0, 2), provincial || consultaEspecial ? [] : reglas.fuentes, relevantes).slice(
@@ -431,6 +436,24 @@ export function armarContexto(params: {
       fragmento(h, params.pregunta),
     ].join('\n'))
     vistos.add(h.docId)
+  }
+  if (reciprocidad)
+    parts.push('Tratá por separado la edad y la caja otorgante. Para cada régimen verificá sexo, actividad y jurisdicción antes de ponderar. Sin resultado del motor explicá el método sin cifras de edad. En reciprocidad nacional y provincial indicá que se puede elegir entre las cajas con al menos 10 años en cada una y aplicá el umbral a cada tramo. Si ninguna llega, corresponde la de más tiempo. Limitate a las cajas del relato. No introduzcas cajas profesionales por aparecer en una fuente.')
+  if (vistos.has('pension-por-fallecimiento'))
+    parts.push('En pensión por fallecimiento del SIPA, separá jubilado de trabajador activo. Para un jubilado la base es el haber que cobraba el fallecido. Nunca uses la mínima ni el haber propio. Distinguí si hay hijos con derecho antes de elegir porcentaje. Respetá la diferencia entre espera mínima y plazo máximo del canal digital.')
+  if (cuidados && vistos.has('tareas-de-cuidado') && !provincial && !reciprocidad && !internacional && !invalidez) {
+    const total = entrada.hijos
+    const cantidad = consulta.match(/\b(\d{1,2}|un[oa]?|dos|tres|cuatro|cinco) (?:(?:lo|la|los|las) )?adopt(?:e|ad[oa]s?)\b|\badopte a (\d{1,2}|un[oa]?|dos|tres|cuatro|cinco)\b/)
+    const valor = cantidad?.[1] ?? cantidad?.[2]
+    const adoptados = valor && (Number(valor) || ['', 'un', 'dos', 'tres', 'cuatro', 'cinco'].indexOf(valor.replace(/^un[oa]$/, 'un')))
+    if (total && adoptados && adoptados > 0 && adoptados <= total && entrada.sexo === 'mujer' &&
+        !/auh|discapacidad|ademas|otros? |otras? |no adopte|\by (?:\d+|un[oa]?|dos|tres|cuatro|cinco) adopt/.test(consulta)) {
+      const credito = total + adoptados
+      const aportes = entrada.aniosAportes
+      parts.push(`MOTOR CUIDADOS. Si los ${adoptados} adoptados están incluidos en los ${total} hijos, son ${total - adoptados} nacidos con vida y ${adoptados} adoptados. Crédito potencial desde los 60 años sujeto a reconocimiento de ANSES: ${credito} años.` +
+        (aportes != null && entrada.edad != null && entrada.edad <= 60
+          ? ` Con los ${aportes} años declarados y ese crédito, faltarían ${Math.max(0, 30 - aportes - credito)} años para 30 sin nuevos aportes.` : ''))
+    }
   }
   return {
     entrada,
