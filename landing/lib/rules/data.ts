@@ -40,6 +40,11 @@ export const FUENTES = {
     titulo: 'Jubilación por actividades especiales (argentina.gob.ar)',
     url: 'https://www.argentina.gob.ar/servicio/obtener-una-jubilacion-por-actividades-especiales',
   },
+  docente: { titulo: 'Ley 24.016, art. 3', url: 'https://www.argentina.gob.ar/normativa/nacional/ley-24016-415/texto' },
+  decreto137: {
+    titulo: 'Decreto 137/2005 (régimen especial docente)',
+    url: 'https://www.argentina.gob.ar/normativa/nacional/decreto-137-2005-103976/texto',
+  },
   montos: {
     titulo: 'Res. ANSES 327/2026 (Boletín Oficial, 01/12/2026)',
     url: 'https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201',
@@ -69,6 +74,27 @@ export const MORATORIAS = {
   ley27705: { vigente: false, cierre: '23/03/2025' },
 } as const
 
+/** Regla de años de servicios con alternativa según el tiempo al frente de alumnos (Ley 24.016, art. 3 inc. b). */
+export type ReglaServicios = {
+  /** Años de servicios exigidos cuando se cumple alFrenteDeAlumnos. */
+  totales: number
+  /** Años mínimos al frente de alumnos (continuos o discontinuos). */
+  alFrenteDeAlumnos: number
+  /** Años de servicios exigidos si hubo menos tiempo al frente de alumnos. */
+  totalesSiFrenteMenor: number
+  /** Art. 3 párr. 3: servicios docentes por debajo de lo exigido, con mínimo de 10 años, mezclados con otros servicios: prorrateo. */
+  prorrateo?: boolean
+  /** Art. 3 párr. 4: se acumulan servicios docentes provinciales, municipales o privados reconocidos, con mínimo de 10 años. */
+  acumulaServiciosDocentes?: boolean
+}
+
+/** Cómputo diferencial: cada aniosEfectivos años de servicio efectivo cuentan como aniosComputables. */
+export type ComputoDiferencial = {
+  aplicaA: string[]
+  aniosEfectivos: number
+  aniosComputables: number
+}
+
 /** Tabla de argentina.gob.ar "actividades especiales" (corpus regimenes/actividades-especiales.md). */
 export type RegimenEspecial = {
   id: string
@@ -77,6 +103,11 @@ export type RegimenEspecial = {
   servicios: string
   aniosServicios: number | null
   actividades: string[]
+  /** Opcionales (PR #89): si faltan, el régimen se evalúa como antes. */
+  regla?: ReglaServicios
+  computoDiferencial?: ComputoDiferencial
+  /** Si es true, el motor solo informa requisitos y no dictamina elegibilidad. Por defecto: false. */
+  requiereRevisionHumana?: boolean
 }
 
 export const REGIMENES_ESPECIALES: RegimenEspecial[] = [
@@ -87,6 +118,20 @@ export const REGIMENES_ESPECIALES: RegimenEspecial[] = [
     servicios: '30 años de servicios (25 si 10 fueron al frente de alumnos)',
     aniosServicios: 30,
     actividades: ['docente'],
+    // Ley 24.016, art. 3 (propuesta de Leandro en el PR #89).
+    regla: {
+      totales: 25,
+      alFrenteDeAlumnos: 10,
+      totalesSiFrenteMenor: 30,
+      prorrateo: true,
+      acumulaServiciosDocentes: true,
+    },
+    computoDiferencial: {
+      aplicaA: ['escuelas de ubicación muy desfavorable', 'escuelas de educación especial'],
+      aniosEfectivos: 3,
+      aniosComputables: 4,
+    },
+    requiereRevisionHumana: true,
   },
   {
     id: 'rural',
@@ -121,3 +166,17 @@ export const REGIMENES_ESPECIALES: RegimenEspecial[] = [
     actividades: ['fuerzas_seguridad'],
   },
 ]
+
+/**
+ * Años computables a partir de años efectivos. Si se pasa un cómputo diferencial y el servicio
+ * fue en una de las situaciones que lo habilitan, aplica la proporción (4 por cada 3 en el
+ * régimen docente, Ley 24.016 art. 3). Si no, devuelve los años efectivos.
+ */
+export function computarServicios(
+  aniosEfectivos: number,
+  diferencial?: ComputoDiferencial,
+  aplicaDiferencial = true,
+): number {
+  if (!diferencial || !aplicaDiferencial || diferencial.aniosEfectivos <= 0) return aniosEfectivos
+  return Math.round(((aniosEfectivos * diferencial.aniosComputables) / diferencial.aniosEfectivos) * 100) / 100
+}
