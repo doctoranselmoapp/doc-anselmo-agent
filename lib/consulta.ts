@@ -56,8 +56,12 @@ export function extraerDatosDelTexto(texto: string): EntradaReglas {
       '',
     )
   const out: EntradaReglas = {}
-  if (/\b(mujer|madre|mama|señora|senora|jubilada)\b/.test(t)) out.sexo = 'mujer'
-  else if (/\b(padre|papa|varon|hombre|señor|senor)\b/.test(t)) out.sexo = 'varon'
+  const persona = t.replace(/\b(?:la|el|una|un) senora?\b/g, '')
+  if (/\b(mujer|madre|mama|señora|senora|jubilada)\b/.test(persona)) out.sexo = 'mujer'
+  else if (/\b(padre|papa|varon|hombre|señor|senor)\b/.test(persona)) out.sexo = 'varon'
+
+  if (!out.sexo && /(?:^|\bsoy )(?:una )?(?:empleada|administrativa|maestra)\b/.test(t)) out.sexo = 'mujer'
+  if (!out.sexo && /(?:^|\bsoy )(?:un )?(?:empleado|administrativo|maestro)\b/.test(t)) out.sexo = 'varon'
 
   const edad =
     t.match(/\b(?:mujer|hombre|varon|madre|padre) de (\d{2})\b/) ??
@@ -197,7 +201,7 @@ export type ContextoConsulta = {
   sinReferencia?: boolean
 }
 
-const MAX_HITS = 5
+const MAX_HITS = 8
 
 export function resumirReglas(r: ResultadoReglas): string {
   const lines = ['Estado (régimen general Ley 24.241): ' + r.resumen]
@@ -327,7 +331,12 @@ export function armarContexto(params: {
     if (hits.length) break
   }
   const provincial = entrada.cajas?.includes('Provincial') || hits.some(h => h.docId.startsWith('caja-'))
-  const focalizada = hits.some(h => h.prioritario && /^(docentes|puam|pension-por-fallecimiento|invalidez-y-discapacidad|casas-particulares|cajas-provinciales)$/.test(h.docId))
+  // La PUAM como alternativa no desplaza la evaluación del régimen general.
+  const consultaPuam = /puam|pension universal|adulto mayor/.test(consulta)
+  const focalizada = hits.some(h => h.prioritario && (
+    (h.docId === 'puam' && consultaPuam) ||
+    /^(docentes|pension-por-fallecimiento|invalidez-y-discapacidad|casas-particulares|cajas-provinciales)$/.test(h.docId)
+  ))
   const consultaEspecial = invalidez || internacional || reciprocidad || focalizada
   const sinReferencia = !hits.some(h => h.fuentes.length)
   const relevantes = sourcesFromHits(hits)
@@ -347,10 +356,10 @@ export function armarContexto(params: {
     parts.push('El 66% es un requisito que evalúa la comisión médica. No deduzcas un porcentaje del diagnóstico. Omití la comparación ordinaria y la pregunta sobre sexo.')
   if (internacional)
     parts.push('Revisá primero el convenio aplicable y explicá la totalización condicional antes de evaluar alternativas. No presupongas aportes por nacionalidad. Si la ficha no identifica al organismo extranjero, decí solo “organismo competente del país”. Omití toda vía de aporte que la ficha no indique expresamente para este caso.')
-  if (/moratoria|24\.?476/.test(consulta))
-    parts.push('Compará las fechas declaradas con el período permitido por la ficha, sin garantizar admisión. Omití formularios y descargas.')
+  if (hits.some(h => h.docId === 'moratoria-ley-24476'))
+    parts.push('Distinguí el plan cerrado del vigente. Si faltan aportes, compará alternativas respaldadas según edad y servicios, sin calcular compensación si falta el sexo. Compará las fechas declaradas con el período permitido por la ficha, sin garantizar admisión. Omití formularios y descargas.')
   if (reciprocidad)
-    parts.push('Si los períodos corresponden a distintas cajas bajo reciprocidad, explicá primero la prorrata de edad y servicios según el tiempo en cada régimen. No exijas el mínimo íntegro de una sola caja ni calcules faltantes. Del ejemplo docente usá solo la regla proporcional, salvo que coincidan actividad y cajas.')
+    parts.push('Si los períodos corresponden a distintas cajas bajo reciprocidad, explicá primero la prorrata de edad y servicios según el tiempo en cada régimen. Sin cálculo explícito del motor omití toda cifra de edad o servicios exigidos y toda operación. No exijas el mínimo íntegro de una sola caja ni calcules faltantes. Del ejemplo docente usá solo la regla proporcional, salvo que coincidan actividad y cajas.')
   let respuestaFija: string | undefined
   if (internacional && !invalidez && /\bvivo en argentina\b/.test(consulta) &&
       /\baportes? (?:aca|en argentina)\b/.test(consulta) && /\d+ (?:anos )?(?:de aportes )?en paraguay\b/.test(consulta) &&
@@ -366,9 +375,9 @@ export function armarContexto(params: {
     }
   }
   if (provincial)
-    parts.push('Separá las reglas de cada caja. Si solo conocés la provincia, respondé condicionalmente. Si dice IPS sin provincia, aclarale que asumís el bonaerense. No apliques el régimen general a docentes.')
+    parts.push('Separá las reglas de cada caja. Si solo conocés la provincia, respondé condicionalmente. Si dice IPS sin provincia, aclarale que asumís el bonaerense. No apliques el régimen general a docentes. En salud verificá si corresponde una variante por insalubridad acreditada. No sugieras moratorias nacionales para servicios provinciales.')
   else if (!consultaEspecial) parts.push('MOTOR NACIONAL: cálculos y reglas bajo supuestos declarados. No verifica vigencia de moratorias ni trámites:\n' + resumirReglas(reglas))
-  if (!provincial && /puam|pension universal|adulto mayor/i.test(normalizeText(params.pregunta))) {
+  if (!provincial && consultaPuam) {
     parts.push(
       'DATO FIJO PUAM: Pensión Universal para el Adulto Mayor (Ley 27.260). Desde los 65 años, para quien no alcanza una jubilación. Paga el 80% del haber mínimo. Es incompatible con trabajar (salvo monotributo social) y con cobrar otra jubilación o pensión. No deja pensión por fallecimiento.',
     )
@@ -409,11 +418,11 @@ export function armarContexto(params: {
   if (!respaldo.length)
     parts.push('Sin fragmentos verificados. Para lo que no cubre el motor, pedí confirmar en el organismo correspondiente.')
   if (provincial || focalizada)
-    parts.push('Usá exclusivamente las variantes de esta ficha. Conservá cada mínimo y condición juntos. Si se exige un dictamen o acreditación, no confirmes el derecho. No preguntes datos del régimen general.')
+    parts.push('Usá exclusivamente las variantes de esta ficha. Conservá cada mínimo y condición juntos. Si hay puntaje, la edad mínima sola no basta. No mezcles trámites docentes y civiles. Si se exige un dictamen o acreditación, no confirmes el derecho. No preguntes datos del régimen general.')
   if (hits.some(h => h.prioritario && h.docId === 'tareas-de-cuidado'))
     parts.push('Por hijo elegí una sola base según adopción. Discapacidad y AUH son adicionales independientes. No extrapoles a los demás hijos.')
   if (hits.some(h => h.prioritario && h.docId === 'puam'))
-    parts.push('La PUAM no exige 30 años de aportes. Verificá residencia e incompatibilidades.')
+    parts.push('La PUAM no exige 30 años de aportes. Contrastá los años declarados con el mínimo de residencia según nacionalidad. Un gentilicio extranjero no acredita naturalización. Distinguí residencia de aportes e indicá incompatibilidades.')
   const vistos = new Set<string>()
   for (const h of respaldo) {
     parts.push([

@@ -291,3 +291,40 @@ test('rechaza contactos ajenos a la ficha y permite formatos equivalentes', () =
   assert.ok(!contactoSinRespaldo('0800 111 2222', 'Teléfono 0800-111-2222'))
   assert.ok(!contactoSinRespaldo('Período 1980–1990, Ley 24.476', ''))
 })
+
+test('las fechas y leyes no se unen como teléfono y un contacto contiguo sigue bloqueado', () => {
+  for (const texto of ['Ley 27.705 (23/03/2025)', 'Hasta 30-09-1993', 'Desde 01.01.1955']) {
+    assert.equal(contactoSinRespaldo(texto, ''), false)
+    assert.equal(contactoSinRespaldo(texto + ' (011) 4444-1234', ''), true)
+  }
+})
+
+test('regularización implícita recupera límites, vigencia y pago', () => {
+  const ctx = consultar('¿Cuánto cuesta regularizar meses sin aportes?')
+  assert.match(ctx.texto, /60 cuotas/)
+  assert.match(ctx.texto, /30\/9\/1993/)
+  assert.match(ctx.texto, /27\.705.*cerrada/i)
+  assert.match(ctx.texto, /evaluación socioeconómica/)
+  assert.equal(ctx.respuestaFija, undefined)
+})
+
+test('alternativas por servicios insuficientes conservan el motor nacional', () => {
+  const ctx = consultar('Soy varón de 68 años con 14 años de aportes, ¿qué alternativas hay?')
+  assert.match(ctx.texto, /MOTOR NACIONAL/)
+  assert.match(ctx.texto, /edad avanzada/i)
+  assert.match(ctx.texto, /20 años de residencia/)
+  assert.match(ctx.texto, /evaluación socioeconómica/)
+})
+
+test('la residencia para PUAM se distingue del convenio y de los años de servicio', () => {
+  const ctx = consultar('Soy chilena, llevo 15 años viviendo acá. ¿Puedo solicitar la PUAM?')
+  assert.match(ctx.texto, /extranjero con 20 años de residencia/)
+  assert.doesNotMatch(ctx.texto, /totalización condicional/)
+  assert.equal(ctx.entrada.aniosAportes, undefined)
+})
+
+test('compatibilidad laboral y bono recuperan las condiciones específicas', () => {
+  assert.match(consultar('¿Puedo seguir trabajando jubilado?').texto, /Excepciones/)
+  assert.match(consultar('¿Se renueva el bono de la mínima?').texto, /decreto nuevo/)
+  assert.equal(consultar('En casas particulares la señora hizo los aportes').entrada.sexo, undefined)
+})

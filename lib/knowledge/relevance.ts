@@ -68,7 +68,7 @@ export function prioridades(chunks: KnowledgeChunk[], pregunta: string, perfil: 
   const q = tema(pregunta)
   const contexto = tema(perfil)
   const todo = q + ' ' + contexto
-  const docente = /docent|maestr|profesor|frente a(l)? (aula|alumnos)/.test(todo)
+  const docente = /docent|maestr|profe(?:sor)?|frente a(l)? (aula|alumnos)/.test(todo)
   const seleccion: KnowledgeChunk[] = []
   function agregar(doc: string, patron: RegExp) {
     const hit = chunks.find(c => c.docId === doc && patron.test(tema(c.seccion)))
@@ -105,19 +105,22 @@ export function prioridades(chunks: KnowledgeChunk[], pregunta: string, perfil: 
     agregar('puam', /trabajo/)
     agregar('puam', /cuanto/)
   }
-  if (/moratoria|24\.?476|27\.?705/.test(q)) {
+  const regularizar = /moratoria|24\.?476|27\.?705|(?:comprar|regularizar|pagar).{0,30}(?:anos|periodos|aportes|meses)/.test(q)
+  if (regularizar) {
     const doc = 'moratoria-ley-24476'
     agregar(doc, /27\.?705|cerr/.test(q) ? /cerrada/ : /^que es/)
-    if (/cuota|descuent|pagar|costo|precio/.test(q)) agregar(doc, /cuanto cuesta/)
+    if (/cuota|descuent|pag|cost|precio|cuanto|sale|valor/.test(q)) agregar(doc, /cuanto cuesta/)
     agregar(doc, /periodos/)
     agregar(doc, /quien puede/)
-    if (/vigente|sigue|cerro|prorroga/.test(q)) agregar(doc, /cerrada/)
+    agregar(doc, /cerrada/)
+    if (!/cuota|costo|precio/.test(q)) agregar(doc, /combinaciones/)
   }
   if (!fallecimiento && !puam && /auh|\bhij[oa]s?\b|tareas de cuidado|soy (madre|mama)/.test(q)) {
     agregar('tareas-de-cuidado', /cuanto/)
     agregar('tareas-de-cuidado', /requisitos/)
   }
   if (!puam && exterior.test(todo)) {
+    agregar('convenios-internacionales', /para que sirven/)
     agregar('extranjeros', /origen/)
     agregar('convenios-internacionales', /paises con convenio/)
     agregar('convenios-internacionales', /que hacer/)
@@ -152,6 +155,14 @@ export function prioridades(chunks: KnowledgeChunk[], pregunta: string, perfil: 
       agregar(doc, /que hacer/)
     }
   }
+  if (!local && !mixta && !docente && !seleccion.length) {
+    if (/\bbono/.test(q)) agregar('montos-vigentes', /bono extraordinario/)
+    if (/trabajando|reingreso|volver a trabajar/.test(q)) {
+      agregar('jubilacion-y-trabajo', /seguir trabajando/)
+      agregar('jubilacion-y-trabajo', /excepciones/)
+      agregar('sipa-requisitos-y-calculo', /requisitos generales/)
+    }
+  }
   if (!local && !seleccion.length && !explicita && !todo.match(profesiones)) {
     if (/document|papeles|iniciar|turno|historia laboral/.test(q)) {
       const doc = 'tramite-jubilacion-anses'
@@ -162,6 +173,14 @@ export function prioridades(chunks: KnowledgeChunk[], pregunta: string, perfil: 
       agregar('sipa-requisitos-y-calculo', /requisitos generales/)
       agregar('sipa-requisitos-y-calculo', /compensacion/)
     }
+  }
+  const general = seleccion[0]?.docId === 'sipa-requisitos-y-calculo'
+  if (!local && !mixta && (general || regularizar) && !puam &&
+      /faltan|sin aportes|pocos aportes|opciones|alternativas|no (?:llego|alcanzo)|\b(?:[1-9]|[12]\d) anos (?:de aportes|aportados)/.test(q)) {
+    agregar('puam', /requisitos/)
+    agregar('jubilacion-y-trabajo', /edad avanzada/)
+    agregar('moratoria-ley-24476', /quien puede/)
+    agregar('moratoria-ley-24476', /combinaciones/)
   }
   if (/caja profesional|profesional de/.test(todo) && !docente && !ips) return seleccion
   const soloUbicacion = !docente && !explicita && /moratoria|puam|monotribut|autonom|construccion|pension|rural|domestic|pami/.test(todo)
