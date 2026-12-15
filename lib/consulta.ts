@@ -1,4 +1,4 @@
-import { exterior, retiro } from './knowledge/relevance'
+import { exterior, retiro, tema } from './knowledge/relevance'
 // Arma el contexto de cada consulta: perfil + datos del mensaje -> motor de
 // reglas + búsqueda en la base de conocimiento. Lo usan el chat real y el demo.
 import { normalizeText } from '@/lib/knowledge/text'
@@ -22,7 +22,7 @@ const ACTIVIDAD_KEYWORDS: [RegExp, string][] = [
   [/docente|maestr|profesor|frente al? (aula|curso|alumnos|grado)/, 'docente'],
   [/investigador|conicet/, 'investigador'],
   [/rural|agrari|campo|peon/, 'trabajador_rural'],
-  [/casas particulares|empleada domestica|servicio domestico/, 'casas_particulares'],
+  [/casas? (?:particulares?|de familia)|empleada domestica|servicio domestico/, 'casas_particulares'],
   [/monotribut/, 'monotributo'],
   [/autonom/, 'autonomo'],
   [/policia|militar|gendarm|prefectura|fuerzas/, 'fuerzas_seguridad'],
@@ -69,14 +69,17 @@ export function extraerDatosDelTexto(texto: string): EntradaReglas {
     const n = Number(edad[1])
     if (n >= 18 && n <= 100) out.edad = n
   }
+  // Los años pendientes no son servicios declarados.
+  const servicios = t.replace(/\b(?:faltan?|restan?|debo|necesito|me quedan)\s+(?:(?:como|unos|otras?|otros|aproximadamente)\s+)?\d+(?:[.,]\d+)?(?:\s+anos?)?/g, '')
+    .replace(/\bd aportes?\b/g, 'de aportes')
   const totales = [
-    ...t.matchAll(/\baport[eo]\s+(\d{1,2}(?:[.,]\d{1,2})?)\s+anos\b(?!\s+(?:como|en|de aportes?|de servicios?|aportados))/g),
-    ...t.matchAll(
+    ...servicios.matchAll(/\baport[eo]\s+(\d{1,2}(?:[.,]\d{1,2})?)\s+anos\b(?!\s+(?:como|en|de aportes?|de servicios?|aportados))/g),
+    ...servicios.matchAll(
       /(?<![.,\d])(\d{1,2}(?:[.,]\d{1,2})?)(?:\s+anos)?\s+(?:de\s+aportes?|aportad[oa]s?|de\s+servicios?)/g,
     ),
   ]
   // Normalizar el oficio antes de la duración permite contar cada tramo una sola vez.
-  const tramos = t.replace(/\bcomo (autonom[oa]|monotributista|docente) (\d{1,2} anos)\b/g, '$2 como $1')
+  const tramos = servicios.replace(/\bcomo (autonom[oa]|monotributista|docente) (\d{1,2} anos)\b/g, '$2 como $1')
   const periodos = [
     ...tramos.matchAll(/(?<![.,\d])(\d{1,2}(?:[.,]\d{1,2})?)(?:\s+anos)?\s+(?:frente al?|en|como|trabajados)\b/g),
   ]
@@ -110,7 +113,8 @@ export function extraerDatosDelTexto(texto: string): EntradaReglas {
   if (/aportes en el exterior|trabaje en el exterior/.test(t)) out.exterior = 'si'
   if (/sin aportes en el exterior|no trabaje en el exterior/.test(t)) out.exterior = 'no'
   if (/periodos pendientes/.test(t)) out.pendientes = /sin periodos pendientes/.test(t) ? 'no' : 'si'
-  const provincia = PROVINCIAS.find(nombre => t.includes(normalizeText(nombre)))
+  const ubicacion = tema(t)
+  const provincia = PROVINCIAS.find(nombre => ubicacion.includes(normalizeText(nombre)))
   const prov = PROVINCIA_KEYWORDS.find(([re]) => re.test(t)) ?? (provincia && [null, provincia] as const)
   if (prov) {
     if (/vivo|vive|residencia/.test(t)) out.provincia = prov[1]
@@ -273,29 +277,36 @@ export function armarContexto(params: {
   const reglas = evaluarRequisitosGenerales(entrada)
   const aplicaA = [...perfilKeywords(params.perfil), ...(entrada.actividades ?? [])]
   const sigla = params.textosUsuario.slice().reverse().map(t => t.match(/\b(ips|issn|issys|insssep|cpsptf)\b/i)?.[0]).find(Boolean)
-  const searchCtx = { aplicaA: [...aplicaA, sigla ?? '', ...(entrada.cajas ?? [])], provincia: entrada.jurisdicciones?.[0] }
-  const consulta = normalizeText(params.pregunta)
+  const searchCtx = { soloPrioridades: true, aplicaA: [...aplicaA, sigla ?? '', ...(entrada.cajas ?? [])], provincia: entrada.jurisdicciones?.[0] }
+  // En repreguntas elípticas conservar el tema inmediato, sin concatenar todo el historial.
+  const anterior = params.textosUsuario.at(-2)
+  const breve = /^(?:[¿? ]*y )?(?:cuanto|como|donde|que (?:papeles|requisitos|documentos)|desde cuando|puedo trabajar|si tengo)\b/.test(normalizeText(params.pregunta).replace(/^[¿ ]+/, ''))
+  const continuar = anterior && breve && !/puam|moratoria|pension|invalidez|docent|ips|caja|anses|jubilacion/.test(normalizeText(params.pregunta))
+  const busqueda = continuar ? anterior + ' ' + params.pregunta : params.pregunta
+  const consulta = normalizeText(busqueda)
   const invalidez = retiro.test(consulta)
-  const internacional = exterior.test(consulta)
+  const internacional = exterior.test(consulta) && !/puam|pension universal|adulto mayor/.test(consulta)
   const relato = normalizeText(params.textosUsuario.join(' '))
   const cajas = new Set<string>(entrada.cajas?.filter(c => c !== 'Exterior' && c !== 'Otra'))
   if (/\banses\b/.test(relato)) cajas.add('ANSES')
   if (sigla || /caja provincial/.test(relato)) cajas.add('Provincial')
   if (/caja municipal/.test(relato)) cajas.add('Municipal')
   const reciprocidad = !invalidez && !internacional && (
-    cajas.size > 1 || /\b(reciprocidad|(?:dos|varias|distintas|diferentes|2) cajas)\b/.test(relato)
+    (/estado (?:de|del)|municipal|provincial|emplead[oa] public/.test(relato) && /\bprivad[oa]\b/.test(relato)) ||
+    cajas.size > 1 || /caja otorgante|aportes mixtos/.test(relato) ||
+    (/\banses\b/.test(relato) && /caja de |provincial|municipal/.test(relato)) || /\b(reciprocidad|(?:dos|varias|distintas|diferentes|2) cajas)\b/.test(relato)
   )
-  const consultaEspecial = invalidez || internacional || reciprocidad
-  const queries: [string, number][] = [[params.pregunta, MAX_HITS]]
+  const queries: [string, number][] = [[busqueda, MAX_HITS]]
   if (aplicaA.length) queries.push([aplicaA.join(' ') + ' requisitos jubilacion', 2])
   const hits: KnowledgeHit[] = []
   if (reciprocidad) {
     // Reservar espacio para la regla combinada aunque el ranking favorezca una caja.
     for (const [q, doc] of [
-      ['ANSES + IPS', 'casos-provincia-y-nacion'],
+      ...(sigla?.toLowerCase() === 'ips' ? [['ANSES + IPS', 'casos-provincia-y-nacion']] : []),
+      ['reciprocidad caja otorgante', 'reciprocidad-y-computo-de-servicios'],
       ['edad promedio proporción calcula', 'reciprocidad-y-computo-de-servicios'],
     ]) {
-      const regla = params.searcher.search(q, {}, 12).find(h => h.docId === doc && /en proporción/i.test(h.text))
+      const regla = params.searcher.search(q, {}, 12).find(h => h.docId === doc && (q.includes('otorgante') ? /otorgante/i.test(h.seccion) : /en proporción/i.test(h.text)))
       if (regla) hits.push(regla)
     }
   }
@@ -316,9 +327,11 @@ export function armarContexto(params: {
     if (hits.length) break
   }
   const provincial = entrada.cajas?.includes('Provincial') || hits.some(h => h.docId.startsWith('caja-'))
+  const focalizada = hits.some(h => h.prioritario && /^(docentes|puam|pension-por-fallecimiento|invalidez-y-discapacidad|casas-particulares|cajas-provinciales)$/.test(h.docId))
+  const consultaEspecial = invalidez || internacional || reciprocidad || focalizada
   const sinReferencia = !hits.some(h => h.fuentes.length)
   const relevantes = sourcesFromHits(hits)
-  const fuentes = mergeSources(relevantes.slice(0, 2), provincial ? [] : reglas.fuentes, relevantes).slice(
+  const fuentes = mergeSources(relevantes.slice(0, 2), provincial || consultaEspecial ? [] : reglas.fuentes, relevantes).slice(
     0,
     Math.max(8, reglas.fuentes.length + 2),
   )
@@ -365,7 +378,7 @@ export function armarContexto(params: {
     (!provincial || h.docId.startsWith('caja-') || h.docId === 'casos-provincia-y-nacion' ||
       h.docId === 'ciudad-de-buenos-aires-empleados' || h.docId.startsWith('reciprocidad-') ||
       /^(moratoria-|tareas-de-cuidado|invalidez-|convenios-internacionales|extranjeros)/.test(h.docId)) &&
-    h.verificado && (h.confianza === 'alta' || (h.docId.startsWith('caja-') && h.confianza === 'media')) &&
+    h.verificado && (h.confianza === 'alta' || ((h.docId.startsWith('caja-') || ['casas-particulares', 'cajas-provinciales'].includes(h.docId)) && h.confianza === 'media')) &&
     h.fuentes.some(f => !f.pendiente && f.url) && !/caso simulado/i.test(h.jerarquia),
   )
   if (maestraCordoba && entrada.sexo === 'mujer' && !consultaEspecial)
@@ -395,13 +408,20 @@ export function armarContexto(params: {
   }
   if (!respaldo.length)
     parts.push('Sin fragmentos verificados. Para lo que no cubre el motor, pedí confirmar en el organismo correspondiente.')
+  if (provincial || focalizada)
+    parts.push('Usá exclusivamente las variantes de esta ficha. Conservá cada mínimo y condición juntos. Si se exige un dictamen o acreditación, no confirmes el derecho. No preguntes datos del régimen general.')
+  if (hits.some(h => h.prioritario && h.docId === 'tareas-de-cuidado'))
+    parts.push('Por hijo elegí una sola base según adopción. Discapacidad y AUH son adicionales independientes. No extrapoles a los demás hijos.')
+  if (hits.some(h => h.prioritario && h.docId === 'puam'))
+    parts.push('La PUAM no exige 30 años de aportes. Verificá residencia e incompatibilidades.')
+  const vistos = new Set<string>()
   for (const h of respaldo) {
     parts.push([
       h.titulo + ' — ' + h.jerarquia,
-      'Verificación: ' + h.verificado + '. Confianza ' + h.confianza + '. ' + h.notas_vigencia,
+      vistos.has(h.docId) ? '' : 'Verificación: ' + h.verificado + '. Confianza ' + h.confianza + '. ' + h.notas_vigencia,
       fragmento(h, params.pregunta),
-      'Fuente: ' + h.fuentes[0].url,
     ].join('\n'))
+    vistos.add(h.docId)
   }
   return {
     entrada,

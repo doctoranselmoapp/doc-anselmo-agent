@@ -5,7 +5,7 @@ import {
   type UIMessage,
 } from 'ai'
 import { NextResponse } from 'next/server'
-import { ANSELMO_SYSTEM_PROMPT, turnPromptAddendum } from '@/lib/anselmo-prompt'
+import { ANSELMO_SYSTEM_PROMPT, contactoSinRespaldo, turnPromptAddendum } from '@/lib/anselmo-prompt'
 import { isAllowedPublicChatRequest, logChatGuardRejection, requestOrigin } from '@/lib/api-guard'
 import { readBrowserSessionId } from '@/lib/browser-session'
 import { validateChatBootstrapToken } from '@/lib/chat-bootstrap'
@@ -199,7 +199,7 @@ export async function POST(request: Request) {
     ANSELMO_SYSTEM_PROMPT,
     turnPromptAddendum(followUp),
     ctx.aclaracion ? 'Hay una contradicción. Pedí aclararla: ' + ctx.aclaracion
-      : siguiente && 'Si aporta al caso, esta es una posible pregunta pendiente: ' + siguiente,
+      : 'No hagas una entrevista. Revisá todos los mensajes antes de preguntar. Si ya hay datos, preferí cerrar con un paso concreto. Omití teléfonos, correos y enlaces. La aplicación muestra las fuentes.',
     cuenta && 'La aplicación ya muestra esta cuenta. No la repitas: ' + cuenta,
     ctx.texto,
   ].filter(Boolean).join('\n\n')
@@ -236,7 +236,7 @@ export async function POST(request: Request) {
             messages: modelMessages,
             maxOutputTokens: 2048,
             maxRetries: 0,
-            temperature: 0.3,
+            temperature: 0.1,
             providerOptions: resolved.providerOptions,
             onChunk: ({ chunk }) => {
               if (firstTokenAt === null && (chunk.type === 'text-delta' || chunk.type === 'reasoning-delta'))
@@ -258,7 +258,7 @@ export async function POST(request: Request) {
         }
         const limited = isRateLimit(streamError)
         respuesta = respuesta.trim().replace(/avísame/gi, m => m.replace('í', 'i').replace('Í', 'I'))
-        const real = !streamError && /[\p{L}\p{N}]/u.test(respuesta)
+        const real = !streamError && !contactoSinRespaldo(respuesta, ctx.texto) && /[\p{L}\p{N}]/u.test(respuesta)
         const attempt = {
           model: resolved.modelId,
           elapsedMs: Math.round(performance.now() - startedAt),

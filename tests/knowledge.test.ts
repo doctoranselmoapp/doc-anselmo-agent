@@ -1,6 +1,6 @@
 // Tests de la base de conocimiento: parseo, chunking por H2/H3 y búsqueda
 // con normalización de acentos. Usa fixtures y el corpus real.
-import { ANSELMO_SYSTEM_PROMPT } from '../lib/anselmo-prompt'
+import { ANSELMO_SYSTEM_PROMPT, contactoSinRespaldo } from '../lib/anselmo-prompt'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -246,4 +246,48 @@ test('maestra cordobesa no requiere preguntar sexo', () => {
   assert.equal(ctx.entrada.sexo, 'mujer')
   assert.doesNotMatch(proximaPregunta(ctx), /sexo|DNI/)
   assert.match(ctx.texto, /No preguntes el sexo/)
+})
+
+test('los gentilicios conservan la jurisdicción y el régimen entre turnos', () => {
+  for (const [relato, doc, regla] of [
+    ['Soy profesora pampeana', 'caja-la-pampa', /90 puntos/],
+    ['Trabajo como estatal fueguino', 'caja-tierra-del-fuego', /60 años de edad/],
+    ['Soy maestro chaqueño', 'caja-chaco', /sin límite de edad/],
+    ['Trabajo de maestra santafesina', 'caja-santa-fe', /Docentes/],
+  ] as const) {
+    const pregunta = '¿A qué edad podría retirarme?'
+    const ctx = armarContexto({ perfil: {}, textosUsuario: [relato, pregunta], pregunta, searcher: indiceReal })
+    assert.equal(ctx.hits[0]?.docId, doc)
+    assert.match(ctx.texto, regla)
+    assert.doesNotMatch(ctx.texto, /MOTOR NACIONAL/)
+  }
+})
+
+test('las prestaciones específicas desplazan la cuenta y la entrevista ordinarias', () => {
+  for (const [pregunta, doc] of [
+    ['Mi pareja murió y tenemos dos hijos, ¿hay pensión?', 'pension-por-fallecimiento'],
+    ['Soy uruguaya de 69 años y quiero tramitar la PUAM', 'puam'],
+    ['Aporto a ANSES como profesor secundario', 'docentes'],
+    ['Limpio casas de familia, ¿cómo computan las horas?', 'casas-particulares'],
+    ['La junta indicó 68% de incapacidad, ¿alcanza?', 'invalidez-y-discapacidad'],
+  ]) {
+    const ctx = consultar(pregunta)
+    assert.deepEqual([...new Set(ctx.hits.map(h => h.docId))], [doc])
+    assert.doesNotMatch(ctx.texto, /MOTOR NACIONAL|Sin fragmentos verificados/)
+    assert.equal(cuentaBreve(ctx), '')
+    assert.equal(proximaPregunta(ctx), '')
+  }
+})
+
+test('los años pendientes no reemplazan los acreditados', () => {
+  assert.equal(consultar('Me faltan unos 8 años de aportes').entrada.aniosAportes, undefined)
+  assert.equal(consultar('Tengo 22 años de aportes y me faltan 8 años de aportes').entrada.aniosAportes, 22)
+  assert.match(consultar('¿Cómo se pagan las cuotas de la moratoria?').texto, /Cuánto cuesta/)
+})
+
+test('rechaza contactos ajenos a la ficha y permite formatos equivalentes', () => {
+  assert.ok(contactoSinRespaldo('Llamá al (011) 4567-8999', ''))
+  assert.ok(contactoSinRespaldo('Escribí a mesa@example.org', ''))
+  assert.ok(!contactoSinRespaldo('0800 111 2222', 'Teléfono 0800-111-2222'))
+  assert.ok(!contactoSinRespaldo('Período 1980–1990, Ley 24.476', ''))
 })
