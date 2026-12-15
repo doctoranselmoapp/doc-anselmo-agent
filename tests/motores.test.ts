@@ -78,6 +78,7 @@ test('prorrata mixta: Córdoba docente + ANSES pondera edad y servicios', () => 
   const t = motorProrrata({ texto: n('tengo 20 años en la caja de córdoba como docente y 10 en anses en comercio, soy mujer de 58'), sexo: 'mujer', edad: 58 })!
   assert.match(t, /edad exigida aproximada 58 años/)
   assert.match(t, /puede elegir entre Caja de Córdoba y ANSES/)
+  assert.match(t, /Sin 10 años frente a alumnos los servicios exigidos suben a 30 y también alcanza/)
 })
 
 test('prorrata mixta: sin sexo muestra ambas variantes y exige dos regímenes', () => {
@@ -87,4 +88,11 @@ test('prorrata mixta: sin sexo muestra ambas variantes y exige dos regímenes', 
   assert.equal(motorProrrata({ texto: n('tengo 30 años en anses') }), undefined)
   const u = motorProrrata({ texto: n('8 años en córdoba y 25 en anses'), sexo: 'varon' })!
   assert.match(u, /Caja otorgante: ANSES, la única con al menos 10 años/)
+})
+
+test('sexo por autodescripción gramatical', async () => {
+  const { extraerDatosDelTexto } = await import('../lib/consulta')
+  assert.equal(extraerDatosDelTexto('docente santafesina 53 años 28 de servicio frente alumnos').sexo, 'mujer')
+  assert.equal(extraerDatosDelTexto('soy jubilado cordobés').sexo, 'varon')
+  assert.equal(extraerDatosDelTexto('vivo en la provincia, tengo 60').sexo, undefined)
 })

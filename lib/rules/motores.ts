@@ -184,13 +184,13 @@ export function motorMoratoria(p: { texto: string; sexo?: string; edad?: number;
 
 // ---------------------------------------------------------------- Prorrata mixta
 
-export type Regimen = { id: string; nombre: string; caja: string; edad: Record<Sexo, number>; servicios: number; condicion?: string }
+export type Regimen = { id: string; nombre: string; caja: string; edad: Record<Sexo, number>; servicios: number; condicion?: string; /** Servicios exigidos si no se cumple la condición. */ serviciosSinCondicion?: number }
 
 export const REGIMENES: Record<string, Regimen> = {
   anses: { id: 'anses', nombre: 'ANSES régimen general (Ley 24.241)', caja: 'ANSES', edad: { mujer: 60, varon: 65 }, servicios: 30 },
-  anses_docente: { id: 'anses_docente', nombre: 'ANSES docente (Ley 24.016)', caja: 'ANSES', edad: { mujer: 57, varon: 60 }, servicios: 25, condicion: 'al menos 10 años frente a alumnos' },
+  anses_docente: { id: 'anses_docente', nombre: 'ANSES docente (Ley 24.016)', caja: 'ANSES', edad: { mujer: 57, varon: 60 }, servicios: 25, condicion: 'al menos 10 años frente a alumnos; si no, 30 años', serviciosSinCondicion: 30 },
   cordoba: { id: 'cordoba', nombre: 'Caja de Córdoba general (Ley 8024, art. 17)', caja: 'Caja de Córdoba', edad: { mujer: 60, varon: 65 }, servicios: 30 },
-  cordoba_docente: { id: 'cordoba_docente', nombre: 'Caja de Córdoba docente (Ley 8024, art. 19)', caja: 'Caja de Córdoba', edad: { mujer: 57, varon: 60 }, servicios: 25, condicion: 'al menos 10 años frente a alumnos; si no, 30 años' },
+  cordoba_docente: { id: 'cordoba_docente', nombre: 'Caja de Córdoba docente (Ley 8024, art. 19)', caja: 'Caja de Córdoba', edad: { mujer: 57, varon: 60 }, servicios: 25, condicion: 'al menos 10 años frente a alumnos; si no, 30 años', serviciosSinCondicion: 30 },
   santafe: { id: 'santafe', nombre: 'Caja de Santa Fe general', caja: 'Caja de Santa Fe', edad: { mujer: 60, varon: 65 }, servicios: 30 },
   santafe_docente: { id: 'santafe_docente', nombre: 'Caja de Santa Fe docente', caja: 'Caja de Santa Fe', edad: { mujer: 57, varon: 60 }, servicios: 30 },
   ips: { id: 'ips', nombre: 'IPS bonaerense régimen general', caja: 'IPS bonaerense', edad: { mujer: 60, varon: 60 }, servicios: 35 },
@@ -244,6 +244,12 @@ export function motorProrrata(p: { texto: string; sexo?: string; edad?: number }
     const r = prorrataMixta(tramos, s)
     const cumpleServ = total >= r.servicios - 1e-9
     let linea = (sexos.length > 1 ? (s === 'mujer' ? 'Si es mujer' : 'Si es varón') + ': ' : '') + 'edad exigida aproximada ' + fmt(r.edad) + ' años y ' + fmt(r.servicios) + ' años de servicios; tiene ' + fmt(total) + ' (' + (cumpleServ ? 'alcanza' : 'faltan ' + aniosYMeses(r.servicios - total)) + ').'
+    if (tramos.some(x => x.regimen.serviciosSinCondicion)) {
+      const sin = prorrataMixta(tramos.map(x => x.regimen.serviciosSinCondicion ? { ...x, regimen: { ...x.regimen, servicios: x.regimen.serviciosSinCondicion } } : x), s)
+      linea += total >= sin.servicios - 1e-9
+        ? ' Sin 10 años frente a alumnos los servicios exigidos suben a ' + fmt(sin.servicios) + ' y también alcanza.'
+        : ' Sin 10 años frente a alumnos los servicios exigidos suben a ' + fmt(sin.servicios) + ' y faltarían ' + aniosYMeses(sin.servicios - total) + '.'
+    }
     if (p.edad != null) linea += p.edad >= r.edad - 1e-9 ? ' Con ' + p.edad + ' años cumpliría la edad prorrateada.' : ' Con ' + p.edad + ' años le faltarían unos ' + aniosYMeses(r.edad - p.edad) + ' para la edad prorrateada.'
     lineas.push(linea)
   }

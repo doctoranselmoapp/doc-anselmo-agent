@@ -63,6 +63,9 @@ export function extraerDatosDelTexto(texto: string): EntradaReglas {
 
   if (!out.sexo && /(?:^|\bsoy )(?:una )?(?:empleada|administrativa|maestra)\b/.test(t)) out.sexo = 'mujer'
   if (!out.sexo && /(?:^|\bsoy )(?:un )?(?:empleado|administrativo|maestro)\b/.test(t)) out.sexo = 'varon'
+  // Forma gramatical con que la persona se describe (docente santafesina, jubilado cordobés).
+  const autodescripcion = /(?:^|\bsoy |\bdocente |\bmaestr[oa] |\bemplead[oa] |\benfermer[oa] )(?:\w+ )?(cordobes[a]?|santafesin[oa]|porten[oa]|tucuman[oa]|mendocin[oa]|saltene?[oa]|entrerrian[oa]|pampean[oa]|correntin[oa]|chaquen[oa]|neuquin[oa]|fueguin[oa]|uruguay[oa]|paraguay[oa]|bolivian[oa]|peruan[oa]|chilen[oa]|venezolan[oa]|colombian[oa]|jubilad[oa]|viud[oa]|divorciad[oa]|casad[oa]|solter[oa])\b/.exec(t)?.[1]
+  if (!out.sexo && autodescripcion) out.sexo = /a$/.test(autodescripcion) ? 'mujer' : 'varon'
 
   const edad =
     t.match(/\b(?:mujer|hombre|varon|madre|padre) de (\d{2})\b/) ??
@@ -445,7 +448,7 @@ export function armarContexto(params: {
   if (vistos.has('pension-por-fallecimiento'))
     parts.push('En pensión por fallecimiento del SIPA, separá jubilado de trabajador activo. Para un jubilado la base es el haber que cobraba el fallecido. Nunca uses la mínima ni el haber propio. Distinguí si hay hijos con derecho antes de elegir porcentaje. Respetá la diferencia entre espera mínima y plazo máximo del canal digital.')
   if (!entrada.sexo)
-    parts.push('Sexo sin declarar. Si cambia el resultado, exponé ambas variantes en condicional. No elijas una por la actividad, la edad, tener hijos ni el género del empleador.')
+    parts.push('Sexo sin declarar. Si el relato describe a la persona con una forma femenina o masculina (jubilada, santafesina, viudo), tomala como dato y no preguntes. Si no y cambia el resultado, exponé ambas variantes en condicional. No elijas una por la actividad, la edad, tener hijos ni el género del empleador.')
   if (reciprocidad)
     parts.push('Abrí con la prorrata de ambos requisitos. Cada tramo conserva su régimen, incluso si combina docencia y servicios comunes. Identificá ambos tramos. Si hay elección, nombrá todas las cajas habilitadas en igualdad de condiciones. Prohibido recomendar una por antigüedad, último empleo o especialidad.')
   // Motores deterministas: el modelo explica estos resultados sin recalcular.
