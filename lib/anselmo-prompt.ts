@@ -31,15 +31,25 @@ export function requiereRespaldo(text: string) {
   )
 }
 
+const HYPHEN_ALT = '(?:-|\u2010|\u2011|\u2012|\u2013|\u2014)'
+const SEP_FECHA = '(?:[./]|-|\u2010|\u2011|\u2012|\u2013|\u2014)'
+
 // El modelo puede inventar contactos aun cuando se le pide omitirlos.
 // Comparar cada número completo, tolerando cambios de formato.
 export function contactoSinRespaldo(respuesta: string, contexto: string) {
-  const contactos = (texto: string) =>
-    (texto
-      // Separar referencias legales y fechas antes de unir grupos de dígitos.
+  const quitarRangosYFechas = (texto: string) =>
+    texto
       .replace(/\bley\s+(?:n[°º.]?\s*)?\d{2}[.\u202f ]?\d{3}(?!\d)/gi, '|')
-      .replace(/\b(?:0?[1-9]|[12]\d|3[01])([.\-‐‑–/])(?:0?[1-9]|1[012])\1(?:19|20)\d{2}\b/g, '|')
-      .replace(/\b(?:19|20)\d{2} *[-–] *(?:19|20)\d{2}\b/g, " ").match(/(?:\+?\d[ ().\-‐‑–]*){7,15}|[\w.+-]+@[\w.-]+\.\w+|https?:\/\/[^\s)]+/gi) ?? [])
+      .replace(
+        new RegExp(`\\b(?:0?[1-9]|[12]\\d|3[01])(${SEP_FECHA})(?:0?[1-9]|1[012])\\1(?:19|20)\\d{2}\\b`, 'g'),
+        '|',
+      )
+      .replace(new RegExp(`\\b(?:19|20)\\d{2}\\s*${HYPHEN_ALT}\\s*(?:19|20)\\d{2}\\b`, 'g'), '|')
+
+  const contactos = (texto: string) =>
+    (quitarRangosYFechas(texto).match(
+      /(?:\+?\d[ ().\-‐‑‒–—]*){7,15}|[\w.+-]+@[\w.-]+\.\w+|https?:\/\/[^\s)]+/gi,
+    ) ?? [])
       .map(valor => /^\+?\d/.test(valor) ? valor.replace(/\D/g, '') : valor.replace(/[.,]+$/, ''))
   const fuentes = new Set(contactos(contexto))
   return contactos(respuesta).some(valor => !fuentes.has(valor))

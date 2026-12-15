@@ -299,6 +299,14 @@ test('las fechas y leyes no se unen como teléfono y un contacto contiguo sigue 
   }
 })
 
+test('rangos de años con guion no separador (U+2011) no cuentan como teléfono', () => {
+  const nbHyphen = '\u2011'
+  const moratoria = `Solo del 1/1/1955${nbHyphen}1993 y hasta el 30/9/1993`
+  assert.equal(contactoSinRespaldo(moratoria, ''), false)
+  assert.equal(contactoSinRespaldo(`Período 1955${nbHyphen}1993 según Ley 24.476`, ''), false)
+  assert.equal(contactoSinRespaldo(moratoria + ` llamá al 11${nbHyphen}2345${nbHyphen}6789`, ''), true)
+})
+
 test('regularización implícita recupera límites, vigencia y pago', () => {
   const ctx = consultar('¿Cuánto cuesta regularizar meses sin aportes?')
   assert.match(ctx.texto, /60 cuotas/)
